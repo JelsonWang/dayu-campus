@@ -15,7 +15,7 @@ import {homeRooms} from './rooms/homerooms.js'
 import {ceremonySeats,fieldZ} from './ceremonyPlan.js'
 import {use,envelopes} from './world.js'
 import {campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,sportsFlag,ground,trackSite,diningRoad,eastReturn,parkingGate,oldEdge,inside} from './data.js'
-import {brickHouse,oldHalls,labWalkEdge,labWalkWidth,diningWestZ,diningFront,gateHouse,dimensions} from './dimensions.js'
+import {brickHouse,oldHalls,labWalkEdge,labWalkWidth,diningWestZ,diningFront,gateHouse,dimensions,southCourt,libraryStairs} from './dimensions.js'
 import {labWallLine} from './wallRelics.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
 import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
@@ -306,8 +306,26 @@ function test(id){
   assert.equal(stepY(w,...fortPoint(x,knee+.1,h),BODY),null)
  }
  assert(w.trees.some(([x,z])=>Math.abs(x-b.x)<4&&Math.abs(z-b.z)<7))
- assert.equal(w.signs.filter(s=>s.part.includes('练字台')).map(s=>s.t).join(''),'博学审问慎思明辨笃行')
- assert(!w.signs.some(s=>s.t.includes('慎 思')))
+ {
+  const N=southCourt.z-southCourt.depth/2,T=southCourt.x-libraryStairs.west
+  const strips=w.signs.filter(s=>s.font==='copybook')
+  assert.equal(new Set(strips.map(s=>s.part)).size,3,'西墙、北窗、西梯均有字帖')
+  for(const s of strips){
+   assert(s.t.length%4===0&&s.caption&&s.p[1]-s.h/2>desk.top&&s.p[1]+s.h/2<1.91)
+   const [x,,z]=s.p
+   if(Math.abs(Math.cos(s.a))>.9)assert(Math.abs(z-N+.103)<.001)
+   else assert(Math.min(Math.abs(x-desk.x+.103),Math.abs(x-T+.103))<.001)
+  }
+  const stones=w.writing.filter(s=>s.water)
+  assert.deepEqual(stones.map(s=>s.number).sort((a,b)=>a-b),Array.from({length:14},(_,i)=>i+1))
+  for(const {p:[x,,z],number,a} of stones){
+   if(number<=6)assert(Math.abs(x-desk.x+.386)<.001&&Math.abs(z-desk.z-.085-(number-3.5)*desk.w/6)<.001)
+   assert(w.solid(x,z,.01)&&w.walk(x+1.28*Math.sin(a),z+1.28*Math.cos(a),BODY),'水写台 '+number+' 号可走近')
+  }
+  assert(w.solid(T+.12,N-2,.01),'字帖后面是梯间')
+  traverse([[desk.x-1.53,desk.z+5.6],[desk.x-1.53,N-1.53],[T-1.53,N-1.53],[T-1.53,N-libraryStairs.westRun-.51]],'从图书馆西墙沿水写台绕过屋角')
+  traverse([[T-1.53,N-libraryStairs.westRun-.51],[T-1.53,18.81],[southCourt.x,18.81]],'经西梯与景石之间通往拱门')
+ }
  for(let z=desk.z-5.6;z<=desk.z+5.6;z+=.1){
   assert(w.solid(desk.x-.61,z,.01))
   assert(w.walk(desk.x-1.53,z,BODY))
@@ -561,15 +579,48 @@ function test(id){
    panels.push([0,1,2].map(k=>[Math.min(...tri.map(t=>t[k])),Math.max(...tri.map(t=>t[k]))]))
   }
   const solid=Object.entries(w.batches).filter(([key])=>key.startsWith('box:')&&key!=='box:clearPane').flatMap(([,items])=>items)
-  function transparent(x,y,z,name){
-   assert(panels.some(range=>[x,y,z].every((v,k)=>v>=range[k][0]-.001&&v<=range[k][1]+.001)),name+'缺少真玻璃')
-   assert(!solid.some(([[a,b,c],[d,h,t],,r])=>{
+  function blocked(x,y,z,boxes=solid){
+   return boxes.some(([[a,b,c],[d,h,t],,r])=>{
     if(Math.abs(y-b)>=h/2||Math.abs(x-a)+Math.abs(z-c)>d+t+.3)return false
     const u=x-a,v=z-c
     return Math.abs(u*Math.cos(r)-v*Math.sin(r))<d/2+.022&&Math.abs(u*Math.sin(r)+v*Math.cos(r))<t/2+.022
-   }),name+'被实体板遮住')
+   })
+  }
+  function transparent(x,y,z,name){
+   assert(panels.some(range=>[x,y,z].every((v,k)=>v>=range[k][0]-.001&&v<=range[k][1]+.001)),name+'缺少真玻璃')
+   assert(!blocked(x,y,z),name+'被实体板遮住')
+  }
+  const library=w.buildings.find(b=>b.id==='library')
+  const paneZ=library.N-libraryStairs.run-1.736
+  for(const stair of library.stairs){
+   const walls=solid.filter(([[a,,c],[d,,t]])=>Math.abs(a-stair.x)<d+t+.3&&c+d+t>paneZ&&c-d-t<library.N+.5)
+   for(let f=0;f<library.n-1;f++){
+    const eye=library.y(f)+library.H/2+1.685
+    transparent(stair.x,eye,paneZ,'图书馆梯间折角窗')
+    for(let z=paneZ;z<library.N+.25;z+=.04)assert(!blocked(stair.x,eye,z,walls),'图书馆转台向外的视线受阻')
+   }
   }
   const {x,F,stairs,n}=yingBlock
+  const letters=w.signs.filter(s=>Math.abs(s.p[2]-F-.469)<.001&&/^[萤竹楼]$/.test(s.t))
+  assert.equal(letters.length,3)
+  // 挑板上缘贴楼板，底托贴长墙下沿。按立面找齐三件，防止只移动饰边或留下一排墙顶板。
+  for(const [depth,offset] of [[1.129,.496],[.854,.657],[.462,.241]]){
+   const parts=solid.filter(([[u,,z],[w,,d]])=>Math.abs(z-F-offset)<.001&&Math.abs(u-x)<32&&w>3&&d===depth)
+   assert.equal(parts.length,32,'萤竹楼二至五层的短挑板')
+   for(let f=1;f<=4;f++){
+    const y=yingBlock.y(f)
+    const row=parts.filter(([[,v],[,h]])=>Math.abs(v-y)+h/2<=.251)
+    assert.equal(row.length,8)
+    const nearest=row.reduce((a,b)=>Math.abs(a[0][0]-x)<Math.abs(b[0][0]-x)?a:b)
+    assert.equal(Math.sign(nearest[0][0]-x),f%2?-1:1,'阅览室正上方挑板隔层错位')
+    for(const [[u,v],[w,h]] of row){
+     assert(u-w/2>=yingBlock.terrace.right&&u+w/2<=stairs[1].l,'挑板不伸到西露台或东梯口')
+     assert(v+h/2<y+.104&&v-h/2>y-.251)
+     if(f===2)for(const s of letters)assert(Math.abs(s.p[0]-u)>(s.w+w)/2+.13,'挑板避开楼名牌')
+     if(depth===.462)assert(Math.abs(v-h/2-y+.25)<.001)
+    }
+   }
+  }
   const s=stairs[1].x
   for(let f=1;f<n;f++){
    transparent(s,yingBlock.y(f)+.68,F+1.12,'萤竹楼'+(f+1)+'层小平台')

@@ -2,7 +2,7 @@
 // 站点的沙盒页仅能通过已经核对过来源的专用端口读写这些记录。
 import {roomFor} from '../storage.js'
 const database='dayu-campus-writing',table='surfaces',prefix='dayu.local-ink/'
-const keyPattern=/^(?:old\/(?:guang|li|mei|ying)\/[1-6]0[1-6]\/front|new\/(?:westclass|eclass|emei)N?\/[1-5]0[1-6]\/(?:left|right)|old\/library\/stone\/[1-6])$/
+const keyPattern=/^(?:old\/(?:guang|li|mei|ying)\/[1-6]0[1-6]\/front|new\/(?:westclass|eclass|emei)N?\/[1-5]0[1-6]\/(?:left|right)|old\/library\/stone\/(?:[1-9]|1[0-4]))$/
 export const waterKey=k=>k.startsWith('old/library/stone/')
 export function validPage({key,ops}={}){
  if(typeof key!=='string'||!keyPattern.test(key)||!Array.isArray(ops)||ops.length>2048)return false

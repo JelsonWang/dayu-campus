@@ -23,7 +23,10 @@ export function stairWindow(b,s,bottom,height){
   for(let j of [-1,1])box(j*(w+width)/4,mid,v,(w-width)/2,hi-lo,depth,tile,'cream')
   box(0,lo-.041,v-.04,width+.18,.089,depth+.136,'#d3d2c8','stone')
   box(0,hi+.024,q,width+.144,.092,.135,aluminium)
-  if(bay){
+  // 图书馆的玻璃在外侧折窗。平台这一层只砌窗洞，保留临窗护栏。
+  if(b.id==='library'){
+   for(const k of [-1,1])box(k*width/2,mid,q,.049,hi-lo,.095,aluminium)
+  }else if(bay){
    const a=1.166,d=.609,m=width/2-a
    pane(a*2,lo,hi,q,2)
    for(const k of [-1,1]){
