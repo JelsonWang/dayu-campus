@@ -515,7 +515,7 @@ function frontModule(b,r,f){
        box((start+u)/2,y+1.106,z+.092,u-start,.073,.286,tile,'cream')
        if(r.key==='s'){
         const a=Math.max(start,x-w*.4085),end=x+w*.4085
-        if(end>a)box((a+end)/2,y+.684,z+.105,end-a,.176,.213,edge)
+        if(end>a)box((a+end)/2,y-.004,z+.105,end-a,.176,.213,edge)
        }
      }
 

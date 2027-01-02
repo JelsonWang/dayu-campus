@@ -15,14 +15,35 @@ async function exported(page,button){
  const [dl]=await Promise.all([page.waitForEvent('download'),button.click()])
  return png(fs.readFileSync(await dl.path()))
 }
-async function openPicture(page,button){
+async function openPicture(page,button,caption){
  await button.click()
  const box=page.locator('dialog.dyLightbox[open]')
  await box.locator('img').evaluate(im=>im.decode())
+ if(caption)assert.equal(await box.locator('img').getAttribute('alt'),caption)
  await box.locator('img').click()
  assert(await box.evaluate(el=>el.classList.contains('dyZoom')))
  await page.keyboard.press('Escape')
  await box.waitFor({state:'detached'})
+}
+async function reunion(page,root,touch=false){
+ const album=root.locator('article').filter({hasText:'味大烩面'}).locator('.dyAlbum')
+ const photos=data.updates.find(it=>it.version==='5.2.0').photos
+ const filter=root.locator('.dyHistoryBar input')
+ for(const term of ['影分身','5.2.0']){
+  await filter.fill(term)
+  assert(await album.isVisible())
+ }
+ assert.equal(await album.locator('img').count(),7)
+ assert.equal(await album.locator('img:visible').count(),6)
+ const times=album.locator('.dyTimes button')
+ assert.deepEqual(await times.allTextContents(),['白天','晚霞'])
+ assert.equal(await times.first().getAttribute('aria-pressed'),'true')
+ await times.last()[touch?'tap':'click']()
+ assert.equal(await times.last().getAttribute('aria-pressed'),'true')
+ assert(!await album.locator('img[data-frame="白天"]').isVisible())
+ await openPicture(page,album.locator('.dyEnlarge:has([data-frame="晚霞"])'),photos.find(p=>p.frame==='晚霞').caption)
+ assert(await album.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+ await filter.fill('')
 }
 async function guides(page,desk,tab,act){
  await tab('play')
@@ -54,6 +75,10 @@ async function web(browser,touch){
  const q=s=>page.locator(s)
  assert.equal(await q('.dyHistoryItem').count(),data.updates.length)
  assert.equal(await q('img[data-photo]').count(),data.updates.reduce((n,it)=>n+it.photos.length,0))
+ await reunion(page,q('body'),touch)
+ await page.emulateMedia({media:'print'})
+ assert.equal(await q('.dyAlbum img[data-frame]:visible').count(),2)
+ await page.emulateMedia({media:'screen'})
  await openPicture(page,q('.dyEnlarge').first())
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  if(!touch){
@@ -98,7 +123,8 @@ run(async({browser,page,call,ready})=>{
  await page.mouse.click(540,350)
  await desk.waitFor()
  assert.match(await desk.innerText(),/老校区/)
- await tab('updates')
+ await desk.getByRole('button',{name:/翻开纪念册/}).click()
+ await reunion(page,desk)
  const filter=desk.locator('.dyHistoryBar input')
  await filter.fill('4.2.4')
  await desk.locator('[data-pick]').click()
@@ -114,6 +140,7 @@ run(async({browser,page,call,ready})=>{
  assert.equal(await desk.locator('.nbSurvey img[data-photo]').count(),data.thanks.reduce((n,t)=>n+(t.photos?.length||0),0))
  await act('back')
  assert.equal(await filter.inputValue(),'4.2.3')
+ assert.equal(await desk.locator('.dyTimes button').last().getAttribute('aria-pressed'),'true')
  assert.equal(await desk.locator('article input:checked').count(),2)
  await page.setViewportSize({width:345,height:734})
  await tab('places')

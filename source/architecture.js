@@ -12,9 +12,9 @@ export function glass(x,y,z,w,h,a=0,lit=false,trim=true,clear=false) {
  })
 }
 import {brushDesk} from './brushDesk.js'
-import {libraryBay} from './libraryBay.js'
+import {stairFront} from './libraryBay.js'
 import {libraryInterior} from './libraryInterior.js'
-import {southCourt} from './dimensions.js'
+import {southCourt,libraryStairs} from './dimensions.js'
 import {inscription} from './art/inscription.js'
 import {libraryScript} from './art/oldPlaques.js'
 import {cooling} from './details.js'
@@ -38,7 +38,8 @@ function libraryEntrance(){
 }
 export function library(){
  const {width:w,depth:d}=southCourt,h=15.42
- libraryInterior(W.buildings.find(b=>b.id==='library'))
+ const building=W.buildings.find(b=>b.id==='library')
+ libraryInterior(building)
  brushDesk()
  at(southCourt.x-12,southCourt.z+9.409,PI,services)
  at(southCourt.x+15,southCourt.z,0,readingRoom)
@@ -49,13 +50,18 @@ export function library(){
   libraryColonnade(d)
   for(let j=0;j<2;j++)at(0,0,j*PI,()=>{
    for(let side of [-1,1]){
-    for(let i=0;i<4;i++)at(side*13,7.712,0,()=>{
-     if(j===0)at(1.172*side,0,0,()=>windowRow(7.906,3,2.15+i*3.83,0,2.23,2.428,false,false))
-     else windowRow(12.6,4,2.15+i*3.83,0,2.23,3.03,false,false)
-    })
-    // 端部楼塔靠室内一边留出阅览室和内廊。
-    if(j===0)at(side*20.94,7.681,0,()=>libraryBay(side))
-    else box(side*20.89,h*.56,7.461,4.99,h*1.12,2.43,tile,'cream')
+    if(j===0){
+     at(0,d/2,0,()=>stairFront(side,building))
+     const inner=side>0?libraryStairs.west:libraryStairs.axis+libraryStairs.half
+     const span=w/2-inner
+     at(side*(inner+span/2),d/2+.012,0,()=>{
+      // 西翼首层的窗与窗下字帖由水写台一起排布。
+      for(let i=side>0?1:0;i<4;i++)windowRow(span-.58,side>0?3:4,2.15+i*3.83,0,2.23,2.71,false,false)
+     })
+    }else{
+     for(let i=0;i<4;i++)at(side*13,7.712,0,()=>windowRow(12.6,4,2.15+i*3.83,0,2.23,3.03,false,false))
+     box(side*20.89,h*.56,7.461,4.99,h*1.12,2.43,tile,'cream')
+    }
     if(j===1)for(let i=side===-1?1:0;i<4;i++)glass(side*23.54,i*3.82+2.1,0,5.86,2.03,side*PI/2)
    }
    if(j===0){for(let i=1;i<4;i++)windowRow(12.1,4,2.1+i*3.8,7.74,1.83,2.82)}

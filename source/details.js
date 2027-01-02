@@ -183,20 +183,19 @@ export function yingDetail(b){
  }
  box(x+4.469,2.038,z+.235,.872,2.185,.06,'#868a84','metal')
  for(let [t,y] of [['大余',2.617],['中学',2.199],['阅览室',1.346]])sign(t,x+4.469,y,z+.277,.811,.421,'#fdf7ef','',0,'kai')
- for(let k of [-1,1]){
-  for(let f=1;f<5;f++){
-    const v=b.y(f)-1.05
-    for(let i=0;i<5;i++){
-     if(k>0&&i>=3)continue
-     const a=x+k*(3.841+i*6.674)
-     if(a-1.86<b.terrace.right||a+1.86>b.stairs[1].l)continue
-     // 南廊白色花槽上下错位，止于梯口两侧。
-     if((i+f+(k>0?1:0))%2)continue
-     const t=(i+f)%3===1?.48:0
-     box(a,v+1.132,z+.496,3.69-t,.176,1.129,white,'cream')
-     box(a,v+1.011,z+.657,3.71-t,.068,.854,'#bcbab6')
-     box(a,v+.945,z+.241,3.675-t,.118,.462,'#d4d4cc')
-    }
+ // 从阅览室门前看，短挑板隔层错开，三层留出楼名牌的位置。保留入口上方的错位，西侧四块收进航拍校正后的露台与门牌之间。
+ const rows=[
+  [-23.43,-18.22,-13.01,-7.80,-2.28,6.68,13.35,20.02],
+  [-22.80,-17.93,-13.06,-8.19,2.58,9.58,16.58,23.58]
+ ]
+ // 托底贴长墙下沿，墙顶只留通长压边。
+ for(let f=1;f<5;f++){
+  const base=b.y(f)-.25,row=rows[(f-1)%2]
+  for(const [i,offset] of row.entries()){
+   const a=x+offset,w=i===4||(i+f)%3===1?3.21:3.69
+   box(a,base+.246,z+.496,w,.176,1.129,white,'cream')
+   box(a,base+.124,z+.657,w+.02,.068,.854,'#bcbab6')
+   box(a,base+.059,z+.241,w-.015,.118,.462,'#d4d4cc')
   }
  }
 }

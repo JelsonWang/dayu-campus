@@ -29,7 +29,7 @@ async function check(){
  await key('j');await shot('gallery')
  let count=0
  for(let site of ['old','new']){
-  let expected=site==='old'?126:34
+  const expected=site==='old'?126:34
   if(site==='new') await c('viewNew')
   let ids=await p.locator('#thumbnails [data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)
@@ -58,6 +58,9 @@ async function check(){
     assert(!await p.locator('body').evaluate(e=>e.classList.contains('no3d')))
     if(id==='courtsteps')assert.equal(await text('miniName'),'光华楼后 · 四级台阶')
     if(id==='libraryrocks')assert.equal(await text('miniName'),'图书馆北 · 树下景石')
+    if(id==='brush')assert.equal(await text('miniName'),'图书馆 · 水写台')
+    if(id==='librarybay')assert.equal(await text('miniName'),'图书馆 · 转角的窗')
+    if(id==='libraryback')assert.equal(await text('miniName'),'图书馆 · 北侧三拱门')
     if(id==='comingofage'||id==='dragon'||id==='sportsday'){
      const active=id!=='sportsday'
      assert.equal(await p.getAttribute('#festival','aria-pressed'),String(active))

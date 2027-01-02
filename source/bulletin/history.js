@@ -51,8 +51,42 @@ function separate(items){
  all.onclick=()=>send(items.map((_,i)=>i))
  sheet.showModal()
 }
+// 同机位底片留在文档里，切换只影响屏幕。打印或保存时两张都收录。
+function bindFrames(root,state){
+ const selected=state.frames??=new Map()
+ for(const row of root.querySelectorAll('.dyAlbum .dyPhotos')){
+  const frames=[...row.querySelectorAll('img[data-frame]')]
+  if(frames.length<2)continue
+  const id=frames[0].dataset.photo
+  const tabs=document.createElement('div')
+  tabs.className='dyTimes'
+  tabs.setAttribute('role','group')
+  tabs.setAttribute('aria-label','同一机位切换时段')
+  const label=document.createElement('span')
+  label.textContent='同一机位'
+  tabs.append(label)
+  const actions=frames.map((img,i)=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.textContent=img.dataset.frame
+   b.onclick=()=>show(i)
+   tabs.append(b)
+   return b
+  })
+  function show(index){
+   selected.set(id,index)
+   actions.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(i===index))
+    frames[i].closest('figure').classList.toggle('dyUnshown',i!==index)
+   })
+  }
+  row.before(tabs)
+  show(selected.get(id)??0)
+ }
+}
 // 漫游弹窗和独立的历次更新共用筛选、选择顺序和成图逻辑。独立页没脚本也可阅读全文。
 export function bindHistory(root,items,state={}){
+ bindFrames(root,state)
  bindPictures(root)
  const selected=state.selected??=new Set()
  const tools=document.createElement('div')
@@ -77,8 +111,8 @@ export function bindHistory(root,items,state={}){
   const q=(state.query=search.value).toLowerCase().trim()
   const exact=items.find(it=>it.version===q||'v'+it.version===q)
   visible=[]
-  for(const [i,{version,title,body,id,photos}] of items.entries()){
-   const hit=exact?version===exact.version:!q||[version,title,body,id,...photos.map(p=>p.caption)].join(' ').toLowerCase().includes(q)
+  for(const [i,{version,title,body,id,photos,album}] of items.entries()){
+   const hit=exact?version===exact.version:!q||[version,title,body,id,album,...photos.map(p=>p.caption)].join(' ').toLowerCase().includes(q)
    articles[i].hidden=!hit
    if(hit)visible.push(i)
   }

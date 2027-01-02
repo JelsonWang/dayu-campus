@@ -8,6 +8,7 @@ import {stallDoors} from './stallDoors.js'
 import {phoneGrip} from './pocket/grip.js'
 import {petals} from './art/petals.js'
 import {classCard,clockFace,examBoard,gradeBoard,offScreen} from './art/newClass.js'
+import {copybook} from './art/copybook.js'
 import {nationalFlag,display} from './art/teaching.js'
 import {regions} from './regions.js'
 import {ceremony,sportsMeet} from './ceremony.js'
@@ -278,6 +279,7 @@ function* layers(w,group) {
   if(font==='classCard'||font==='dial'||font==='lectern')scale=420
   if(font==='examBoard')scale=305
   if(font==='gradeBoard')scale=268
+  if(font==='copybook')scale=Math.min(312,1800/w)
   if(font==='avenue')scale=655
   if(font==='plaque')scale=152
   if(font==='lizeInk')scale=264
@@ -318,6 +320,7 @@ function* layers(w,group) {
     else if(font==='dial')clockFace(g,pw,ph)
     else if(font==='examBoard')examBoard(g,pw,ph)
     else if(font==='gradeBoard')gradeBoard(g,pw,ph)
+    else if(font==='copybook')copybook(g,pw,ph,t,l.caption)
     else if(font==='lectern')stamps.push([sx,sy,pw,ph])
     else if(font==='classCard'){
      classCard(g,pw,ph,t)
