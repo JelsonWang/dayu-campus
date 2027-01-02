@@ -39,7 +39,7 @@ const chapters=[
   ['lunchwish',4.625,'打饭窗','五元、六元、七元，还记得当年点的菜吗？',.14,.23,.005],
   ['diningaisle',3.625,'老食堂的蓝圆凳','吊扇底下的长桌，东边是卷帘门和档口',.23,1.46,.025],
   ['stallpath',3.5,'东门的过道','关东水煮在左，石磨肠粉在右',-.018,1.063,.01],
-  ['shop',3.5,'食堂二楼','推开仓库的门，才发现还有一间小卖部',.089,.61,.021],
+  ['shop',3.5,'食堂二楼','从西廊卷帘门进去，就是小卖部',.089,.61,.021],
   ['studyhall',3.5,'萤竹楼一楼','阅览室里的书架和长桌',-.21,.42,-.031],
   ['magnolia',3.125,'第一实验楼前','主路旁的玉兰，花开到了四楼窗外',0.42,0.067,0.053],
   ['rear',4.125,'自行车场','灰砖地上的树池，楼梯旁能穿过去的后门',1.25,1.07,.077],
@@ -97,10 +97,13 @@ function prepare(){
   if(api.viewer.time!==sc.time)art.time(sc.time)
   const dialog=document.getElementById('about')
   if(!dialog.open)dialog.showModal()
-  viewer=api.viewer;base=api.camera()
+  viewer=api.viewer
+  // 离线帧按目标画幅渲染，避免浏览器自动画质缩放改变输出清晰度。
+  if(viewer.ratio!==1){viewer.ratio=1;viewer.resize()}
+  base=api.camera()
   if(sc.id==='kuixing')base={...base,fov:56,pitch:.066}
   viewer.frame(base,0)
-  if(viewer.r.domElement.width!==innerWidth)throw Error('渲染分辨率与视口不符')
+  if(viewer.r.domElement.width!==cv.width||viewer.r.domElement.height!==cv.height)throw Error('渲染分辨率与视口不符')
  }
  window.filmDraw=([k,t,first,last,preview])=>{
   let u=k/(sc.n-1),p=(.34*u+.66*smooth(u))-.5

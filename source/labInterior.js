@@ -202,6 +202,13 @@ export function labInterior(b){
    }
    equipment(b,f,r)
   }
+  // 二实原内梯位的后凸格窗与教室同高。隔间用途待考，保留走廊一侧的窗和完整楼板。
+  if(!first)for(const s of b.stairs){
+   box(s.x,y-.095,b.z,s.w,.19,b.d,'#d6d4ca','floor')
+   for(const u of [s.l,s.r])partition(b,f,true,u,b.N,b.front)
+   partition(b,f,false,b.front,s.l,s.r,[],[[s.x,2.89]])
+   barrier(b,f,s.x,(b.N+b.front)/2,s.w,b.front-b.N)
+  }
   // 北面连续竖垛。西段三组各三窗，中组凸缘伸向校道。
   for(const {l,r,n} of first?[...(f<3?[{l:b.left,r:b.stairs[0].l,n:9}]:[]),
    {l:b.stairs[0].r,r:b.right,n:6}]:[

@@ -2,12 +2,12 @@ import {roundBed,squareBed} from './treeBeds.js'
 import {pingPong} from './tableTennis.js'
 import {fortStairs,eastFacade} from './fortStair.js'
 import {exerciseYard} from './exerciseYard.js'
-import {frontWells} from './guangFront.js'
+import {frontWells,westGrove} from './guangFront.js'
 import {meiStone} from './art/meiStone.js'
 import {gardenCarving,hewnStone} from './art/stoneCarving.js'
 import {tallMagnolia,magnolia,avenueFlowers} from './flowerBeds.js'
 import {W,polyMark,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,medallion} from './world.js'
-import {TAU,PI,D,rng,oldCourt,courtWash,ground,trackSite} from './data.js'
+import {TAU,PI,D,rng,oldCourt,courtWash,courtBanyan,courtRowX,ground,trackSite} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './landscape.js'
 import {pavilion,brickHouse,schoolAxis,dimensions,diningFront,dormStreet,yardLawn} from './dimensions.js'
 import {fortressWall} from './historicWall.js'
@@ -54,12 +54,32 @@ function ancient(x,z,lean,h,thick=.78,well=true,wide=false){
  }
  ell(trunk[0],h*.81,trunk[2],h*.317,h*.203,h*.302,'#638b39','canopy','crown2')
  W.trees.push([x,z,wide?13.25:h*.498])
- if(well){
+ if(wide){
+  const {side,base,rise}=courtBanyan,top=base+rise
+  squareBed(x,z,side,side,base,top,{width:.264,radius:.075,rim:'#d0c6b5',wall:'#948778',soil:'#786045',recess:.075})
+  // 分块压顶和白灰根颈。气根沿着树干收进方坛，不伸到路面。
+  for(const s of [-1,1])for(const t of [-1,0,1]){
+   const a=s*(side/2-.132),b=t*side/4
+   box(x+a,top+.001,z+b,.258,.003,.013,'#968a7e')
+   box(x+b,top+.001,z+a,.013,.003,.258,'#968a7e')
+  }
+  for(let i=0;i<8;i++){
+   const a=i*TAU/8+.11,u=Math.cos(a),v=Math.sin(a)
+   const p=(d,t,k)=>[x+d*u-t*v+lean*k*.2,k,z+d*v+t*u]
+   const root=p(1.13+.09*Math.cos(i*2.47),.17,1.56)
+   beam(p(1.52+.22*Math.cos(i*4.1),0,top-.13),root,.192,paint,'bark',8,.088)
+   beam(root,p(1.08,-.08,3.67),.079,color,'bark',8,.116)
+   beam(p(1.08,-.08,3.67),p(.71,.24,5.6),.117,color,'bark',8,.174)
+  }
+  block(x,z,side,side,top)
+  mark(x,z,side,side,'#c9bfae',3)
+  mark(x,z,side-.53,side-.53,'#8b7658',3.1)
+ }else if(well){
   roundBed(x,z,2.28,.116,.476,{width:.21,segments:42,rim:'#caa589',wall:'#ad896e',soil:'#85865b',mat:'grass'})
  }
  curb(x+lean*.22,z+.073,thick*1.29,4.87)
  shadow(x,z,wide?24:8.55,wide?23:7.463,.893,.379)
- mark(x,z,4.348,4.348,'#8caa6b',3,2.15)
+ if(!wide)mark(x,z,4.348,4.348,'#8caa6b',3,2.15)
 }
 function rock(x,z,w,h,d,txt='',a=0){
  at(x,z,a,()=>{
@@ -743,15 +763,16 @@ function tableTennis(){
  }
 }
 export function sidelines(){
- // 校友圈出的独立大樟，树冠横跨球场边道。按卫星图约 26 米冠幅推演树干与分枝。
- W.part='篮球场东侧 · 大樟树'
- ancient(-73.32,-54.95,-.47,21.4,1.17,true,true)
+ // 从台阶向宿舍院墙望去，方坛在横路南边，树冠横跨路口。
+ W.part='篮球场东侧 · 大榕树'
+ ancient(courtBanyan.x,courtBanyan.z,-.47,21.4,1.17,true,true)
  W.part='篮球场东侧树列'
- for(const z of [-63.4,-72.1,-80.8,-89.2,-98.1,-106.6,-114.7]){
-  tree(-82.699,z,z< -85?5.1:11.65,z< -85?'elaeocarpus':'camphor')
-  planter(-82.699,z,2.237,2.47,.511)
+ for(const z of [-60.1,-72.1,-80.8,-89.2,-98.1,-106.6,-114.7]){
+  const x=courtRowX(z)
+  tree(x,z,z< -85?5.1:11.65,z< -85?'elaeocarpus':'camphor')
+  planter(x,z,2.237,2.47,.511)
  }
- for(let [x,z] of [[-150.37,-107.264],[-151.21,-81.351],[-119.957,-26.03]])bench(x,z,PI)
+ for(let [x,z] of [[-150.37,-107.264],[-151.21,-81.351]])bench(x,z,PI)
  // 校友指认用途。0794、0796 露出粉墙转角和两端的浅色台阶，树下的门窗分格按原模型推算。
  W.part='篮球场西侧 · 公厕'
  const {x,z,width:w,depth:d,offset,landing}=courtWash
@@ -806,7 +827,7 @@ export function labGarden(){
   block(x,z,1.61*h,h*1.283,h)
  }
  // 篮球场东侧浓密的老树与阶梯。
- for(let [x,z,h] of [[-84.427,-42.865,13.928],[-87.389,-24.374,14.812],[-83.963,-34.261,14.557],[-83.675,-50.427,11.623],[-147.147,-27.104,11.97]]){
+ for(let [x,z,h] of [[courtRowX(-42.865),-42.865,13.928],[courtRowX(-34.261),-34.261,14.557],[courtRowX(-51.4),-51.4,11.623],[-147.147,-27.104,11.97]]){
   tree(x,z,h)
   roundBed(x,z,1.04,.111,.363,{width:.13,rim:'#bbb3a2',soil:'#889457',mat:'grass',segments:20})
  }
@@ -894,6 +915,7 @@ export function canopyGroups(){
   block(x,z,3.53,3.16,.392)
  }
  for(const [x,z,h] of camphors)tree(x,z,h,'camphor')
+ westGrove()
  // 外圈浅色铺砖与草坪齐地，只有中央树池挡路。
  // 0864 院心樟树拍摄时已经修枝，仅此处按校友记忆恢复高冠。
  const gardenState=W.rand

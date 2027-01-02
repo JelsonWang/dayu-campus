@@ -136,6 +136,10 @@ export function zone(id,x,z,w,d,h){
 // 楼体范围包含后窗凸出部分。树干位置固定，只修到碰墙的一侧。
 export function envelopes(w){
  const areas=(w.buildings||[]).filter(b=>!b.interior).map(b=>[b.left-.44,b.right+.44,b.N-(b.id==='li'?1.46:.43),b.F+.61,b.H*b.n+1])
+ for(const b of w.buildings||[])if(b.tower)for(const k of [-1,1]){
+  const {inner,end,depth}=b.tower
+  areas.push([b.x+(k<0?-end:inner)-.25,b.x+(k<0?-inner:end)+.25,b.F,b.F+depth+.22,b.y(b.n)+.65])
+ }
  for(const b of w.buildings||[])if(b.lobby){
   const p=b.lobby.porch
   areas.push([b.x-p.half-.32,b.x+p.half+.32,b.F,b.lobby.porch.front+.64,b.y(2)+1.5])

@@ -68,7 +68,7 @@ async function check(){
   assert.equal(await loc(),'萤竹楼 · 四层 · 405')
   await shot('merge')
   console.log('PASS continuous fourth-floor walk from 梅国楼 to 萤竹楼')
-  for(let [camp,expected] of [['old',39],['new',30]]){
+  for(let [camp,expected] of [['old',38],['new',30]]){
     if(camp==='new'){await click('new');await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:55000})}
     await click('floors')
     let floors=0
@@ -76,6 +76,7 @@ async function check(){
     for(let b of wings){
      await page.click('[data-block="'+b+'"]')
      let count=await page.locator('#floorList button').count()
+     if(camp==='old'&&b==='dining')assert.equal(count,4,'老食堂屋顶不计层')
      for(let f=1;f<=count;f++){
       await page.click('[data-level="'+f+'"]')
       assert.equal(await page.locator('#floorPlan button[aria-pressed=true]').count(),1,b+' '+f)

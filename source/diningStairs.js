@@ -1,4 +1,4 @@
-import {W,at,box,glassPanel,cyl,beam,block,sign} from './world.js'
+import {W,at,box,cyl,beam,block,sign,face} from './world.js'
 import {barrier} from './storey.js'
 import {foodBay as a,skywell,porch,eastNotch,northPlate} from './diningPlan.js'
 import {warehouse} from './warehouse.js'
@@ -6,7 +6,7 @@ import {diningPillars} from './dimensions.js'
 import {PI} from './data.js'
 
 const cream='#f0eee4',rail='#424c50',hand='#794f39',steel='#798582',shade='#b9c1b6'
-const {west:L,east:R,start:B,knee:T,end,shopWest,shopEast,shopFront,shopBack,doorL,doorR}=a
+const {west:L,east:R,start:B,knee:T,end,upperWest,shopWest,shopEast,shopFront,shopBack,doorN,doorS}=a
 // 只给梯段和转台留洞。楼层横廊从梯口北边经过，不与上一层的折返梯相交。
 function slabs(b,f){
  const y=b.y(f),{left,right,N,F}=b
@@ -16,7 +16,7 @@ function slabs(b,f){
  }
  northPlate(b,left,right,N,B,plate)
  plate(left,L,B,F)
- if(f===2||f===3){
+ if(f===2){
   plate(R,right,B,F-2.03)
   plate(R,b.x-12.15,F-2.03,F)
   plate(b.x+15.36,right,F-2.03,F)
@@ -66,34 +66,14 @@ function flights(b,f){
   box(0,half+1.874,.049,.606,.107,.028,'#fff3c8','light')
  })
 }
-function storeDoor(b,f){
- const y=b.y(f),h=b.y(f+1)-y,back=shopFront
- const walls=f===1?[[shopWest,doorL],[doorR,shopEast]]:[[shopWest,shopEast]]
- for(const [l,r]of walls){
-  box((l+r)/2,y+h/2,back,r-l,h,.168,cream,'cream')
-  box((l+r)/2,y+.574,back,r-l,1.189,.186,shade,'cream')
-  box((l+r)/2,y+.092,back,r-l,.184,.207,steel,'stone')
-  barrier(b,f,(l+r)/2,back,r-l,.196)
- }
- if(f===1){
-  const x=(doorL+doorR)/2
-  glassPanel(x,y+2.77,back,2.39,.3)
-  box(x,y+2.908,back,doorR-doorL,.06,.143,rail,'metal')
-  box(x,y+(h+2.922)/2,back,doorR-doorL,h-2.922,.166,cream,'cream')
-  box(x,y+2.619,back,doorR-doorL,.066,.222,rail,'metal')
-  for(let side of [-1,1]){
-   const u=x+side*1.199
-   box(u,y+1.47,back,.093,2.931,.254,rail,'metal')
-   box(u,y+.636,back-.699,.086,1.257,1.149,'#527876','metal')
-   box(u,y+2.44,back-.699,.086,.27,1.149,'#527876','metal')
-   for(const s of [-1,1])box(u,y+1.784,back-.699+s*.493,.086,1.04,.163,'#527876','metal')
-   glassPanel(u,y+1.784,back-.699,.822,1.04,{side:true})
-   box(u-side*.092,y+.954,back-1.157,.107,.211,.043,rim,'metal')
-   barrier(b,f,u,back-.627,.178,1.438)
-  }
-  sign('仓　库',doorL-.574,y+2.204,back+.101,.764,.284,'#fff6da','#334d4c',0,'sans')
-  warehouse(b,y)
- }
+// 上楼先转到西廊，横廊只见小卖部的背墙。
+function shopBackWall(b,f){
+ const y=b.y(f),h=b.y(f+1)-y,l=f===1?shopWest:upperWest,x=(l+shopEast)/2,w=shopEast-l
+ box(x,y+h/2,shopFront,w,h,.168,cream,'cream')
+ box(x,y+.574,shopFront,w,1.189,.186,shade,'cream')
+ box(x,y+.092,shopFront,w,.184,.207,steel,'stone')
+ barrier(b,f,x,shopFront,w,.196)
+ if(f===1)warehouse(b,y)
 }
 const rim='#d9dfd9'
 // 面朝南，右侧西跑起步，左侧小间封到东跑踏步底。
@@ -145,6 +125,43 @@ function crossHall(y,h,south,east){
   })
  }
 }
+// 东北外梯。内跑向南升，到圆柱处折回向北，白色斜栏板连到挑廊圆柱。
+// 底层铁门后只能从院内看见下段，二至四层从内折廊道进入。
+function eastFlights(b,f){
+ const s=b.stairs[1],{l,r,x,w,start,knee,end}=s
+ const y=b.y(f),next=b.y(f+1),half=(y+next)/2,north=b.z-eastNotch.end
+ const slab=(a,c,h)=>box(x,h-.128,(a+c)/2,w,.256,c-a,'#c6c4b9','floor')
+ const curb=(u,a,c,h,t,thick=.136)=>{
+  const point=(k,v,d)=>[u+d,(k?t:h)+v,k?c:a]
+  for(const d of [-thick/2,thick/2])face([point(0,-.22,d),point(1,-.22,d),point(1,.99,d),point(0,.99,d)],cream,'cream')
+  for(const v of [-.22,.99])face([point(0,v,-thick/2),point(1,v,-thick/2),point(1,v,thick/2),point(0,v,thick/2)],shade,'stone')
+  beam([u,h+1.02,a],[u,t+1.02,c],.045,hand,'wood',8)
+ }
+ if(f){
+  slab(north,start,y)
+  curb(r-.038,north,start,y,y)
+  // 进梯的小平台在窗墙外，内廊可横向进出。
+  barrier(b,f,x,end,w,.189)
+  barrier(b,f,l,(start+end)/2,.201,end-start)
+  if(f===b.n-1)railAt(x,y,start,l+.07,y,start,8)
+  if(f===s.minFloor)railAt(x,y,start,r-.07,y,start,8)
+ }
+ if(f===b.n-1)return
+ slab(knee,end,half)
+ curb(r-.038,end,knee,half,half)
+ for(const dir of [1,-1]){
+  const a=dir===1?start:knee,c=dir===1?knee:start,h=dir===1?y:half,t=dir===1?half:next
+  const n=f?12:13,run=(c-a)/n,rise=(t-h)/n,u=x-dir*w/4
+  for(let i=0;i<n;i++){
+   const v=a+(i+.5)*run,top=h+(i+1)*rise
+   box(u,top-.155,v,w/2-.066,.31,Math.abs(run)+.004,'#bbbcb2','stone')
+   box(u,top-.019,v-run*.424,w/2-.08,.038,.061,'#7d817b','stone')
+  }
+  railAt(x-dir*.072,h+.057,a,x-dir*.072,t,c,n*2)
+  if(dir===-1)curb(r-.038,a,c,h,t)
+  else railAt(l+.074,h+.063,a,l+.074,t,c,n)
+ }
+}
 export function diningInterior(b){
  const {left,right,N,F,n}=b,x=b.stairs[0].x
  W.part='食堂 · 西南角楼梯'
@@ -152,9 +169,10 @@ export function diningInterior(b){
  block(x,(B+F+.41)/2,R-L+.26,F-B-.41,b.y(n))
  for(let f=0;f<n;f++){
   const y=b.y(f),h=b.y(f+1)-y
+  eastFlights(b,f)
   if(f)slabs(b,f)
   if(f<n-1)flights(b,f)
-  box(R+.078,y+h/2,(B+F)/2,.156,h,F-B,f?'#b5b9ae':cream,'cream')
+  box(shopWest,y+h/2,(B+F)/2,.156,h,F-B,f?'#b5b9ae':cream,'cream')
   box(R-.013,y+.56,(B+end)/2,.045,1.128,end-B,shade,'cream')
   // 走廊南端接西侧实墙，正面能看到折返梯及其深色扶手。
   box(L-.082,y+h/2,(B+F)/2,.196,h,F-B,cream,'cream')
@@ -172,7 +190,7 @@ export function diningInterior(b){
    block(x,F-.102,R-L,.205,h)
    continue
   }
-  W.part='食堂 · '+('一二三四五'[f])+'层'
+  W.part='食堂 · '+('一二三四'[f])+'层'
   // 横廊南墙退到梯井口以南，留出约 2.4 米。航拍看不清房间分隔，仅复原廊侧。
   const south=B+1.14,east=44.76,{start, end:stop,inset}=eastNotch
   const fill=(l,r,u,v)=>box((l+r)/2,y+h/2,(u+v)/2,r-l,h-.04,v-u,cream,'cream')
@@ -182,10 +200,10 @@ export function diningInterior(b){
   }
   room(R+.156,east,south,F-2.03)
   barrier(b,f,(R+east)/2,F-1.015,east-R,2.03)
-  // 西廊三至五层两跨退到柱后，二楼保持封闭的库房外墙。
+  // 西廊三、四层两跨退到柱后，二楼在小卖部门口断开。
   const west=f===1?shopEast:5.98
   if(f>1){
-   for(const [u,v] of [[N+.096,b.z-11.1],[b.z-3.78,shopFront]])room(shopWest,west,u,v)
+   for(const [u,v] of [[N+.096,b.z-11.1],[b.z-3.78,shopFront]])room(upperWest,west,u,v)
    for(const u of [-10.96,-7.44,-3.92])barrier(b,f,left+2.38,b.z+u,.461,.367)
   }
   const north=b.z-stop,corner=b.z-start
@@ -202,8 +220,7 @@ export function diningInterior(b){
   }else room(west,inner,north,corner+2.24)
   room(west,east,corner+2.24,shopFront)
   barrier(b,f,right-.097,b.z,.426,b.d)
-  barrier(b,f,right-inset/2,(north+corner)/2,inset,corner-north+.29)
-  barrier(b,f,right-inset+.05,(corner+north)/2,.412,corner-north)
+  barrier(b,f,right-inset/2,north,inset,.254)
   barrier(b,f,left+.097,(N+b.z+porch.u-porch.radius)/2,.426,b.z+porch.u-porch.radius-N)
   barrier(b,f,left-1.31,b.z+porch.end,2.87,.247)
   for(const u of diningPillars)barrier(b,f,left-2.13,b.z+u,.606,.606)
@@ -211,9 +228,10 @@ export function diningInterior(b){
   box(b.x,y+h/2,N+.128,b.width,h,.247,cream,'cream')
   barrier(b,f,b.x,N+.128,b.width,.304)
   barrier(b,f,b.x,F-.146,b.width,.398)
-  if(f===1)barrier(b,f,shopWest,(shopFront+N)/2,.244,shopFront-N)
+  if(f===1)for(const [u,v] of [[N,doorN],[doorS,shopFront]])
+   barrier(b,f,shopWest,(u+v)/2,.244,v-u)
   barrier(b,f,L-.082,(B+F)/2,.196,F-B)
-  barrier(b,f,R+.05,(B+F)/2,.202,F-B)
+  barrier(b,f,shopWest,(B+F)/2,.202,F-B)
   if(f===1)barrier(b,f,shopEast,(shopBack+shopFront)/2,.205,shopFront-shopBack)
   // 长廊的灯、立柱和朝向楼梯的小标牌。
   for(const u of [3.12,8.61,14.24,20.15,26.41,32.68,38.95,45.78]){
@@ -225,7 +243,7 @@ export function diningInterior(b){
    box(u,y+h-.34,z,.162,.07,1.267,'#fff6d9','light')
   }
   sign('←　楼梯',5.629,y+2.056,shopFront+.097,1.267,.344,'#fffbe5','#31675e',0,'sans')
-  storeDoor(b,f)
+  shopBackWall(b,f)
   W.part='食堂 · 西南角楼梯'
  }
 }

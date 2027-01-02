@@ -27,7 +27,7 @@ import {lastLevel,roofPose} from './yingRoofPlan.js'
 import {roleAccess,wrongSide,washSide,washNames,washApproach,stallAt,stallSeat} from './washroomPlan.js'
 import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
 import {leafSteps} from './leafSound.js'
-import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
+import {stairFlight,route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots,reviewShots} from './viewpoints.js'
 import {pictureOf,resetGallery} from './people/gallery.js'
@@ -622,6 +622,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   if(viewer&&!opening&&(admission?.first||resume&&!resumed))jump(points.get(c.id==='old'?'east':'main'),false)
   if(opening&&viewer){
    let [block,f,unit,arrival]=opening.split('/'),b=w.buildings.find(k=>k.id===block)
+   if(b?.dining&&f==='5')f=String(b.n) // 旧版把屋顶计为第五层，旧直达链接落到最高可达层。
    const exam=id==='old'&&block==='exam'?roomByExam(+f):null
    if(exam){arrival=unit;b=exam.b;f=exam.f+1;unit=exam.r.index+1}
    const code=block==='code'&&byCode(f)
@@ -1683,7 +1684,7 @@ function adjacentLevel(dir){
  if(n<0||n>lastLevel(b))return
  if(n===b.n)return routeTo(null,roofPose(b))
  if(a.roof)s=b.roof.s
- s=s||b.stairs.slice().sort((p,q)=>Math.abs(p.x-foot.x)-Math.abs(q.x-foot.x))[0]
+ s=s||b.stairs.filter(s=>(s.minFloor??0)<=Math.min(f,n)).sort((p,q)=>Math.abs(p.x-foot.x)-Math.abs(q.x-foot.x))[0]
  routeTo(null,hallPose(b,n,s.x,s.x>=b.x?-1:1))
 }
 async function travelTo(site,position){
@@ -1753,7 +1754,15 @@ function targetCell(){
   let q=hallPose(b,fPick,x,x>b.x?-1:1)
   if(r){
    q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
-   if(r.entry&&fPick===0){
+   if(b.tower){
+    const path=stairFlight(b,r,Math.min(fPick,b.n-2))
+    const down=fPick===b.n-1
+    ;[q.vx,q.vz]=path[down?8:1]
+    ;[q.tx,q.tz]=path[down?6:3]
+    q.pitch=down?-.32:.24
+   }else if(b.dining&&r===b.stairs[1]){
+    q.vx=q.tx=r.x+(fPick===b.n-1?-1:1)*r.dir*r.w/4
+   }else if(r.entry&&fPick===0){
     q.vx=r.entry.approach;q.tx=r.entry.knee;q.vz=q.tz=b.lobby.aisle;q.pitch=.12
    }else{
     const down=fPick===b.n-1&&!r.roofExit
@@ -1839,7 +1848,7 @@ function buildLevel(){
  }
  const galleryNote=f===skyFloor?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':
   b.id===b.mapId?'一层走廊直通柱廊，沿柱廊向北可到北楼。':'一层走廊通往柱廊，出口旁挂有年级成绩单。穿过校道，正前方是芷宾楼侧门。'
- set('levelNote',extras.length?galleryNote:b.id==='lab2'?'雨棚正中进楼。由圆窗旁的两座楼梯上楼，实验室分间按航拍门窗推测。':b.lab?['西侧两间已打通作食堂，穿过梯下通道可到北面。东端是打印室。','外廊东端的宽门通往大教室，门旁是办公室。','西段到这一层为止。沿楼梯继续向上可到东段四层。','四层仅东段有外廊，向东依次是办公室和大教室。'][f]:b.dining?['西门通宿舍院。面向南，走右边的楼梯上楼，左边是梯下小间。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'西侧弧廊和东侧外廊由横廊相连。楼梯在西南角，灰色区域暂未开放。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ set('levelNote',extras.length?galleryNote:b.id==='lab2'?'雨棚正中进楼。从外廊两端转进圆窗梯塔，先往山墙方向上，再折回，实验室分间按航拍门窗推测。':b.lab?['西侧两间已打通作食堂，穿过梯下通道可到北面。东端是打印室。','外廊东端的宽门通往大教室，门旁是办公室。','西段到这一层为止。沿楼梯继续向上可到东段四层。','四层仅东段有外廊，向东依次是办公室和大教室。'][f]:b.dining?['西门通宿舍院。面向南，走右边的楼梯上楼，左边是梯下小间。','从西南梯上来，左转到西侧弧廊。浅绿色卷帘门里就是小卖部。'][f]||'西侧弧廊和东侧外廊由横廊相连。东北梯连通二至四层，前往一楼请走西南梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){

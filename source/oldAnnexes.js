@@ -1,6 +1,6 @@
 import {W,at,box,face,wall,pad,mark,seg,shadow,beam,strip,block} from './world.js'
 import {trackStage} from './trackStage.js'
-import {PI,rng,gateNorth} from './data.js'
+import {PI,rng,gateNorth,oldWalls} from './data.js'
 import {eastFrontage,eastBlock,southBlock} from './eastFrontage.js'
 import {labRemnant} from './wallRelics.js'
 import {riverCourt} from './riversideCourt.js'
@@ -96,7 +96,22 @@ export function annexes(){
  })
  eastFrontage()
  // 食堂东门到南侧横路是连续开敞的院子。
- pad(56.66,-74.6,17.63,16.2,.072,'#dbd0b8','paving')
+ // 5377 地坪有纵横分缝和不同深浅的水泥补块。
+ for(let i=0;i<4;i++)for(let j=0;j<7;j++){
+  const x=47+4.6*i,z=-94.36+4.61*j
+  const shade=['#a4a39d','#b4b3ac','#aba9a2','#aeafa9'][(i+3*j+j*i)%4]
+  // 东北角沿河岸斜墙收口。
+  const [[u,v],[p,q]]=oldWalls.bank.slice(1,3)
+  const bank=t=>v+(t-u)*(q-v)/(p-u)+.18
+  const top=z+.013,bottom=z+4.597,left=x+.012,right=x+4.588
+  const limit=t=>u+(t-v-.18)*(p-u)/(q-v)
+  if(bank(left)>=bottom)continue
+  const edge=Math.min(right,limit(bottom))
+  const pts=[[left,Math.max(top,bank(left))]]
+  if(limit(top)>left&&limit(top)<edge)pts.push([limit(top),top])
+  pts.push([edge,Math.max(top,bank(edge))],[edge,bottom],[left,bottom])
+  face(pts.map(([a,b])=>[a,.083,b]),shade,'concrete')
+ }
  W.part='南门西侧 · 敞开车棚'
  // 0193、0921：二实遗墙与门房间是整片水泥坪，靠车道为红顶长棚，贴街另有一道窄棚。
  face([[-83.97,64.16],[-51.47,64.16],[-51.47,86],[-55.97,92.45],[-70.13,88.16],[-83.97,86.28]]

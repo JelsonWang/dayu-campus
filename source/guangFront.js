@@ -1,5 +1,6 @@
-import {squareBed} from './treeBeds.js'
-import {box,cyl,beam,ell,sign,block,mark} from './world.js'
+import {tree} from './landscape.js'
+import {roundBed,squareBed} from './treeBeds.js'
+import {W,at,curb,face,shadow,box,cyl,beam,ell,sign,block,mark} from './world.js'
 import {barrier} from './storey.js'
 import {rng,TAU} from './data.js'
 import {spreadingCamphor} from './riversideCourt.js'
@@ -55,4 +56,45 @@ export function frontWells(){
   block(x,z,2.238,1.904,.424)
   spreadingCamphor(x,z,h,i%2?.674:-.831,481+i)
  }
+}
+
+// 光华楼西端全景。白线在圆池前结束，校墙向西折出的地块被连续树冠遮住。
+// 航拍仅能分辨冠幅，林内树干和石凳位置按路宽估计。
+export function westGrove(){
+ const state=W.rand,part=W.part
+ W.part='光华楼西端 · 樟树与圆池'
+ W.rand=rng(5373)
+ const x=-153.32,z=-1.24,r=2.68
+ const edge=[[-151,-5.4],[-153.7,-6.2],[-156.72,-5.7],[-157.24,1.24],[-155.68,4.14],[-151,5.34]]
+ face(edge.map(([u,v])=>[u,.081,v]),'#aea99a','concrete')
+ spreadingCamphor(x,z,18.95,-1.58,314,false,true)
+ roundBed(x,z,r,.081,.463,{width:.159,rim:'#bcbab1',soil:'#718544',mat:'grass',segments:40})
+ curb(x,z,r,.463)
+ mark(x,z,2*r,2*r,'#819560',3.3,r)
+ for(const [u,v,a] of [[-153.16,2.45,.06],[-156.52,-2.84,1.17]]){
+  at(u,v,a,()=>{
+   for(const s of [-1,1])box(s*.604,.258,0,.218,.382,.374,'#99978e','stone')
+   box(0,.493,0,1.951,.123,.484,'#bdbbb1','stone')
+   block(0,0,1.951,.484,.554)
+   shadow(0,0,2.68,1.15,.62,.115)
+  })
+ }
+ for(const [u,v,h] of [[-158.6,-28.4,16],[-166.8,-33,14],[-171.3,-24,17],[-162.9,-20.7,15],
+  [-172.6,-13.8,13],[-163.7,-10.7,17],[-158.3,-6.1,10],[-162.3,-.37,15],[-156.5,7.62,14],
+  [-151.7,14.46,11],[-148.3,20.84,9]])tree(u,v,h,'camphor')
+ for(const [u,v] of [[-155.4,-29],[-158.4,-21],[-157.32,-14],[-158.2,-7.5],[-159.58,-.4],[-156.38,5.59],[-153.3,11.28]]){
+  for(let i=0;i<9;i++){
+   const a=i*2.4,h=.6+W.rand()*(u< -157?2.55:1.57)
+   ell(u+Math.sin(a)*1.84,h*.61,v+Math.cos(a)*2.69,h*.93,h,h*.95,i%2?'#446239':'#506f3d','hedge','crown2',a)
+  }
+  block(u,v,3.55,5.25,1.24)
+ }
+ for(const [dx,dz] of [[1.6,2.25],[-1.24,-2.75]]){
+  const knee=[x+dx*.43,4.21,z+dz*.39]
+  beam([x-.105,2.37,z-.11],knee,.325,'#604d3c','bark',9,.237)
+  beam(knee,[x+dx*1.75,9.06,z+dz*1.75],.242,'#604d3c','bark',9,.09)
+  ell(x+dx*1.75,9.06,z+dz*1.75,2.78,2.23,2.67,'#486738','canopy','crown2',dx)
+ }
+ W.rand=state
+ W.part=part
 }

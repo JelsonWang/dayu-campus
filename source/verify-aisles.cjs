@@ -91,8 +91,10 @@ run(async({page,call,shot})=>{
     walk(path)
    }
   }
-  // 打饭区两桌之间 57 cm 的空隙和教室课桌间的三条纵向过道。
+  // 食堂西区接桌、东侧蓝凳间的通道和教室课桌间的三条纵向过道。
   walk([[7.56,-75],[7.56,-64]])
+  walk([[13.43,-76.6],[13.43,-63.78]])
+  walk([[28.625,-69.34],[41.94,-69.34]])
   const a=buildings.find(k=>k.id==='guang').levels[0].rooms[0]
   for(const offset of [-2.094,0,2.094])walk([[a.x-2.3,a.cz+offset],[a.x+2.55,a.cz+offset]])
   return [rooms[1].x-2.9,rooms[1].cz+3.86]

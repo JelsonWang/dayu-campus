@@ -1,40 +1,16 @@
 import {roundBed,squareBed} from './treeBeds.js'
 import {W,block,cyl,stair,mark,face,polyMark,lineMark,box,pad,shadow} from './world.js'
-import {inside,ground,labApproach,labWestSection} from './data.js'
+import {inside,ground} from './data.js'
 import {labCourt,labWalkEdge,labWalkWidth} from './dimensions.js'
 
-// 从西山墙到东侧树池整片铺砖，台基伸至楼下，接缝沿支路路缘收口。
+// 西侧窄缝保留水泥铺面，西南角直接接平路。不在停车坪和沥青路上叠坡面。
 const pavement=labCourt.paving
-// 铺装与行走落脚取同一断面。西面为齐平的水泥收边，南面只在车道降下去后露出台沿。
-function westApron(){
- const {west,north,rise,descent}=labCourt
- const rows=[north-4,north,41,54,58,66.5,67.26,72.97,74]
- const point=(x,z)=>{
-  const h=labApproach(x,z)
-  const inset=z>58?Math.min(.055,(z-58)*.008):0
-  return [x,h+(pavement-.017-inset)*h/rise+.017,z]
- }
- for(let j=1;j<rows.length;j++){
-  const a=rows[j-1],b=rows[j]
-  const row=z=>[...labWestSection(z),west,west+descent].map(x=>point(x,z))
-  const p=row(a),q=row(b)
-  for(let k=1;k<p.length;k++){
-   if(k===3&&a<66.5)continue
-   face([p[k-1],p[k],q[k],q[k-1]],'#bcbab3','concrete')
-  }
- }
-}
 function labPlatform(){
- westApron()
- const {outline,rise}=labCourt,top=rise+pavement
+ const {west,north,outline}=labCourt
+ face([[51.84,north],[51.84,41],[49.9,54],[49.9,58],[53.99,65.8],[west,65.8],[west,north]].map(([x,z])=>[x,.079,z]),'#bcbab3','concrete')
  for(let i=0;i<outline.length;i++){
-  const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length],length=Math.hypot(u-x,v-z)
-  if(i===0)continue
-  const edge=(bottom,y,tone)=>face([[x,bottom,z],[u,bottom,v],[u,y,v],[x,y,z]],tone,'stone',
-   [[0,bottom],[length,bottom],[length,y],[0,y]])
-  edge(-.015,top-.3,'#89867e')
-  edge(top-.3,top-.045,'#b5b1a7')
-  edge(top-.045,top,'#ddd9cf')
+  const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length]
+  face([[x,0,z],[u,0,v],[u,pavement,v],[x,pavement,z]],'#c5bfb3','stone')
  }
 }
 // 一条没有车道线的窄路从主干道边线接到南侧横路。东侧两种铺砖随路收边。

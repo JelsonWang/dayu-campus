@@ -1,6 +1,6 @@
 import {squareBed} from './treeBeds.js'
 import {use,W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackWest,trackRoad,flagCourt,flagTrees,ground,labApproach,oldWalls,eastReturn,oldCourt,diningRoad} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackWest,trackRoad,flagCourt,flagTrees,ground,oldWalls,eastReturn,oldCourt,courtRowX,diningRoad} from './data.js'
 import {tree,hedge,bench,flowerbed,lamp,flag,street} from './landscape.js'
 import {cycleYard,sideShelters} from './cycleShelters.js'
 import {eastGarden,shadeCourt,libraryGarden,sidelines,labGarden,trackCorner,avenueDetails,canopyGroups} from './oldGarden.js'
@@ -38,7 +38,7 @@ function trafficIsland(points,slope,spacing){
  }
 }
 // 弯道各断面在角平分线上对接，路面和两条石边与行走地形共用采样高度。
-function gradedRoad(points,width,h,color='#797c7a',material='asphalt',profile=null){
+function gradedRoad(points,width,h,color='#797c7a',material='asphalt'){
  const half=width/2,offsets=[-half-.28,-half,-half/2,0,half/2,half,half+.28]
  const normals=points.slice(1).map(([x,z],i)=>{
   const dx=x-points[i][0],dz=z-points[i][1],l=Math.hypot(dx,dz)
@@ -55,7 +55,7 @@ function gradedRoad(points,width,h,color='#797c7a',material='asphalt',profile=nu
   for(let j=i===1?0:1;j<=n;j++){
    const cur=cuts[i].map(([x,z],k)=>{
     const [a,b]=cuts[i-1][k],u=mix(a,x,j/n),v=mix(b,z,j/n)
-    return [u,profile?profile(u,v):ground(u,v,'old')+h,v]
+    return [u,ground(u,v,'old')+h,v]
    })
    if(prev)for(let k=1;k<cur.length;k++){
     const rim=k===1||k===cur.length-1
@@ -75,7 +75,7 @@ export function oldSite(){
  gateStreet()
  pad(192,-8,18,20,.082,'#8d867a','paving')
  strip([[201,-42],[199,-48],[191,-49]],10,.075,'#858479','asphalt')
- pad(-5,0,330,24,.044,'#ddd7c8','paving',2)
+ pad(4,0,312,24,.044,'#ddd7c8','paving',2)
  pad(-43,39,23,96,.063,'#e2dece','paving')
  pad(35,34,46,70,.058,'#d7d4c3','paving')
  pad(-105,27.5,75,59,.04,'#d7daca','paving')
@@ -85,7 +85,23 @@ export function oldSite(){
  pad(167,-31,48,27,.048,pave,'stone')
  // 第二实验楼全景与卫星图均可见弧形路缘。南端转向东，避开城墙碑座。
  const labBend=arc(-71.6,54,7.4,PI,PI/2,12)
+ // 只向球场一侧拓宽原校道。西沿随树列走，升旗台旁留出台阶，南北接回原路。
  street([[-79,-118],...labBend],6.18,.074)
+ const verge=[[-82.09,-118],...[-114,-70,-68,-62,-60,oldCourt.south].map(z=>[courtRowX(z)+(z>=-68&&z<=-62?2.46:1.61),z])]
+ for(let i=1;i<verge.length;i++){
+  const [a,b]=verge[i-1],[x,z]=verge[i]
+  face([[a,.074,b],[-82.09,.074,b],[-82.09,.074,z],[x,.074,z]],'#797c7a','asphalt')
+  face([[a-.25,.078,b],[a,.078,b],[x,.078,z],[x-.25,.078,z]],'#d4cfc2','stone')
+ }
+ polyMark([...verge,[-82.09,oldCourt.south]],'#fcfbef',2)
+ // 光华楼后沿四级台阶整段铺柏油，东端绕过山墙接至横道，台阶边保留最后一棵树。
+ const g=dimensions.guang,rear=g.z-g.depth/2,end=g.x+g.width/2
+ for(const [left,north,south] of [[oldCourt.west,oldCourt.south,rear],[end,rear,-12]]){
+  const x=(left-82.09)/2,z=(north+south)/2,width=-82.09-left
+  pad(x,z,width,south-north,.074,'#797c7a','asphalt')
+  mark(x,z,width,south-north,'#fcfbef',2)
+ }
+
  // 白线从楼前空地掠过碑脚，转弯外侧较宽，内侧不动。
  const outer=arc(-77.58,55.03,9.09,PI,PI/2,20)
  face([[-79,.1,53.02],[-76.5,.1,64.12],
@@ -104,20 +120,7 @@ export function oldSite(){
  strip([[-4,-54.586],[11,-53.976]],.1,.134,'#faf6e2','line')
  street([[-71.6,61.4],[-38,61.4],[-34,51],[41,51]],5.42,.082,true)
  const bend=[[41,51],[48.5,63.5],[52.5,70.43],[58.8,69.57],[87.49,63.28]]
- const level=(x,z)=>mix(.082,labCourt.rise+labCourt.paving+.01,labApproach(x,z)/labCourt.rise)
- gradedRoad(bend,5.42,.082,'#797c7a','asphalt',level)
- // 虚线分段贴坡，避免在坡脚穿地或在坡顶悬空。
- for(let j=1;j<bend.length;j++){
-  const [x,z]=bend[j-1],[u,v]=bend[j],d=Math.hypot(u-x,v-z),dx=(u-x)/d,dz=(v-z)/d
-  const p=(t,s)=>{
-   const a=x+dx*t-s*.063*dz,b=z+dz*t+s*.063*dx
-   return [a,level(a,b)+.014,b]
-  }
-  for(let t=1.6;t<d-1;t+=6)for(let k=-4;k<4;k++){
-   const a=t+k*.34,b=a+.34
-   face([p(a,-1),p(a,1),p(b,1),p(b,-1)],'#f3dec0','line')
-  }
- }
+ street(bend,5.42,.082,true)
  street([[87.49,63.28],[116.9,58.33],[127.8,58.1],[136.1,54.8],[142,39]],5.42,.082,true)
  street([[138.75,.4],[142,12],[142,39]],5.08,.083)
  // 楼后只留一条推车小路，沿两栋教学楼的后墙错开。
@@ -170,7 +173,6 @@ export function oldSite(){
  stadium(trackSite.x,trackSite.z,trackSite.angle,false)
  W.part='篮球场'
  // 俯视影像中，西侧场地长边横向，东排顺着通往田径场的方向。
- pad(-120.67,-26.59,54.66,11.57,.047,'#a8a59a','stone')
  oldCourts()
  at(0,0,0,()=>zone('court',-119.1,-81,53.1,93.5,.36),-oldCourt.drop)
  trackCorner()
@@ -224,7 +226,7 @@ export function oldSite(){
    lamp(x,6.44,4.57,1)
    if(x<113&&x!==-58)bench(x+6,7.46,PI)
  }
- for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
+ for(const z of [-55.24,-75.76,-99.28,-122.8])lamp(z< -118?-83.34:courtRowX(z)+.86,z,6)
  for(const [x,z] of [[-67,-36],[-16,-36],[.25,-31.5],[8.32,-30.9],[110.99,-30.5],[162,-29]])lamp(x,z,4.84,0)
  for(let z of [55,67,81])for(let i of [-1,1])lamp(schoolAxis+i*(z===81?11.4:5.226),z,4.37,1)
  flowerbed(50,16.6,7,1.38)

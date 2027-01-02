@@ -6,16 +6,12 @@ import {oldHalls,labCourt,scienceII,schoolAxis,diningFront,gateHouse} from './di
 import {cooling} from './details.js'
 import {inscription} from './art/inscription.js'
 import {labScript} from './art/oldPlaques.js'
+import {labTowers} from './labTowers.js'
 import {labInterior} from './labInterior.js'
 import {landing} from './school.js'
 import {firstRise} from './decks.js'
 import {barrier} from './storey.js'
 const shade='#99998d',emboss='#a2a09c',edge='#696b69',full='#f3f2ed',deep='#5d605a',warm='#d9cbbd'
-function roundOpening(x,y,z,r){
- item('cyl26_1','flat',shade,loc(x,y,z),[r+.081,.061,r+.081],0,[W.s,0,W.c])
- item('cyl26_1','flat','#497a73',loc(x,y,z+.029),[r,.058,r],0,[W.s,0,W.c])
- for(let j=-1;j<=1;j++)box(x+j*r*.54,y,z+.075,.048,2*r*(j?.84:1),.052,ivory)
-}
 function rail(x,y,z,w,round=false){
  let h=round?.367:.954
  box(x,y+h/2,z,w,h,.204,full,'cream')
@@ -30,86 +26,32 @@ export function labII(){
  const b=W.buildings.find(q=>q.id==='lab2')
  W.part=b.name
  labInterior(b)
- for(const s of b.stairs)for(let f=0;f<b.n;f++)landing(b,s,f)
- for(let f=0;f<b.n;f++){
-  for(const k of [-1,1])for(const dx of [10.94,15.951,25.245])barrier(b,f,b.x+k*dx,b.z+6.927,.302,.342)
-  if(f)barrier(b,f,b.x,b.F-.074,b.width,.25)
- }
+ labTowers(b)
  const {x,z,width:w,depth:d,H,floors:n}=scienceII,h=n*H
  at(x,z,0,()=>{
   W.part='第二实验楼'
   zone('lab2',0,0,w,d,h+.73)
   floorplan(w,d,0,0,'#ad9e87');footing(w,d)
-  for(let j=0;j<n;j++){
-   let y=H*j
-   if(j){
-    for(let k of [-1,1]){
-      rail(k*20.471,y,6.927,10.18)
-      for(let q=0;q<3;q++)box(k*(16.262+q*3.162),y+.528,7.04,.271,.388,.127,'#babdb3')
-    }
-    rail(0,y,6.917,21.818)
-   }
-   box(0,y-.061,7.061,w,.197,.164,full,'cream')
-   box(0,y-.113,6.969,w,.072,.212,shade)
-   for(let k of [-1,1])for(let dx of [10.94,15.951,25.245])box(k*dx,y+H/2,6.927,.302,H,.342,white,'cream')
-  }
-  for(let k of [-1,1]){
-   let u=k*13.125
-   wall(u,8.529,3.697,.273,h+.36,'#edece5')
-   for(const s of [-1,1])wall(u+s*1.765,7.712,.163,1.691,h+.355,'#edece5')
-   for(let j=1;j<n;j++)box(u,H*j+.067,7.744,4.83,.205,1.54,full)
-   wall(u-k*2.17,8.29,1.136,.746,h+.348,full)
-   box(u,h+.51,7.638,5.015,.305,4.095,full)
-   box(u,h+.688,7.628,4.783,.094,4.011,shade)
-   for(let j=1;j<4;j++){
-     let y=H*j
-     roundOpening(u,y+1.997,8.705,.672)
-     // 第二实验楼全景的梯间绕角绿窗。从圆窗旁边沿外墙折回走廊。
-     const corners=[[1.83,8.77],[2.92,8.49],[3.64,7.83],[3.88,6.89]]
-     for(let t=1;t<corners.length;t++){
-      const [a,b]=corners[t-1],[c,d]=corners[t]
-      seg([u+k*a,b],[u+k*c,d],w=>{
-       box(0,y+2.002,0,w+.02,2.539,.096,'#449378','glass')
-       for(const v of [-.5,0,.5])box(v*w,y+2.002,0,.047,2.59,.15,'#407566','metal')
-       for(const v of [.736,2.58,3.27])box(0,y+v,0,w,.058,.147,'#8fb8a7','metal')
-       for(const v of [.626,3.377])box(0,y+v,0,w+.08,.174,.28,white,'cream')
-      })
-     }
-     box(u-k*2.074,y+.217,7.876,2.96,.419,1.907,full)
-     box(u-k*2.549,y+H*.485,8.517,1.421,H*.623,.233,'#728483','glass')
-   }
-   wall(k*17.68,8.597,15.925,.31,2.88,'#cfcfc6','cream')
-   // 压顶和砖缝随东侧矮墙定位，观测场移动时不另叠一堵墙。
-   box(k*17.68,2.982,8.612,15.972,.208,.438,k>0?'#973c33':'#876052')
-   if(k>0){
-    for(let i=0;i<25;i++)box(9.94+i*.646,1.51,8.757,.012,2.74,.012,'#b7bab4')
-    for(let i=0;i<102;i++){
-     const a=9.8+i*.156
-     beam([a,3.004,8.87],[a,3.16,8.482],.061,i%3?'#b6483b':'#a74034','flat',7,.055)
-    }
-   }
-   for(let i=0;i<4;i++)box(k*(10.054+i*4.179),1.425,8.828,.287,2.85,.28,'#dfded5')
+  for(const k of [-1,1]){
    for(let p of [3.196,6.906]){
     let xx=k*p
     wall(xx,9.181,.58,.548,3.743,'#d1dcdf','cream')
     for(let i=0;i<3;i++)box(xx,.897+i*.975,9.19,.605,.074,.578,iron)
    }
-   if(k>0)box(k*13.254,1.648,8.86,1.8,.986,.135,'#708584')
-   cyl(k*12.321,7.38,8.744,.053,14.682,'#caccc5','metal',.053,8)
   }
   box(0,3.842,7.313,14.379,.303,4.886,'#9caeb8','metal')
   for(let i=-6;i<=6;i++)box(i*1.155,4.018,7.313,.065,.083,4.897,'#d9dedf','metal')
   for(const s of [-1,1])box(s*7.114,3.855,7.313,.148,.332,4.902,'#d2d5d0','metal')
   box(0,4.109,9.617,14.498,.223,.407,'#e8e5db')
-  box(0,8.007,7.058,10.81,1.421,.249,full)
-  sign('第二实验楼',0,8.129,7.211,6.896,1.183,'#392b28')
+  box(0,8.547,7.381,7.26,1.187,.249,full)
+  sign('第二实验楼',0,8.549,7.524,6.896,1.076,'#392b28')
   box(0,h+.007,0,w+.799,.465,d+.794,full,'cream')
   box(0,h+.273,0,w-.22,.102,d-.196,'#6c6a68','tar')
   for(let k of [-1,1]){
    box(k*(w/2-.036),h+.399,0,.175,.459,d+.05,'#797671')
    box(0,h+.399,.5*d*k,w,.395,.187,'#777471')
    box(0,h+.608,.5*d*k,w+.12,.047,.251,'#aaa9a0')
-   // 0955–0958。两处凸出的梯间各有三层成对格窗，底层留浅色封板。
+   // 0955–0958。两处凸出的后窗间各有三层成对格窗，底层留浅色封板。
    const u=k*13.183
    wall(u,-7.949,5.181,2.17,h-.096,full,'cream')
    wall(u+k*2.733,-7.965,.383,2.411,h+.386,full,'cream')
@@ -163,8 +105,8 @@ export function labI(){
   box(x,h/2,z,w,h,d,'#c4c5bd','stone')
   stair(x,z,w,d,h,h)
  }
- // 西山墙小门与北侧穿廊都接回未抬高的楼间路。
- tread(b.left-.211,b.hall,.422,1.15,.266)
+ // 西山墙小门接回水泥步道，外沿不得高过室内地板。
+ tread(b.left-.211,b.hall,.422,1.15,(b.y(0)+.079)/2)
  const passage=b.N-11.96,walk=.064
  pad(s.x,b.N-passage/2,s.w-.227,passage,walk,'#c6c4b9','paving')
  mark(s.x,b.N-passage/2,s.w-.227,passage,'#e6e1d7',2)

@@ -5,7 +5,7 @@ import {wrongSide} from './washroomPlan.js'
 import {libraryWing,libraryCell} from './libraryPlan.js'
 import {skyFloor,skyY,onLink} from './skyway.js'
 import {homeY,allWings,roomPose,firstRise,corridorZ} from './decks.js'
-import {labWing,labIIWing} from './labPlan.js'
+import {labWing,labIIWing,inTower,towerFlight,towerStep} from './labPlan.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY,GUARD} from './nav.js'
 import {eastBridge} from './dimensions.js'
@@ -41,6 +41,7 @@ export function barrier(b,f,x,z,w,d){
    (l.spatial[i*4096+j]??=[]).push(o)
 }
 export function stairFlight(b,s,f){
+ if(b.tower)return towerFlight(b,s,f)
  if(b.dining)return diningFlight(b,s,f)
  let left=s.x+s.dir*pitch,right=s.x-s.dir*pitch,a=b.B,t=b.T,y=b.y(f),up=b.y(f+1),h=y+firstRise(b,s,f)
  if(s.entry&&f===0){
@@ -53,7 +54,7 @@ export function stairFlight(b,s,f){
 }
 export function wingAt(w,x,z,r=0){
  return w.decks?.find(({b})=> (x>=b.left-r||b.dining&&onPorch(b,x,z,-r))&&x<=b.right+r&&z>=b.N-r&&
-  (z<=b.F+r||onYingBay(b,x,z)||b.lobby&&Math.abs(x-b.x)<=b.lobby.porch.half+r&&z<=b.lobby.porch.front+r||
+  (z<=b.F+r||inTower(b,x,z,r)||onYingBay(b,x,z)||b.lobby&&Math.abs(x-b.x)<=b.lobby.porch.half+r&&z<=b.lobby.porch.front+r||
    b.terrace&&(x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r||onScreenDeck(b,b.n-1,x,z,r))))?.b
 }
 const onYingBay=(b,x,z)=>b.id==='ying'&&Math.abs(x-b.stairs[1].x)<b.stairs[1].w/2&&z<=b.F+1.24
@@ -109,6 +110,10 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  if(b.roof&&Math.abs(y-b.roof.top)<tolerance*b.H&&roofWalk(b,x,z))return {b,f:b.n,high:b.roof.top,roof:true}
  let q=floorIndex(b,y)
  let f=clamp(Math.round(q),0,b.n-1)
+ if(inTower(b,x,z)){
+  const hit=towerStep(b,x,z,y)
+  return hit&&Math.abs(hit.high-y)<tolerance*b.H?hit:null
+ }
  if(b.dining){
   if(inFoodStair(b,x,z)){
    const hit=diningStep(b,x,z,y)
@@ -121,7 +126,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  if(inRoundOffice(b,f,x,z)&&Math.abs(y-b.y(f))<.31)return {b,f,r:b.roundOffice,high:b.y(f)}
  if(b.lobby&&f>0&&z>b.F+.12)return null
  if(b.terrace&&z>b.F+.12&&!onTerrace(b,f,x,z,.12)&&!onYingBay(b,x,z))return null
- let s=b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<b.B-.00001)
+ let s=!b.tower&&b.stairs.find(s=>Math.abs(x-s.x)<=s.w/2&&z<b.B-.00001)
  if(s){
   let side=(x-s.x)*s.dir>0?0:1,t=clamp((b.B-z)/(b.B-b.T),0,1)
   // 首层门洞、半层平台和上层梯段投影重叠，按脚底实际高度识别。
@@ -143,11 +148,15 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
 }
 function levelWalk(w,b,f,x,z,r){
  if(b.roof&&f===b.n)return roofWalk(b,x,z,r)
+ if(inTower(b,x,z)){
+  const p=towerStep(b,x,z,b.y(f),r)
+  return !!p&&!p.s
+ }
  let l=w.decks.find(d=>d.b===b).levels[f]
  if(!l||x<l.left&&!(b.dining&&f&&onPorch(b,x,z,r+.21))||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z,b.y(f)))return false
  // 从回梯下向横廊转弯时，寻路同样要绕开梯口的扶手端柱。
  if(b.lobby&&f===1&&z>=b.B&&z<b.B+r&&b.stairs.some(s=>Math.abs(x-s.x)<r+.101))return false
- if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2&&!(f===1&&underReturn(b,s,x,z,r))))return false
+ if(b.dining?inFoodStair(b,x,z):!b.tower&&z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2&&!(f===1&&underReturn(b,s,x,z,r))))return false
  let obs=l.spatial[Math.floor(x/3)*4096+Math.floor(z/3)]
  return !obs?.some(o=>check(o,x,z,r))
 }
@@ -185,6 +194,15 @@ export function stepY(w,x,z,y,r=BODY,landing=null){
   if(landing)landing.ground=h
   return Math.abs(h-y)<.33&&w.walk(x,z,r,landing)?h:null
  }
+ if(b.tower){
+  if(inTower(b,x,z)){
+   const p=towerStep(b,x,z,y,r)
+   return p&&Math.abs(p.high-y)<.3?p.high:null
+  }
+  const f=Math.round(floorIndex(b,y))
+  if(f<0||f>=b.n||Math.abs(y-b.y(f))>.32)return null
+  return (f?levelWalk(w,b,f,x,z,r):w.walk(x,z,r))?b.y(f):null
+ }
  if(b.dining){
   const s=b.stairs[0]
   if(inFoodStair(b,x,z)){
@@ -193,6 +211,11 @@ export function stepY(w,x,z,y,r=BODY,landing=null){
   }
   const f=clamp(Math.round((y-homeY)/b.H),0,b.n-1)
   if(Math.abs(y-b.y(f))>.31)return null
+  const east=b.stairs[1]
+  if(f&&z>east.start-r-.09&&z<east.end&&x>east.l-r-.07){
+   if(Math.abs(x-east.x)<r+.09||x<east.l+r+.055||x>east.r-r-.065)return null
+   if(f===east.minFloor&&x>east.x||f===b.n-1&&x<east.x)return null
+  }
   if(z>b.B-r-.04&&x>s.l-r&&x<s.r+r){
     if(Math.abs(x-s.x)<r+.09||x<s.l+r+.03||x>s.r-r-.03)return null
     const first=(x-s.x)*s.dir>0
@@ -239,7 +262,7 @@ function localNav(w,b,f){
  const left=u=>u.dining&&f?porchLeft(u):u.left
  let min=Math.min(...group.map(left)),max=Math.max(...group.map(u=>u.right))
  let north=Math.min(...group.map(u=>u.N))
- let south=Math.max(...group.map(t=>f<=1&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F))
+ let south=Math.max(...group.map(t=>f<=1&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F+(t.tower?.depth??0)))
  let flat={
   bounds:[min-1,north-1,max+1,south+(f===0?2.6:1)],
   data:{id:'floor'},plan:group.map(k=>({pts:[[k.left,k.hall],[k.right,k.hall]],paint:'#fff',w:1.25,layer:1})),
@@ -288,7 +311,7 @@ function flatRoute(w,a,d,b,f){
   }
   return result
  }
- // 前坪高出校道，北穿廊最后一级不能被长直线插值摊到整段穿堂。
+ // 北穿廊门槛和路面分开取高，避免把最后一级摊到整段穿堂。
  if(!f&&w.data.id==='old'){
   const lab=w.buildings.find(q=>q.id==='lab1'),s=lab?.stairs[0]
   if(s)for(let j=path.length-1;j>0;j--){
@@ -325,7 +348,7 @@ function stack(w,from,to,b,fa,fd,force=null){
  let up=fa<fd,sgn=up?1:-1
  const high=Math.max(fa,fd)
  let ss=w.buildings.filter(t=>t.group===b.group&&lastLevel(t)>=high)
-  .flatMap(t=>t.stairs.filter(s=>stairTop(t,s)>=high).map(s=>({s,b:t})))
+  .flatMap(t=>t.stairs.filter(s=>(s.minFloor??0)<=Math.min(fa,fd)&&stairTop(t,s)>=high).map(s=>({s,b:t})))
  let metric=({s,b:t})=>Math.abs(from[0]-s.x)+Math.abs(to[0]-s.x)+.28*Math.abs(from[0]-s.x)+(t===b?0:1)
  ss.sort((p,q)=>metric(p)-metric(q))
  for(let {b:t,s} of ss){
@@ -472,12 +495,17 @@ export function roomRay(w,o,dir,y){
   const bridge=!block&&bridgeAt(w,x,z,y,.23,2*eastBridge.rise+.01)
   let link=!block&&(bridge||onLink(w,x,z,y,.21))
   if(!block&&!here&&!link)continue
-  let s=!block?.dining&&block?.stairs.find(q=>z<=block.B&&x>=q.l&&x<=q.r)
+  let s=!block?.tower&&!block?.dining&&block?.stairs.find(q=>z<=block.B&&x>=q.l&&x<=q.r)
   let f=block?clamp(Math.round(floorIndex(block,y)),0,lastLevel(block)):0
   if(f===block?.n&&block.roof&&s&&!s.roofExit)s=null
   let top=block?block.y(f):link?(bridge?.high??y):floorY(w,x,z)
   const a=block?.lobby&&entrySurface(block,x,z,rayY)
-  if(block?.dining&&inFoodStair(block,x,z)){
+  if(block?.tower&&inTower(block,x,z)){
+   const p=towerStep(block,x,z,rayY)
+   if(!p)continue
+   top=p.high
+  }
+  else if(block?.dining&&inFoodStair(block,x,z)){
    const stair=diningStep(block,x,z,rayY)
    if(!stair)continue
    top=stair.high

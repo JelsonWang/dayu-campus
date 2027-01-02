@@ -1,5 +1,5 @@
 // 两段路线共用宿舍院横道。在中轴上保持同一横坐标，避免导航为绕开门廊而转去旁路。
-import {schoolAxis as a, oldHalls, diningEastZ, diningWestZ as west} from './dimensions.js'
+import {schoolAxis as a, oldHalls, queueZ, diningEastZ, diningWestZ as west} from './dimensions.js'
 const north=(name,desc,z,pitch=.04)=>({name,desc,vx:a,vz:z,tx:a,tz:z-10,pitch})
 const east=(name,desc,x,z,pitch=0)=>({name,desc,vx:x,vz:z,tx:x+10,tz:z,pitch})
 const cross=-79.9
@@ -19,9 +19,9 @@ export const campusWalks={
   east('从宿舍去食堂','站在南排和中排宿舍之间，沿开敞的横路往东走，经过楼端的钢梯。',a,cross,.04),
   east('院内小路','沿着蓝顶小屋后面的路，去食堂西门。',-24,cross,.05),
   {...east('食堂西门','西门朝着宿舍，进门左转就是北侧售饭窗。',-6,west,.08),via:[[-21.9,-84.8],[-10,-85.15],[-6,-82.4]]},
-  {...east('北侧售饭窗','贴着北窗是宽过道，右手是一排排蓝凳和银灰色长桌。',8.13,-86.62,-.045),via:[[7.414,west],[7.414,-77.35],[8.13,-78]]},
-  {...north('打饭窗 · 好好吃饭呀','靠近肠粉的几扇玻璃上还写着当年的饭价。余中人，不管到哪都要好好吃饭呀。',-84.35,-.057),vx:28.625,tx:24.86,via:[[28.625,-86.62]]},
-  east('东侧档口','穿过长桌中间的过道，向东看。从关东水煮和石磨肠粉之间的通道往外走。',28.625,diningEastZ,-.04),
+  {...east('北侧售饭窗','贴着北窗是宽过道，右手是一排排蓝凳和银灰色长桌。',8.13,queueZ,-.045),via:[[7.414,west],[7.414,queueZ]]},
+  {...north('打饭窗 · 好好吃饭呀','右手边的几扇玻璃上还写着当年的饭价。余中人，不管到哪都要好好吃饭呀。',queueZ+1.1,-.057),vx:28.625,tx:24.86,via:[[28.625,queueZ]]},
+  east('东侧档口','沿着窗前的过道，向东看。从关东水煮和石磨肠粉之间的通道往外走。',28.625,diningEastZ,-.04),
   east('卷帘门','通道两侧的玻璃后面是操作台，尽头的卷帘门通往东边院子。',42.15,diningEastZ,.045),
   {...east('东边的院子','回头看，东门正对着食堂里的横向过道。',52,diningEastZ,.13),tx:42}
  ]

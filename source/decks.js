@@ -156,6 +156,10 @@ export function roomPose(b,f,r){
 export function hallPose(b,f,x=b.x,dir=1){
  if(b.corridorEnd)x=Math.min(x,b.corridorEnd-.83)
  if(b.dining)return diningPose(b,f,null,x)
+ if(b.tower){
+  const s=b.stairs.find(s=>Math.abs(s.x-x)<.01)
+  if(s)x=b.x+s.dir*(b.tower.inner+b.tower.start)/2
+ }
  const entry=b.lobby&&!f&&b.stairs.find(s=>Math.abs(x-s.x)<.01)?.entry
  if(entry)x=entry.approach
  const z=entry?b.lobby.aisle:corridorZ(b,f,x)

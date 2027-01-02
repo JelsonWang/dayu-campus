@@ -65,7 +65,7 @@ export function survey({world,data,reference},canvas,choose){
    if(scale>2.55)note('球场升旗台',reference.sportsFlag.x,reference.sportsFlag.z+3.6,11)
    note('金球',140,-11,11)
    note('古樟',-40,-34,11)
-   note('大樟树',-73.32,-54.95,11)
+   note('大榕树',reference.courtBanyan.x,reference.courtBanyan.z,11)
    note('小亭',reference.pavilion.x,reference.pavilion.z+3.7,11)
    note('怀朴大道',-105,0,11)
   }

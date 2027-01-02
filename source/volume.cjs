@@ -88,11 +88,12 @@ for(let id of ['old','new']){
     for(let r of l.rooms){
       let q=point(roomPose(b,f,r)),desc=r.unit||r.label
       for(let s of b.stairs){
+       if(f<s.minFloor)continue
        let st=point(hallPose(b,f,s.x))
        check(route3(w,st,q),desc+' 从梯口进入')
       }
       let near=b.stairs.slice().sort((p,s)=>Math.abs(p.x-q[0])-Math.abs(s.x-q[0]))[0]
-      let start=w.safe(near.x-1.06,b.F+3.8,4,.4)||[near.x-1.06,b.hall]
+      let start=w.safe(b.tower?b.x:near.x-1.06,b.F+3.8,4,.4)||[near.x-1.06,b.hall]
       check(route3(w,start,q),desc+' 从楼下走起')
       if(r.unit){
        for(let k of [-1,1])check([[r.x+k*r.door,b.hall,l.y],[r.x+k*r.door,b.front-1.87,l.y]],desc+' 门口')
@@ -100,11 +101,12 @@ for(let id of ['old','new']){
       }
     }
     if(f<b.n-1)for(let s of b.stairs){
+      if(f<s.minFloor)continue
       const path=stairFlight(b,s,f)
       check(path,'梯间 '+(f+1))
       for(const offset of [-.34,.34]){
-       const [p,q]=path.slice(3,5)
-       check([p,q].map(([x,z,y])=>s.entry&&!f?[x+offset,z,y]:[x,z+offset,y]),'转弯平台 '+(f+1))
+       const [p,q]=b.tower?path.slice(4,6):path.slice(3,5)
+       check([p,q].map(([x,z,y])=>b.tower||s.entry&&!f?[x+offset,z,y]:[x,z+offset,y]),'转弯平台 '+(f+1))
       }
     }
     if(b.dining&&f===0){
@@ -131,6 +133,7 @@ for(let id of ['old','new']){
     }
     else check([[l.left+.86,b.hall,l.y],[l.right-.86,b.hall,l.y]],'整条走廊')
     if(b.dining&&f){
+     if(f===1)check([[.63,diningWestZ,l.y],[9.24,diningWestZ,l.y]],'西廊穿过二楼小卖部卷帘门')
      const path=[[.63,-71.87],[3.1,-71.87],[3.1,b.hall],[45.72,b.hall],[45.72,-81.5],[42.64,-81.5],[42.64,-89.55]]
      check(path.map(([x,z])=>[x,z,l.y]),'弧廊与东廊折角')
      check(route3(w,[.63,-71.87,l.y],[42.64,-89.55,l.y]),'沿弧廊和横廊自动步行')

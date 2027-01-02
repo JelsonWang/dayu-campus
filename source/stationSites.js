@@ -5,7 +5,7 @@ import {scienceII} from './dimensions.js'
 // 屏幕朝局部 +Z。displaySide 按面向仪器时显示屏所在的一侧取值，两校布置相反。
 export const stations={
  // 面向第二实验楼，观测场在门廊右侧、东端树前的矮墙外。
- old:{x:scienceII.x+19,z:scienceII.z+11.1,y:.181,yaw:0,span:2.53,displaySide:1},
+ old:{x:scienceII.x+20.46,z:scienceII.z+11.1,y:.181,yaw:0,span:2.53,displaySide:1},
  new:{x:141.06,z:-95.87,y:.124,yaw:-Math.PI/2,span:2.24,displaySide:-1}
 }
 export const eastStepZ=-92.32

@@ -52,7 +52,7 @@ export const oldHalls={
  general:{x:26.48,z:30.1,width:50.4,depth:18.55,H:3.91,floors:5},
  lab1w:{x:69.45,z:20.8,width:30.8,depth:10.14,H:3.84,floors:3},
  lab1e:{x:94.25,z:20.8,width:18.8,depth:10.14,H:3.84,floors:4},
- dining:{x:24.5,z:-79.1,width:45,depth:34,H:4.08,floors:5},
+ dining:{x:24.5,z:-79.1,width:45,depth:34,H:4.11,floors:4},
  // 同一张卫星影像上的屋顶边线，南排至中排、中排至河侧排中心距约 21.3、15.7 米。
  dormK:{x:-51.75,z:-91.95,width:46,depth:10.55,H:3.25,floors:4},
  dormL:{x:-50.7,z:-70.65,width:43.7,depth:10.54,H:3.25,floors:4},
@@ -61,11 +61,11 @@ export const oldHalls={
  // 按 K、L、N 的屋面与地面偏移估计位置。0989 北面窗列可数五层，年代和落位仍待确认。
  dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:5,uncertain:true}
 }
-// 西侧与路同高，南墙边的校道从广场西南角往东缓降。高差和坡长按现场圈注估算。
+// 一实及前坪暂与四周校道同高。保留铺砖厚度、门廊和小旗台自身的台阶。
 const labWest=oldHalls.lab1w.x-oldHalls.lab1w.width/2
 const labNorth=oldHalls.lab1w.z-oldHalls.lab1w.depth/2
 export const labCourt={
- rise:.3,paving:.118,descent:8,west:labWest,north:labNorth,
+ rise:0,paving:.118,west:labWest,north:labNorth,
  flag:[89.7,30.25],
  outline:[[labWest,labNorth],[labWest,67.26],[58.8,66.61],[87.49,60.32],[114.36,55.79],[109.77,labNorth]]
 }
@@ -78,10 +78,11 @@ export function labWalkEdge(z,fraction=0){
 }
 // 宿舍前墙与蓝顶屋的临街面齐平于食堂南面。门前横道和宿舍路口共用边线。
 export const diningFront=oldHalls.dining.z+oldHalls.dining.depth/2
-// 东侧五间等宽。北端接九扇打饭窗前墙，南端贴包子铺外墙，第三、四间之间留卷帘门。
-export const diningNorthWall=-91.71
+// 红线贴着西门北侧的第一道横梁，售饭窗后留出备餐区，东边五间共同以这道墙为界。
+export const servingZ=-79.66,queueZ=servingZ+2.26
+// 东侧五间等宽。北端接后墙，南端贴包子铺外墙，第三、四间之间留卷帘门。
 export const diningHalfDoor=1.055
-const counterNorth=oldHalls.dining.z+78.5+diningNorthWall+.39/2
+const counterNorth=servingZ+.39/2
 export const diningBayWidth=(diningFront-.144-counterNorth-2*diningHalfDoor)/5
 export const diningEastZ=counterNorth+3*diningBayWidth+diningHalfDoor
 export const dormStreet={z:-57.32,width:4.42}
