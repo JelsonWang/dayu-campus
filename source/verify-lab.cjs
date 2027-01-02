@@ -15,9 +15,9 @@ run(async({page,call,click,shot,wait})=>{
   await page.waitForSelector('#travel[hidden]',{state:'attached',timeout:70000})
   await wait(150)
  }
- const sidewalk=async(x,z,angle,finish)=>{
+ const sidewalk=async(x,z,angle,finish,base=0)=>{
   await call('view',x,z,angle,-.22)
-  assert.equal((await pose()).level,0)
+  assert.equal((await pose()).level,base)
   await go('w',finish)
   assert.equal((await pose()).level,.3)
  }
@@ -39,12 +39,17 @@ run(async({page,call,click,shot,wait})=>{
  await wait(1200)
  assert(Math.abs((await pose()).x-78.95)<.02)
  console.log('PASS 高空俯瞰点选第一实验楼，进入前坪')
- await sidewalk(53.13,30,-Math.PI/2,()=>art.session().foot.x>55.4)
+ await sidewalk(53.13,30,-Math.PI/2,()=>art.session().foot.x>55.4,.3)
  await go('s',()=>art.session().foot.x<53.6)
+ assert.equal((await pose()).level,.3)
+ await call('view',52.5,70.43,-Math.PI/2+.171,-.22)
+ await go('w',()=>art.session().foot.x>62.6)
  assert.equal((await pose()).level,0)
+ await go('s',()=>art.session().foot.x<53.86)
+ assert.equal((await pose()).level,.3)
  await sidewalk(114,31,Math.PI/2,()=>art.session().foot.x<110.3)
  await sidewalk(90,61.1,0,()=>art.session().foot.z<57.6)
- console.log('PASS 从西、东、南三面直接跨上前坪，西侧台沿贴齐楼角')
+ console.log('PASS 西侧平走，西南角双向走坡，东、南两侧跨上前坪')
  // 从主干道走进两侧铺砖之间的小路，中途不能踩上台基或被花坛卡住。
  await call('view',109.64,5.21,-Math.PI+Math.atan(3.21/27.75),-.24)
  await go('w',()=>art.session().foot.z>21)

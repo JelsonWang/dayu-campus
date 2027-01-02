@@ -1,6 +1,6 @@
 const esbuild=require('esbuild')
 const code=`
-import {diningEastZ} from './dimensions.js'
+import {diningEastZ,diningWestZ} from './dimensions.js'
 import {campuses,len,mix} from './data.js'
 import {use} from './world.js'
 import {oldSite} from './old.js'
@@ -107,7 +107,13 @@ for(let id of ['old','new']){
        check([p,q].map(([x,z,y])=>s.entry&&!f?[x+offset,z,y]:[x,z+offset,y]),'转弯平台 '+(f+1))
       }
     }
-    if(b.dining&&f===0)check([[l.left+1,-77,l.y],[28.625,-77,l.y],[28.625,diningEastZ,l.y],[l.right-.47,diningEastZ,l.y]],'穿过东侧通道')
+    if(b.dining&&f===0){
+     // 西门与挑廊圆柱对齐后，先沿檐下到门心，入厅左转走到桌间横道。
+     const path=[[l.left+1,-77],[l.left+1,diningWestZ],[7.414,diningWestZ],[7.414,-77],
+      [28.625,-77],[28.625,diningEastZ],[l.right-.47,diningEastZ]].map(([x,z])=>[x,z,l.y])
+     check(path,'西门经桌间横道穿过东侧通道')
+     check(path.slice().reverse(),'从东院回到西门檐下')
+    }
     else if(b.id==='ying'&&f===0){
      // 两扇锁门把首层分为西梯厅、阅览室和东梯厅。分别探查净空，跨段按实际路线走正门。
      const west=b.stairs[0].r,east=b.stairs[1].l

@@ -1,7 +1,7 @@
 import {W,at,box,cyl,face,beam,glassPanel} from './world.js'
 import {PI} from './data.js'
 import {cooling} from './details.js'
-import {diningEastZ} from './dimensions.js'
+import {diningEastZ,diningPillars} from './dimensions.js'
 import {foodBay,skywell} from './diningPlan.js'
 
 const wall='#eeeee9',edge='#b2b4ae',trim='#a4b1a9',green='#39715e',roof='#756960'
@@ -89,7 +89,7 @@ function west(b){
    for(const u of [-15.91,-9.72])panes(u,y+1.739,-2.141,1.3,1.241,2,'#48615d')
   }
   // 两根圆柱在院子一侧延伸到圆头顶檐。
-  for(const u of [4.111,10.314]){
+  for(const u of diningPillars){
    cyl(u,(top+4.48)/2,2.13,.303,top-4.48,wall,'cream',.303,20)
   }
   box((end+z)/2,top-.03,-.052,z-end,.54,.332,wall,'cream')

@@ -21,21 +21,24 @@ export function bendPoint(u,v=0){
 }
 // 0866、0869 舞台背后的巷道随校墙转折。末端绕过蓝顶房，接到北侧住宅排头。
 export const trackWest=[[-137.07,-146.45],[-133.1,-156.7],[-131.8,-170.8],[-131.4,-184],[-132.4,-192.1],[-140.3,-210.4],[-150.7,-231.1],[-154.9,-238.8],bendPoint(-52)]
+// 0191、0921：斜墙从门楼正面张向两侧街口，沿街墙直接接在外端。
+export const southPortal={z:86,jamb:9.16,spread:13.74,run:6.78}
+const {z:gateZ,jamb,spread,run}=southPortal
 export const oldWalls={
  river:[[-66.84,-307.43],[-45.18,-262.97],[-12.14,-196.85],[27.93,-129.37],[40.54,-111.81]],
  bank:[[40.54,-111.81],[51.91,-97.61],[71.96,-83.78],[85.08,-75.38],[94.34,-71.49],[108.24,-66.95],[109.2,-61.45],[112.3,-59.4],[128.7,-54.48],[133.92,-49.57],[155.68,-46.39],[170.23,-42.77],[191,-39.91],[191,-20]],
- south:[...eastReturn,[179.74,47.19],[157.37,49.78],[150.64,54.84],[132.23,61.61],[116.9,61.85],[87.49,66.8],[58.8,73.09],[33.19,76.58],[17.44,81.91],[4.88,84.1],[-26.85,86.87],[-28.3,86]],
- west:[[-55.7,86],[-57.76,86.91],[-70.13,88.41],[-94.82,85.1],[-117.36,78.34],[-132.87,58.06],[-139.26,40.88],[-151.22,26.13],[-151.7,21.52],[-161.6,11.1],[-162.32,6.05],[-177.45,-9.29],[-179.6,-13.28],[-178.44,-23.36],[-171.41,-48.05],[-158.34,-92.9],[-155.34,-120.29],[-145.5,-134.47],...trackWest],
+ south:[...eastReturn,[179.74,47.19],[157.37,49.78],[150.64,54.84],[132.23,61.61],[116.9,61.85],[87.49,66.8],[58.8,73.09],[33.19,76.58],[17.44,81.91],[4.88,84.1],[schoolAxis+spread,gateZ+run]],
+ west:[[schoolAxis-spread,gateZ+run],[-62.82,90.76],[-70.13,88.41],[-94.82,85.1],[-117.36,78.34],[-132.87,58.06],[-139.26,40.88],[-151.22,26.13],[-151.7,21.52],[-161.6,11.1],[-162.32,6.05],[-177.45,-9.29],[-179.6,-13.28],[-178.44,-23.36],[-171.41,-48.05],[-158.34,-92.9],[-155.34,-120.29],[-145.5,-134.47],...trackWest],
  bend:[trackWest.at(-1),bendPoint(51.6),[-66.84,-307.43]]
 }
 // 橙线按金球和道路交叉口配准。东段绕开树下景石，再接东门环路。
 export const diningRoad=[[-4,-57.2],[11,-56.59],[17.75,-56.28],[28,-56.58],[46,-56.42],[58,-56.48],[70,-56.91],[78,-56.8],[88,-54.1],[101,-49.7],[113,-44.91],[120,-42.55],[125,-39.65],[129,-35.8],[134.5,-30.7],[142,-26.92],[149,-22.96],[157,-17.8],[164,-9]]
 // 0766、0767、0773。东门北墙在棚头外折向碑墙，古城墙仍止于河堤转角。
 export const gateNorth=[oldWalls.bank.at(-2),[191,-26.12],[190.56,-23.45],[187.47,-20.49]]
-export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1,-2),...gateNorth,[191.85,-20.49],[191.85,-14.55],...oldWalls.south,...oldWalls.west,...oldWalls.bend.slice(1,-1)]
+export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1,-2),...gateNorth,[191.85,-20.49],[191.85,-14.55],...oldWalls.south,[schoolAxis+jamb,gateZ],[schoolAxis-jamb,gateZ],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 河堤在校墙外。游览范围沿墙顶至下坡口，再接东门外的城上路。
 export const oldWalkEdge=[[-81,-337],[-74.7,-341],[-60.1,-310],[-38.5,-265.9],[-5.55,-200.4],[34.6,-133.1],[46.2,-116.4],[57.3,-102.5],[76.4,-89.9],[90,-81.1],[119,-72.1],[139,-61.7],[156,-56.5],[184,-50.9],[195,-49.6],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,43],[195,44.86],
- ...oldWalls.south.slice(eastReturn.length-2),[-35,86],[-35,101],[-50,101],[-50,86],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
+ ...oldWalls.south.slice(eastReturn.length-2),[schoolAxis+spread,97.83],[-34.42,97.83],[-34.42,101],[-50.54,101],[-50.54,97.83],[schoolAxis-spread,97.83],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 看台北端，长边顺着跑道弯道。尺寸与坡长按卫星图估算。
 export const pingSite={x:-249,z:-129.4,a:1.22,w:20,d:18,ramp:2.6,h:1}
 export function pingHeight(x,z,base){
@@ -127,9 +130,20 @@ function fieldHeight(x,z){
  const bank=Math.min(oval,stand,Math.max(x-toe,-152.2-x,v-45))/4
  return -drop*clamp(1-Math.max(bank,(x-toe)/run),0,1)
 }
+// 一实西侧与综合楼之间只有窄缝，过综合楼南墙后才向停车坪放宽。
+export function labWestSection(z){
+ const t=clamp((z-41)/13,0,1)
+ return [mix(51.84,43.5,t),mix(53.04,49.9,t)]
+}
+export function labApproach(x,z){
+ const {west,north,rise,descent}=labCourt
+ const [left,right]=labWestSection(z),width=right-left
+ return rise*clamp(Math.min((x-left)/width,(z-north+4)/4,(west+descent-x)/descent,(74-z)/1.03),0,1)
+}
 export function ground(x,z,which) {
  if(which==='old'){
   if(x>=labCourt.west&&x<115&&z>=labCourt.north&&z<68&&inside(labCourt.outline,x,z))return labCourt.rise
+  if(x>43&&x<labCourt.west+labCourt.descent&&z>11&&z<74&&(x<=labCourt.west||z>66.5))return labApproach(x,z)
   return courtHeight(x,z)
  }
  const base=stairCut(x,z,campusLevel(x,z))

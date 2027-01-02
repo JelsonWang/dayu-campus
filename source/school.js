@@ -78,6 +78,19 @@ function windowBand(b,f,l,r,z,kind='rear'){
    face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#668991':northYing?'#505c61':b.id==='mei'?'#626e70':'#79979d','veil')
    box((a+v)*.5,bottom-.059,z-.128,v-a+.132,.093,.135,'#c7c8c0')
    // 由食堂南窗看向萤竹楼。只沿教室后窗布置，楼梯和背门留空。
+   // 0239、0969：丽泽北面两翼的窗间竖垛通高，外机隔窗布置，首层穿堂和梯口留空。
+   if(b.id==='li'){
+    const u=(a+v)/2,outer=Math.abs(u-b.x)>8
+    if(i||l===b.levels[f].left){
+     box(x,y+h/2,z-.218,.324,h,.313,'#d7d6cd','cream')
+     box(x,y+h/2,z-.381,.224,h,.029,'#efece3','cream')
+     if(!f)block(x,z-.225,.324,.33,h)
+    }
+    if(outer&&i===1)cyl(x+.218,y+h/2,z-.194,.052,h,'#94968f','metal',.052,7)
+    if(outer&&f&&i!==1)cooling(u,y+.49,z-.328,PI)
+    for(let j=1;j<10;j++)box(mix(a,v,j/10),(bottom+top)/2,z-.153,.021,top-bottom,.026,'#595f5e','metal')
+    for(const d of [.49,1.38])box(u,bottom+d,z-.158,v-a,.035,.038,'#686e6b','metal')
+   }
    if(b.id==='ying'||b.id==='mei'){
     // 0129、0133 看向车棚：窗下外机分列，顶层稀疏，竖向落水管沿窗间墙布置。
     if(i===0){
@@ -733,11 +746,11 @@ function roof(b,f){
   }
   if(b.id==='li'){
    // 0088：梯间从北墙延到南廊，暗色平顶外沿包有褪色红灰压顶。
-   const depth=b.d-1.15
-   box(s.x,H+.88,z+.34,s.w,1.76,depth,old,'cream')
-   box(s.x,H+1.788,z+.34,s.w+.19,.19,depth+.21,'#a78077','stone')
-   box(s.x,H+1.897,z+.34,s.w-.16,.046,depth-.21,'#666059','tar')
-   for(const side of [-1,1])box(s.x+side*s.w/2,H+1.986,z+.34,.163,.34,depth+.16,'#a18c83','stone')
+   const depth=b.d-.28
+   box(s.x,H+.88,z-.09,s.w,1.76,depth,old,'cream')
+   box(s.x,H+1.788,z-.09,s.w+.19,.19,depth+.21,'#a78077','stone')
+   box(s.x,H+1.897,z-.09,s.w-.16,.046,depth-.21,'#666059','tar')
+   for(const side of [-1,1])box(s.x+side*s.w/2,H+1.986,z-.09,.163,.34,depth+.16,'#a18c83','stone')
    continue
   }
   if(b.id==='mei')continue

@@ -61,12 +61,11 @@ export const oldHalls={
  // 按 K、L、N 的屋面与地面偏移估计位置。0989 北面窗列可数五层，年代和落位仍待确认。
  dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:5,uncertain:true}
 }
-// 第一实验楼与前坪共用台基。西沿齐西山墙，东沿顺支路伸到楼后，南沿随斜路延至西角。
-// 灰白条砖为 600 × 300 mm，按一块砖的短边估算台阶高度。
+// 西侧与路同高，南墙边的校道从广场西南角往东缓降。高差和坡长按现场圈注估算。
 const labWest=oldHalls.lab1w.x-oldHalls.lab1w.width/2
 const labNorth=oldHalls.lab1w.z-oldHalls.lab1w.depth/2
 export const labCourt={
- rise:.3,paving:.118,west:labWest,north:labNorth,
+ rise:.3,paving:.118,descent:8,west:labWest,north:labNorth,
  flag:[89.7,30.25],
  outline:[[labWest,labNorth],[labWest,67.26],[58.8,66.61],[87.49,60.32],[114.36,55.79],[109.77,labNorth]]
 }
@@ -86,5 +85,6 @@ export const gateHouse={west:-12.62,east:oldHalls.dining.x-oldHalls.dining.width
 // 0808、0809 院中樟树外是齐地草坪和浅色砖环。树心与院门东柱大致相对。
 export const yardLawn={x:-13.45,z:-76.25,r:8.48}
 // 从宿舍楼 2 向东看，玻璃门位于两根圆柱之间。以西南梯、蓝顶屋和宿舍墙定位，门心暂取靠南一跨。
-export const diningWestBay=4.407
-export const diningWestZ=oldHalls.dining.z-7.85+2*diningWestBay
+export const diningPillars=[4.111,10.314]
+export const diningWestZ=oldHalls.dining.z+(diningPillars[0]+diningPillars[1])/2
+export const diningRecess=-77.56

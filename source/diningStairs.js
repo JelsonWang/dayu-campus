@@ -87,6 +87,28 @@ function storeDoor(b,f){
  }
 }
 const rim='#d9dfd9'
+// 院内小间占西跑正下方。顺每一级踏步底封侧墙，东跑首级前保持净空。
+function underReturn(b){
+ const x=(L+R)/2,z=B+.08,y=b.y(0),dy=(b.y(1)-y)/24,step=(T-B)/12
+ const pale='#d6dfe0'
+ for(let j=0;j<12;j++){
+  const h=b.y(1)-dy*j-y-.292
+  box(x-.113,y+h/2,B+(j+.5)*step,.112,h,step+.001,pale,'cream')
+ }
+ box((L+x)/2,y+1.99,z,x-L-.062,3.98,.156,pale,'cream')
+ block((L+x)/2,z,x-L-.062,.156,4.14)
+ box(L+.602,y+1.11,B-.019,.936,2.22,.057,'#aababd','metal')
+ box(L+.602,y+1.09,B-.056,.821,2.11,.037,'#d7e2e0')
+ box(L+.953,y+.998,B-.088,.05,.24,.042,rail,'metal')
+ for(const u of [L+1.562,L+.602]){
+  box(u,y+1.583,B-.093,.676,.693,.033,u>L+1?'#3a617b':'#45575f','glass')
+  for(const s of [-1,1])box(u+s*.349,y+1.583,B-.119,.034,.733,.042,steel,'metal')
+ }
+ for(let j=0;j<3;j++)box(L+1.562,y+1.716-.115*j,B-.126,.461,.037,.016,'#eeeedd')
+ box(L-.191,y+1.334,B+1.12,.064,2.673,2.24,pale,'cream')
+ box(L-.24,y+1.562,B+1.14,.047,.952,1.24,'#42515c','glass')
+ for(let k=-3;k<=3;k++)box(L-.276,y+1.562,B+1.14+k*.208,.042,.988,.032,rail,'metal')
+}
 export function diningInterior(b){
  const {left,right,N,F,n}=b,x=b.stairs[0].x
  W.part='食堂 · 西南角楼梯'
@@ -100,11 +122,10 @@ export function diningInterior(b){
   box(R-.013,y+.56,(B+end)/2,.045,1.128,end-B,shade,'cream')
   // 走廊南端接西侧实墙，正面能看到折返梯及其深色扶手。
   box(L-.082,y+h/2,(B+F)/2,.196,h,F-B,cream,'cream')
-  // 北向入口最左一跑在底层没有下行台阶，顶层对称收口。
-  if(!f||f===n-1){
-   const s=f?1:-1
-   railAt(x+s*.055,y,B,x+s*2.13,y,B,12)
-   if(f)barrier(b,f,x+1.052,B,2.064,.109)
+  if(!f)underReturn(b)
+  if(f===n-1){
+   railAt(x+.055,y,B,x+2.13,y,B,12)
+   barrier(b,f,x+1.052,B,2.064,.109)
   }
   at(R-.026,(T+B)/2,-PI/2,()=>{
    sign((f+1)+' F',0,y+2.594,0,.618,.54,'#a23d2c','#fffcef',0,'sans')

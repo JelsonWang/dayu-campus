@@ -54,7 +54,7 @@ run(async({page:p,call,shot,wait,click})=>{
  await call('position','mealstair');await pose()
  const walked=await p.evaluate(()=>{
    const {foot,moveBy,markDirty}=art.session()
-   return [[5.39,-68.95],[5.39,-65],[5.39,-63.39],[3.27,-63.39],[3.27,-66.7],[3.27,-68.95],[9.24,-68.95],[9.24,-71.76]].map(([x,z])=>{
+   return [[5.39,-69.41],[5.39,-65],[5.39,-63.39],[3.27,-63.39],[3.27,-67.12],[3.27,-69.41],[9.24,-69.41],[9.24,-71.76]].map(([x,z])=>{
     moveBy(x-foot.x,z-foot.z);markDirty()
     return [x,z,foot.x,foot.z,foot.level]
    })

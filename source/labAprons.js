@@ -1,13 +1,34 @@
 import {W,block,cyl,stair,mark,face,polyMark,lineMark,box,pad,shadow} from './world.js'
-import {inside,ground} from './data.js'
+import {inside,ground,labApproach,labWestSection} from './data.js'
 import {labCourt,labWalkEdge,labWalkWidth} from './dimensions.js'
 
 // 从西山墙到东侧树池整片铺砖，台基伸至楼下，接缝沿支路路缘收口。
 const pavement=labCourt.paving
+// 铺装与行走落脚取同一断面。西面为齐平的水泥收边，南面只在车道降下去后露出台沿。
+function westApron(){
+ const {west,north,rise,descent}=labCourt
+ const rows=[north-4,north,41,54,58,66.5,67.26,72.97,74]
+ const point=(x,z)=>{
+  const h=labApproach(x,z)
+  const inset=z>58?Math.min(.055,(z-58)*.008):0
+  return [x,h+(pavement-.017-inset)*h/rise+.017,z]
+ }
+ for(let j=1;j<rows.length;j++){
+  const a=rows[j-1],b=rows[j]
+  const row=z=>[...labWestSection(z),west,west+descent].map(x=>point(x,z))
+  const p=row(a),q=row(b)
+  for(let k=1;k<p.length;k++){
+   if(k===3&&a<66.5)continue
+   face([p[k-1],p[k],q[k],q[k-1]],'#bcbab3','concrete')
+  }
+ }
+}
 function labPlatform(){
+ westApron()
  const {outline,rise}=labCourt,top=rise+pavement
  for(let i=0;i<outline.length;i++){
   const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length],length=Math.hypot(u-x,v-z)
+  if(i===0)continue
   const edge=(bottom,y,tone)=>face([[x,bottom,z],[u,bottom,v],[u,y,v],[x,y,z]],tone,'stone',
    [[0,bottom],[length,bottom],[length,y],[0,y]])
   edge(-.015,top-.3,'#89867e')
@@ -116,7 +137,7 @@ export function labTreeWells(){
  W.part='实验楼与升旗台 · 方树池'
  for(const [x,z]of W.trees){
   const dy=ground(x,z,'old')
-  if(dy<=0&&![...forecourt,...southTiles].some(p=>inside(p,x,z)))continue
+  if(!inside(labCourt.outline,x,z)&&![...forecourt,...southTiles].some(p=>inside(p,x,z)))continue
   if(x===120&&z===20){
    // 签到处另一侧的圆池与旗台旁大榕树的方坛分开。
    cyl(x,.256,z,2.98,.31,'#b7aea1','stone',2.98,36)

@@ -442,6 +442,19 @@ export function comprehensive(){
      }
     }
    })
+   // 0143 从图书馆一侧能看清西山墙底层的三段白格和两台外机。
+   if(s<0)at(-w/2,0,-PI/2,()=>{
+    box(0,.53,.042,d-.08,1.04,.119,'#777b7d','stone')
+    for(const k of [-1,0,1]){
+     const u=k*5.703,span=k?5.445:2.019
+     box(u,2.12,.211,span,2.03,.033,'#434849','metal')
+     for(let j=-4;j<=4;j++)box(u,2.12+.246*j,.247,span,.045,.036,'#cdccc4','metal')
+     const n=k?21:8
+     for(let j=0;j<=n;j++)box(u+span*(j/n-.5),2.12,.249,.033,2.03,.043,'#b6b7ad','metal')
+    }
+    for(const u of [-2.64,8.36])cooling(u,2.083,.487)
+    cyl(-1.69,8.09,.237,.043,15.97,'#d6d6ce','metal')
+   })
    box(s*8.907,h+1.234,0,1.032,2.479,d+.41,white)
   }
   box(0,h+.05,0,w+.483,.376,d+.382,white)

@@ -1,6 +1,6 @@
 import {W,at,block,curb,box,cyl,beam,face,sign,mark,seg,pad,shadow,wall,zone} from './world.js'
 import {schoolAxis} from './dimensions.js'
-import {PI,rng} from './data.js'
+import {PI,rng,southPortal} from './data.js'
 import {tree} from './landscape.js'
 import {arch} from './architecture.js'
 
@@ -45,12 +45,12 @@ function southArch(clay){
 
 function tiledHall(){
  // 屋脊、筒瓦、檐口和曲线封火墙分开绘制。
- let cap='#9b3a32', dark='#712f2c', tile='#b84237'
+ let cap='#b33536',dark='#943639',tile='#d44345'
  for(let k of [-1,0,1]){
-  const x=k*6.541,w=k?4.881:8.21,a=x-w*.5,b=x+w*.5,m=-3.32
-  let ridge=u=>7.892-Math.max(0,Math.abs(u)-4.1)*.359-(k?.281:0),slope=(u,z)=>ridge(u)-Math.abs(z-m)*.337
+  const x=k*6.541,w=k?4.881:8.21,a=x-w*.5,b=x+w*.5,m=-4.91
+  let ridge=u=>7.892-Math.max(0,Math.abs(u)-4.1)*.359-(k?.281:0),slope=(u,z)=>ridge(u)-Math.abs(z-m)*.245
   for(let side of [-1,1]){
-    let e=side>0?.096:-6.845
+    let e=side>0?.096:-9.985
     const p=(u,z)=>[u,slope(u,z),z]
     face([p(a,m),p(b,m),p(b,e),p(a,e)],tile,'brick')
     beam(p(a,e),p(b,e),.104,cap,'flat',7)
@@ -65,29 +65,29 @@ function tiledHall(){
     }
   }
   beam([a,ridge(a)+.051,m],[b,ridge(b)+.051,m],.129,cap,'flat',8)
-  const h=slope(x,-6.693),clay='#d49c71'
+  const h=slope(x,-9.833),clay='#d49c71'
   if(k){
     const jamb=k*4.105
-    face([[a,0,-6.693],[b,0,-6.693],[b,slope(b,-6.693),-6.693],[a,slope(a,-6.693),-6.693]],clay,'block',[[0,0],[w,0],[w,slope(b,-6.693)],[0,slope(a,-6.693)]])
+    face([[a,0,-9.833],[b,0,-9.833],[b,slope(b,-9.833),-9.833],[a,slope(a,-9.833),-9.833]],clay,'block',[[0,0],[w,0],[w,slope(b,-9.833)],[0,slope(a,-9.833)]])
     // 在两段高低屋面间封檐，侧面与背面同宽。
-    for(const e of [-6.845,.096]){
+    for(const e of [-9.985,.096]){
      const y=slope(jamb,e),r=ridge(jamb)
      face([[jamb,y,e],[jamb,r,m],[jamb,r+.292,m],[jamb,y+.292,e]],'#9c553e')
     }
     const end=k*8.9815
-    face([[end,4.29,-6.693],[end,4.29,0],[end,slope(end,0),0],[end,ridge(end),m],[end,slope(end,-6.693),-6.693]],clay)
+    face([[end,4.29,-9.833],[end,4.29,0],[end,slope(end,0),0],[end,ridge(end),m],[end,slope(end,-9.833),-9.833]],clay)
   }else{
-    arch(0,-6.439,1.73,3.05,h,.509,clay,'block',0)
-    for(const s of [-1,1])box(s*2.9175,h/2,-6.439,2.375,h,.509,clay,'block')
+    arch(0,-9.579,1.73,3.05,h,.509,clay,'block',0)
+    for(const s of [-1,1])box(s*2.9175,h/2,-9.579,2.375,h,.509,clay,'block')
   }
-  beam([a,slope(a,-6.718)-.112,-6.718],[b,slope(b,-6.718)-.112,-6.718],.088,dark,'wood',6)
+  beam([a,slope(a,-9.858)-.112,-9.858],[b,slope(b,-9.858)-.112,-9.858],.088,dark,'wood',6)
  }
 }
 
 // 南门全景中，门楼两翼的实墙向街面折出。墙高按门洞拱脚和柱座比例估计。
 function streetWing(s){
- const tip=[13.74*s,6.78],h=3.28
- for(const [a,b] of [[[9.16*s,.04],tip],[tip,[13.74*s,0]]])seg(a,b,w=>{
+ const {jamb,spread,run}=southPortal,h=3.28
+ seg([jamb*s,0],[spread*s,run],w=>{
   wall(0,0,w+.075,.411,h,'#d69060','flat')
   box(0,.202,0,w+.079,.24,.458,'#a16346','stone')
   for(const side of [-1,1]){
@@ -106,16 +106,16 @@ function streetWing(s){
  }
 }
 export function southGate(){
- at(schoolAxis,86,0,()=>{
+ at(schoolAxis,southPortal.z,0,()=>{
   const oldRand=W.rand;W.rand=rng(67513)
   let c='#edb382',trim='#efbd91',deep='#a16546',stone='#453936'
   W.part='南大门'
-  zone('south',0,0,18.8,7,9)
+  zone('south',0,-4.92,18.8,10.1,9)
   // 影像里两侧棚屋抵近校墙，门前为向街面略张开的灰色铺地。
-  face([[-13.72,.135,-.48],[-14.6,.135,7.45],[14.6,.135,7.45],[13.72,.135,-.48]],'#89827f','asphalt')
-  pad(0,-9.46,24.429,9.4,.131,'#938d83','paving')
-  pad(0,-3.37,4.83,8.21,.139,'#978d7d','paving')
-  for(const z of [.36,-6.74])pad(0,z,3.48,.34,.153,'#c3b4a2','stone')
+  face([[-13.72,.135,-.48],[-14.6,.135,7.45],[14.6,.135,7.45],[13.72,.135,-.48]],'#626567','asphalt')
+  pad(0,-12.53,25.23,8.87,.131,'#818381','asphalt')
+  pad(0,-4.94,4.83,11.36,.139,'#978d7d','paving')
+  for(const z of [.36,-9.88])pad(0,z,3.48,.34,.153,'#c3b4a2','stone')
   // 校门禁停线与建桂街平行，门洞正前方留出无桩通路。
   const gold='#d3ab54',width=21.6,depth=3.98
   at(0,9.58,0,()=>{
@@ -137,11 +137,18 @@ export function southGate(){
   }
   tiledHall()
   for(let s of [-1,1]){
-   wall(s*2.917,-3.06,2.385,6.859,6.41,c,'block')
+   wall(s*2.917,-4.63,2.385,10.0,6.41,c,'block')
    wall(s*3.132,0,2.808,1.14,8.49,c,'flat')
    wall(s*6.753,0,4.947,.978,5.34,c,'flat')
-   wall(s*6.47,-3.33,4.746,5.89,4.457,c,'block')
-   wall(s*8.937,-3.32,.39,6.046,4.839,c,'block')
+   wall(s*6.47,-4.9,4.746,9.03,4.457,'#aa5946','brick')
+   wall(s*8.937,-4.89,.39,9.186,4.839,'#a54f3d','brick')
+   // 0815 两侧红砖山墙上是带铁格的方窗。
+   for(const v of [-2.37,-7.33]){
+    box(s*9.158,2.04,v,.068,1.832,1.916,'#455659','glass')
+    for(let i=-4;i<=4;i++)box(s*9.204,2.04,v+i*.224,.047,1.873,.034,'#85887d','metal')
+    for(const h of [1.15,2.21,2.94])box(s*9.214,h,v,.056,.069,1.96,'#c2b8aa','metal')
+    box(s*9.196,1.076,v,.347,.144,2.18,'#b5ac98','stone')
+   }
    let f=t=>[s*(4.386+4.73*t),5.338+1.577*(1-t)**2.36]
    for(let j=0;j<18;j++){
     let [x,y]=f(j/18),[u,v]=f((j+1)/18)
@@ -171,19 +178,19 @@ export function southGate(){
    cyl(u,5.12,.497,.973,7.007,'#d52228','metal',.926,36)
    sign(s===1?'戴月披星酬夙愿':'培桃育李铸师魂',u,5.093,1.487,.851,6.287,'#ffda80','',0,'kai',true)
    block(u,.5,3.14,3.16,8.9)
-   for(let z of [-10.55,-17.59]){
-    let x=s*8.52
+   if(s<0){
+    const x=-5.74,z=-16.87
     cyl(x,.28,z,2,.36,'#dad3c2','stone',2,36)
     cyl(x,.467,z,1.813,.043,'#6c5d42','ground',1.801,36)
-    tree(x,z,z< -15?8.27:10.248)
+    tree(x,z,12.53,'camphor')
     curb(x,z,1.999,.511)
     mark(x,z,3.96,3.96,'#8ea362',4,1.957)
    }
-   box(s*1.948,2.296,-3.389,.587,4.326,6.341,'#766259','block')
+   box(s*1.948,2.296,-4.959,.587,4.326,9.481,'#766259','block')
   }
-  tree(-11.5,6.74,9.38,'camphor')
+  tree(-14.64,5.86,11.62,'camphor')
   southArch(c)
-  box(0,5.807,-3.336,3.64,1.758,5.829,'#735143','block')
+  box(0,5.807,-4.906,3.64,1.758,8.969,'#735143','block')
   box(0,8.517,0,9.207,.241,1.391,deep)
   box(0,8.736,0,7.86,.27,1.288,trim)
   box(0,8.921,0,5.627,.132,1.19,'#785f53')
@@ -191,8 +198,8 @@ export function southGate(){
    sign(words,.032,y-.053,.584,w,h,'#71422a')
    sign(words,0,y,.606,w,h,'#ffe39d')
   }
-  shadow(0,-2.23,23,14,.772,.151)
-  mark(0,-3.13,18.93,6.985,'#b9664d',5)
+  shadow(0,-4.3,23,17,.772,.151)
+  mark(0,-4.7,18.93,10.125,'#b9664d',5)
   W.rand=oldRand
  })
 }

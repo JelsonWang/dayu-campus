@@ -1,10 +1,10 @@
-import {oldHalls,diningEastZ} from './dimensions.js'
+import {oldHalls,diningEastZ,diningPillars,diningRecess} from './dimensions.js'
 import {clamp} from './data.js'
 
 // 老食堂首层比上面几层高。西南角灰色开间的两跑梯向南起，南端转身后向北到达上一层。
 // 同一组轴线供踏步、楼板留洞、手动行走和连续导航使用。二楼仓库仅在靠楼梯的内廊开门。
 export const foodBay={
- west:2.18,east:6.48,start:-67.81,knee:-64.24,turn:-63.39,end:-62.48,approach:-68.95,
+ west:2.18,east:6.48,start:oldHalls.dining.z+diningPillars[1],knee:-64.52,turn:-63.39,end:-62.48,approach:-69.41,
  shopWest:4.29,shopEast:24.23,shopFront:-70.05,shopBack:-95.81,doorL:8.01,doorR:10.51
 }
 // 以楼心为原点，顶层封闭房间与屋面共用这一道采光井。
@@ -40,7 +40,7 @@ export function diningPose(b,f,r,x=b.x){
 export function diningCell(b,f,x,z){
  const l=b.levels[f],a=foodBay
  if(x<=a.east+.22&&z>b.hall-.79)return b.stairs[0]
- if(!f&&x<a.east&&z> -85.51)return null
+ if(!f&&x<a.east&&z>diningRecess)return null
  if(!f)return z< -85?l.rooms[1]:x>37?l.rooms[2]:l.rooms[0]
  if(f===1&&x>a.shopWest&&x<a.shopEast&&z<a.shopFront)
   return {...l.rooms[0],label:z< -85.72?'仓库':'小卖部'}

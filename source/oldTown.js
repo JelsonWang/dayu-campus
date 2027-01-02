@@ -1,6 +1,5 @@
 import {W,at,box,cyl,ell,face,seg,strip,pad,shadow,arc} from './world.js'
 import {PI,rng,trackWest,bendPoint,oldWalls,eastReturn} from './data.js'
-import {schoolAxis} from './dimensions.js'
 import {car} from './landscape.js'
 import {edgeOf} from './historicWall.js'
 
@@ -96,8 +95,8 @@ export function cityBlocks(){
  court([[-340,109],[14,93],[395,27],[404,310],[-340,310]])
  W.part='建桂街 · 沿街民居'
  // 建桂街和校墙共用折点。南门两翼伸至街口，过西侧车棚后人行带放宽为停车坪。
- const wallLine=oldWalls.south.slice(eastReturn.length-1,-2)
- const kerb=[[202,46.52],...wallLine,[-23.8,87.1],[schoolAxis+13.74,92.78],[schoolAxis-13.74,92.78],
+ const wallLine=oldWalls.south.slice(eastReturn.length-1)
+ const kerb=[[202,46.52],...wallLine,oldWalls.west[0],
   [-70.13,91.6],[-84.8,91.22],[-94.82,91.87],[-117.36,85.11],[-149,73.8],[-197,53],[-242,52]]
  const outside=edgeOf(kerb)
  for(let i=1;i<kerb.length;i++){
@@ -112,9 +111,8 @@ export function cityBlocks(){
   })
  }
  // 二实外侧的三角停车带，车辆沿街排列，始终留在墙外。
- const apron=[...oldWalls.west.slice(1,5),[-124.7,82.49],[-117.36,85.11],[-94.82,91.87],[-84.8,91.22],[-70.13,91.6],[-55.74,92.78]]
+ const apron=[...oldWalls.west.slice(0,5),[-124.7,82.49],[-117.36,85.11],[-94.82,91.87],[-84.8,91.22],[-70.13,91.6]]
  face(apron.map(([x,z])=>[x,.074,z]),'#bab6ab','concrete')
- face([[-28.26,.07,92.78],[-23.8,.07,87.1],[-26.85,.07,86.87],[-28.3,.07,86]],'#b5b0a6','concrete')
  const state=W.rand
  W.rand=rng(1928)
  at(-105.87,85.02,-.291,()=>{
