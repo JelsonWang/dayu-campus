@@ -1,11 +1,33 @@
-# 大余中学双校区漫游 · GitHub 贡献记录
+# 大余中学双校区漫游 · 共建名录
 
-统计至 2027-01-01 主线提交 [011bd0a](https://github.com/DayuCampus/dayu-campus/commit/011bd0a0ef4800f8ce30d4c35d758562adca8acf)。按 GitHub 关联的作者账号归属，共 159 笔普通提交、53 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
+统计至 2027-01-01 主线提交 [5532be7](https://github.com/DayuCampus/dayu-campus/commit/5532be7be3894495449f7074473d8e3bc285a67f)。按 GitHub 关联的作者账号归属，共 161 笔普通提交、55 笔合并提交。合并提交包含分支同步，和下方 PR 记录有重合。
 点击短编号可查看原始改动。日期按北京时间显示，审阅栏只列 GitHub 有记录的正式批准。
 
 [网页版](https://dayucampus.github.io/dayu-campus/contributors.html)　[历次更新](UPDATES.md)　[提交数据](docs/contributions.json)
 
 ## 特别致谢
+
+### 5.0.0 · 新校区实地采影
+
+**风云组的小邓、风云组的小叶、风云组的神**
+
+三位校友带着《回家》拍摄指南，沿庾岭大道新校区走了一圈。87 张照片和 2 段视频，既拍下了看台与山坡的高低，也留下了饮水机旁的小红桶、宿舍门厅黑板上的“明年见　新年快乐”。
+
+- **校门与教学区**　从校门外的黄色网格线走上大台阶，沿广场两侧的柱廊进楼。镜头还记录了梅国楼的月洞门、走廊的公告栏和楼下的羽毛球网。
+- **食堂与生活区**　连着拍下的几个转角，让食堂的弧形窗、灰瓦雨棚、宿舍端楼梯和路边的银色护栏接上了。沿着弯道再往山脚走，还能找到香樟农场的木牌。
+- **操场与东侧校道**　跑道两侧的镜头拍清了西看台的膜顶、台阶、标语和球网。另一路经过篮球场和游泳馆，留下了气象站的百叶箱、坡道下的车棚和路灯。
+
+![从食堂门前转弯，宿舍就在路的另一头。](source/bulletin/photos/v-5-0-0-bend.webp)
+
+![沿跑道望向西看台，两边的台阶都能走上去。](source/bulletin/photos/v-5-0-0-stand.webp)
+
+### 建桂街 · 老校区航拍资料
+
+**小肖kr**
+
+站在楼下，只看得见屋檐。谢谢小肖kr 把镜头带到教学楼上空，留下老校区的屋顶和从地面难以看清的建筑细节。
+
+- **屋顶与楼间关系**　这些航拍画面为核对楼顶轮廓、不同楼栋的相对位置和建筑细部提供了俯视参照。
 
 **4.2.4 · 一位校友**　谢谢这位校友寄来一封细心的长信，逐项整理了信箱、联机、照片和版本更新中的安全与隐私建议。有人记得一扇门朝哪边开，也有人惦记着，门关上了能不能锁好。谢谢你，一起照看这座校园。
 
@@ -47,10 +69,12 @@
 | 4.2.5 | **同桌，往这边看**　校正联机时的入座方向，调整三种相机的操作和固定机位。加回小地图，补上全屏、画质选择、跨校骑行和新校区进球礼花。 | [PR #25](https://github.com/DayuCampus/dayu-campus/pull/25)　[4281059](https://github.com/DayuCampus/dayu-campus/commit/42810590226b807310afbdbd2b9d711a50e42664) |
 | 4.2.5 | **替老书签留一扇门**　同步旧网址的范围和回归检查，让新版站点地图继续由主站维护。 | [PR #26](https://github.com/DayuCampus/dayu-campus/pull/26)　[4edc242](https://github.com/DayuCampus/dayu-campus/commit/4edc24280d5fb110dbd1c52d851ca9a4adab17aa) |
 | 4.2.6 | **我们正在成为光**　在两座校园放入洲洲，给公告栏和玩法配图，补全历次更新的纪念图。调整进校加载、楼层位置与秋冬景物，复测教室补光和猫咪避雨。 | [PR #27](https://github.com/DayuCampus/dayu-campus/pull/27)　[0dd41c5](https://github.com/DayuCampus/dayu-campus/commit/0dd41c523fca6bdde21d70ace03e71e3a29bb865)　[6aec8a3](https://github.com/DayuCampus/dayu-campus/commit/6aec8a37dba67f13ed4b3946f0ee6a08c8ae122a)　[a13b32f](https://github.com/DayuCampus/dayu-campus/commit/a13b32f6c7f4a77a7a740c05d7efd0166182898e) |
+| 4.2.7 | **这张晚霞，记得带走**　相机和图库可以长按取原件，增加临时下载链接、照片码与跨浏览器取图。调整后台更新的接续时机。 | [PR #28](https://github.com/DayuCampus/dayu-campus/pull/28)　[3cb9b31](https://github.com/DayuCampus/dayu-campus/commit/3cb9b31f80dc1ded1c504453f180ab5b1ea29a96) |
+| 4.2.7 | **主站取图和旧网址**　让临时取图页只从主站打开，恢复兼容入口的导出和回归检查。 | [PR #29](https://github.com/DayuCampus/dayu-campus/pull/29)　[7a9bb72](https://github.com/DayuCampus/dayu-campus/commit/7a9bb721b22a5c2701129968fe632fb4c9e96db2) |
 
-普通提交 96 笔，合并与同步 19 笔。
+普通提交 98 笔，合并与同步 21 笔。
 
-[011bd0a](https://github.com/DayuCampus/dayu-campus/commit/011bd0a0ef4800f8ce30d4c35d758562adca8acf)　[52fa2c8](https://github.com/DayuCampus/dayu-campus/commit/52fa2c8b26b9a19a89edd6a9e6cc8ad111f87c5a)　[c3b5fe7](https://github.com/DayuCampus/dayu-campus/commit/c3b5fe70eb4d64374b3ae01717daff13930cf47f)　[da22677](https://github.com/DayuCampus/dayu-campus/commit/da22677d5126ac920921030e00d1928fe0cb7c4f)　[4a6015f](https://github.com/DayuCampus/dayu-campus/commit/4a6015f96bb3e6a54203750237397bf1c85b0b6a)　[1e20d6e](https://github.com/DayuCampus/dayu-campus/commit/1e20d6eb34cfe9089a544457c3acfd5859a5cadb)　[aad43a2](https://github.com/DayuCampus/dayu-campus/commit/aad43a26a1666580bea20d1f02c95b8f88d1fd04)　[8b79f7b](https://github.com/DayuCampus/dayu-campus/commit/8b79f7b1a5d5eefd97b389da2c84bdc56558e555)　[8464cca](https://github.com/DayuCampus/dayu-campus/commit/8464cca6e05c2bb292100afae452677cb0e0ad07)　[96812eb](https://github.com/DayuCampus/dayu-campus/commit/96812eb6810994740d8db44eb6c2892c1c9248e9)　[9b78d89](https://github.com/DayuCampus/dayu-campus/commit/9b78d89b83b0f5c0e0738e78c3401e65f0d1ab5f)　[3c8d14b](https://github.com/DayuCampus/dayu-campus/commit/3c8d14b1217de6139c8784f8c516e148f4c0dd15)　[13138d1](https://github.com/DayuCampus/dayu-campus/commit/13138d1dad1639c3637b3d1732c12f54a30055e2)　[9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
+[5532be7](https://github.com/DayuCampus/dayu-campus/commit/5532be7be3894495449f7074473d8e3bc285a67f)　[ef36c87](https://github.com/DayuCampus/dayu-campus/commit/ef36c87edccce47d5944c3559041f2a61788f441)　[011bd0a](https://github.com/DayuCampus/dayu-campus/commit/011bd0a0ef4800f8ce30d4c35d758562adca8acf)　[52fa2c8](https://github.com/DayuCampus/dayu-campus/commit/52fa2c8b26b9a19a89edd6a9e6cc8ad111f87c5a)　[c3b5fe7](https://github.com/DayuCampus/dayu-campus/commit/c3b5fe70eb4d64374b3ae01717daff13930cf47f)　[da22677](https://github.com/DayuCampus/dayu-campus/commit/da22677d5126ac920921030e00d1928fe0cb7c4f)　[4a6015f](https://github.com/DayuCampus/dayu-campus/commit/4a6015f96bb3e6a54203750237397bf1c85b0b6a)　[1e20d6e](https://github.com/DayuCampus/dayu-campus/commit/1e20d6eb34cfe9089a544457c3acfd5859a5cadb)　[aad43a2](https://github.com/DayuCampus/dayu-campus/commit/aad43a26a1666580bea20d1f02c95b8f88d1fd04)　[8b79f7b](https://github.com/DayuCampus/dayu-campus/commit/8b79f7b1a5d5eefd97b389da2c84bdc56558e555)　[8464cca](https://github.com/DayuCampus/dayu-campus/commit/8464cca6e05c2bb292100afae452677cb0e0ad07)　[96812eb](https://github.com/DayuCampus/dayu-campus/commit/96812eb6810994740d8db44eb6c2892c1c9248e9)　[9b78d89](https://github.com/DayuCampus/dayu-campus/commit/9b78d89b83b0f5c0e0738e78c3401e65f0d1ab5f)　[3c8d14b](https://github.com/DayuCampus/dayu-campus/commit/3c8d14b1217de6139c8784f8c516e148f4c0dd15)　[13138d1](https://github.com/DayuCampus/dayu-campus/commit/13138d1dad1639c3637b3d1732c12f54a30055e2)　[9979116](https://github.com/DayuCampus/dayu-campus/commit/99791166709eb02a1d621e4c18600f3ae28e3ac5)　[2a133a1](https://github.com/DayuCampus/dayu-campus/commit/2a133a12f23c65ec9642e0e5b5b5c19a62faecbf)　[06da47f](https://github.com/DayuCampus/dayu-campus/commit/06da47f4e0577d733795abd4626ac46dfde2e74c)　[f8ed15d](https://github.com/DayuCampus/dayu-campus/commit/f8ed15d4b7afec9ef24b82a4a212c0ba8f3e73ec)　[b3ad5f0](https://github.com/DayuCampus/dayu-campus/commit/b3ad5f089a523626de52025fb4213af9849296f0)　[fe93e1b](https://github.com/DayuCampus/dayu-campus/commit/fe93e1b033dbe3a0cad20d4e3a66aa4d9e56a9fd)
 
 ## [@Simuluv](https://github.com/Simuluv)
 
@@ -126,3 +150,5 @@
 | 2027-01-01 | [PR #25](https://github.com/DayuCampus/dayu-campus/pull/25) 同桌，往这边看 | [@JelsonWang](https://github.com/JelsonWang) | — | [@JelsonWang](https://github.com/JelsonWang) | [c3b5fe7](https://github.com/DayuCampus/dayu-campus/commit/c3b5fe70eb4d64374b3ae01717daff13930cf47f) |
 | 2027-01-01 | [PR #26](https://github.com/DayuCampus/dayu-campus/pull/26) 替老书签留一扇门 | [@JelsonWang](https://github.com/JelsonWang) | — | [@JelsonWang](https://github.com/JelsonWang) | [52fa2c8](https://github.com/DayuCampus/dayu-campus/commit/52fa2c8b26b9a19a89edd6a9e6cc8ad111f87c5a) |
 | 2027-01-01 | [PR #27](https://github.com/DayuCampus/dayu-campus/pull/27) 我们正在成为光 | [@JelsonWang](https://github.com/JelsonWang) | — | [@JelsonWang](https://github.com/JelsonWang) | [011bd0a](https://github.com/DayuCampus/dayu-campus/commit/011bd0a0ef4800f8ce30d4c35d758562adca8acf) |
+| 2027-01-01 | [PR #28](https://github.com/DayuCampus/dayu-campus/pull/28) 这张晚霞，记得带走 | [@JelsonWang](https://github.com/JelsonWang) | — | [@JelsonWang](https://github.com/JelsonWang) | [ef36c87](https://github.com/DayuCampus/dayu-campus/commit/ef36c87edccce47d5944c3559041f2a61788f441) |
+| 2027-01-01 | [PR #29](https://github.com/DayuCampus/dayu-campus/pull/29) 主站取图和旧网址 | [@JelsonWang](https://github.com/JelsonWang) | — | [@JelsonWang](https://github.com/JelsonWang) | [5532be7](https://github.com/DayuCampus/dayu-campus/commit/5532be7be3894495449f7074473d8e3bc285a67f) |

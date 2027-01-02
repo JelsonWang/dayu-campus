@@ -10,7 +10,7 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)**　·　[按提交查阅](CONTRIBUTORS.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 152 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)**　·　[按提交查阅](CONTRIBUTORS.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 160 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
 手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
 
@@ -47,13 +47,25 @@
 
 </details>
 
+## 校园值班室
+
+**[看现在有多少人回校](https://dayu-duty.jelsonwang.chatgpt.site/)**　漫游时点左上角小地图下的人数，也可以从「手机 → 设置」「手机 → 资料馆」或两校的公告栏进入。关掉值班室，接着从刚才的位置走。
+
+- **校门进出**　今天的记录按小时看，拖动或点选柱子查看进校和离校人次。还能翻到近 7 天、近 30 天、今年和去年。日期按北京时间划分。重复回校会分别计次。
+- **校园总榜**　翻一翻大家的回校年报，看两校 31 处地方的停留分钟数、一次回校走得最久的记录，以及同一浏览器一年从多少座城市回过母校。时间按前台报到估计，单次纪录只算正常离校，不显示昵称和具体城市。
+- **从哪里回到大余**　[自然资源部标准地图](https://bzdt.ch.mnr.gov.cn/)旁单独列出 34 个省级行政区，可以按时长、次数或区划排列。没有记录的标 0，1 至 4 次只标「未满 5 次」。无法识别的地区归入「外星球」。各地按网络出口估算，短时间内换网会有偏差。
+- **我的漫游**　只在漫游里打开。在当前浏览器查看这次和以往回校的时长、常去的地方、按过几次快门。可以暂停保存或清除手账。总榜、自己的手账和地区表都能保存带校徽、校名和回校二维码的图片。
+- **明信片**　挑一张双校区风景，用原来的题词，或写上自己的话再保存。手机也可以长按生成的图片。
+- **自己决定是否登记**　正式站进入漫游后默认匿名登记。切到后台即离校，意外断网约 95 秒后从在校人数里移出，所以人数是估算值。点「关闭统计」会记住选择，仍可以看值班室。浏览器开启“请勿跟踪”或全球隐私控制（GPC）时自动停用。离线文件、单独看值班室和只看通知书都不计入在校人数。
+- **只看汇总**　值班室不保存 IP，不接收校牌、房间号、个人坐标、信件正文和照片。临时票号只服务于这一次前台漫游，正常离校就清空临时分省用时。城市去重只保留在本机，服务端汇总城市个数。[统计方法和接口](source/duty/README.md) 里列出了记录的项目和清理方式。
+
 ## 一起逛校园
 
 点[打开联机面板](https://dayucampus.github.io/dayu-campus/#old/meet)，或进校后点「手机 → 联机」（原界面点「同学 → 联机」），电脑也可以按 **U**。一间房最多 6 人。填昵称、发邀请链接，同学点开后选「加入同学的房间」。第一次来可以直接加入，也可在昵称下点「捏脸与换装」。入房后随时点「联机」再改，同伴会看到新造型，原校牌保留。点名字旁的「去找」碰面。想留张照片，点「拍照」或按 **P**。用手机点「自拍」把自己也拍进去，「取景 → 手机镜头」里还可以选第三人称或同伴视角。左上角可以选显示谁的昵称，也可以全藏起来。拍到的照片不带操作按钮。
 
 - [看图学联机，打印一页说明](https://dayucampus.github.io/dayu-campus/together/)　·　[下载 Windows x64 局域网包](https://github.com/DayuCampus/dayu-campus/releases/latest/download/dayu-lan-windows.zip)
 - 网络不稳时，提前把局域网包解压到一台电脑。连同一 Wi-Fi，双击 `DayuLAN.exe`，点「打开房间」，同学用手机扫码。电脑和手机之间走明文连接，只在可信的网络上使用。
-- 快捷邀请每 15 分钟换一次，移出同学后也会换。房里的人可以接着逛。联机同学请一起更新到 4.2.7，再发邀请。这样不论谁坐下，大家看到的座位和朝向都能对上。
+- 快捷邀请每 15 分钟换一次，移出同学后也会换。房里的人可以接着逛。联机同学请一起更新到 5.0.0，再发邀请。这样不论谁坐下，大家看到的座位和朝向都能对上。
 - 没有电脑时，双方先打开校园。房主在同一网络下发 A 卡，同学回 B 卡。各自在家时也可用跨网卡。快捷链接需要公共信令和地址发现服务，跨网卡只用后者，受限网络可能连不上。邀请只发给信任的人。
 - 同学能看到昵称、造型、游戏里的位置动作与房间板书。班级、证件照、相册和本机原有笔迹不会自动发送。请把邀请私发给信任的同学。房主离开时，全房同游结束。
 
@@ -150,6 +162,10 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 主页与独立漫游在同一浏览器的同一网站下共用校牌。从网页切换到下载的文件时，浏览器可能使用另一份本机存档。校牌照片、导入角色和个人标注不会随校园更新上传到仓库。
 
 ## 去校园里走走
+
+新校区多了八处取景。沿[庾岭大道](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/eveninggate)进校，走到[萤竹楼的饮水角](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/drinking)，再从[梅国楼月洞门](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/moongate)穿过去，找一找[楼下的羽毛球网](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/newyard)。另一条路从[游泳馆](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/pool)通往[食堂门前的弯道](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/schoolfood)，路边有[香樟农场](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/farm)的木牌，走到[生活区门厅](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/view/residencegate)还能看到一块小黑板。
+
+感谢 **风云组的小邓、风云组的小叶、风云组的神** 带着《回家》拍下沿途的景象。[贡献记录](CONTRIBUTORS.md) 单独收录这次采影。宿舍楼号、饮水角、月洞门与羽毛球场的具体落位按沿途影像推算。宿舍只复原公共门厅，食堂和游泳馆从外面看。
 
 老校区东大门旁的青瓦纪念墙平日就能看到，入夜会亮起上下两道灯带。切换百年校庆时，门架、迎宾牌和树上的灯笼才会出现。
 
@@ -251,7 +267,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 152 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 160 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
 
 - `npm run test:atlas` 检查 14 个楼体、全部两两距离、地图交互与 CSV 导出。
 - `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
@@ -309,6 +325,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 | 丽泽楼外廊、穿堂和双梯 | [school.js](source/school.js) 的横梁和 [lizePorch.js](source/lizePorch.js) 的廊柱共用 [decks.js](source/decks.js) 的教室轴线。一到四楼每侧两根梁下柱、一根开间交界柱，五楼沿用退台拱廊。调整开间时同步校对柱脚碰撞、壁灯、中央办公室和二楼梯口。用 `node verify-levels.cjs all` 核对实体柱和东西通行，再从楼下仰看、四楼朝两端看。 |
 | 隐藏 NPC | [漫游](source/app.js)和[相机](source/meet/lens.js)共用 `Viewer.hideNPCs`，默认关闭隐藏，切校区不重置。不写入校牌、浏览器偏好或联机协议。新角色接入[渲染器](source/render.js)时同步检查模型、影子、随身物、字幕、声音、互动和特写让位。保持 `roomActors`、玩家和独立剧情的角色各自控制。公开风景不带本机同学。 |
 | 道源书院与新校区铺地 | [尺寸](source/dimensions.js)里书院地板按萤竹楼四层层高之和定位。[山坡断面](source/data.js)西、北、东侧从院墙到环山路、环山路到山脚水泥步道内缘分别放坡，西侧水泥护坡沿阶席延伸至坡脚，西北角与砖墙端面齐平，北侧院墙下用 80 × 40 厘米黄泥砖立墙，弯道按[道路半径和东园挡墙](source/academyRoad.js)逐断面计算，正面 C 沿用台阶断面。[折返梯](source/newPlan.js)按栏杆轮廓裁去梯内草地，栏外保持原坡。山脚[水泥步道与月季](source/roseWalk.js)共用路缘偏移，步道宽 5 米、高出路面 20 厘米，单排月季沿线每 0.8 米一株，在两处梯口断开。调整办公楼后直道时同步核对 crossZ、横路宽度、导览和坡脚。调整坡度时一起核对环山路、正面台地、北梯和东北梯的栏外土坡。原白色大理石场地与芷宾楼前广场共用 `plazaPaving` 和 `paving`。沿用原地点与存档编号，旧步行高度与原山坡断面吻合时按新坡面恢复，再检查碰撞。 |
+| 新校区采影与署名 | [新校区建筑和校道](source/newCampus/)、[田径场](source/arrival.js)、[教学区](source/school.js)沿用[原有平面](source/newPlan.js)。调整后用 `node verify-new.cjs` 核对双门廊、圆厅外弧和住宿区台阶，检查两校区的直达、自动步行、室内地面、门洞和退路，更新[取景](source/viewpoints.js)、缩略图和地图。实拍资料保留在本机。用[获准称呼](source/release/thanks.json)致谢，简单贡献可只填名字，专题另列沿途记录和游戏画面。 |
 | 新校区生活区及校外道路 | [道路坐标](source/fitnessPlan.js)、[生活区](source/newPlan.js)、[地形和步行边界](source/world.js)与[实体](source/new.js)要一起核对。房屋中心在步行范围外，墙角也可能伸进来。用 `wall` 显式登记碰撞，运行 `npm test` 检查荣兴路、庾岭大道、台阶和宿舍通行。 |
 | 独立 NPC 模型 | [洲洲](source/people/zhouzhou/index.js) 使用原有的老款短袖和单独的头部几何。改台词时在 [lines.json](source/people/zhouzhou/lines.json) 中把连读的短句放在同一组，组间随机轮换。校园内的站位和动作见 [campus.js](source/people/zhouzhou/campus.js)。改手势时对照人物自身左右手、手表朝向与指尖接触点。两校都按同层、遮挡、隐藏和拍照规则复测。不要把参考人像放进预览文件或代码库。 |
 | 捏脸、校服、角色动作 | [profile.js](source/people/profile.js) 的 `lookKeys` 顺序和各选项下标同时用于旧校牌、角色包和联机。保留原值，扩展时给旧记录默认值，改传输格式要校验新旧消息。访客和持牌同学都用 [issue.js](source/people/issue.js) 的同一套捏脸界面。检查加入前、加入后、取消、恢复、另一端看到的样子。临时装扮不改校牌，不传证件照。 |
@@ -325,10 +342,13 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 | 抽读、长信与采影附件 | 首次信箱显示作者信，附信只从信末一行打开，旧附信网址先到作者信。两封都不进[抽信](source/community/draw.cjs)。白底长图与阅读页共用 [ChatGPT 字标](source/people/chatgpt.svg)。综合抽取每七篇五人两笺。抽信、共建簿与[等候轮换](source/people/turn.cjs)只共享本机编号及进度 `dayu.letter.rotation.v1`，不可存正文或姓名。无 `dayu-draw` 的旧沙盒和只读环境保留当前会话去重。标识只给随项目发布的原创，按署名无法识别来源。[随信附件](source/community/special.js)指向 [field/](docs/field/)，更新纪念册时同步核对封面、点号、标尺、表格和手机查点。网页按需载入 [画笺缩略图](docs/mobile/album/)，单文件只带精选图。换图后先运行 `node release/previews.cjs --cards`，再构建、签发，检查在线轮换及离线回退。信箱、共建页都要试长图和下载。 |
 | 审核来信 | 仅在维护者要求审稿时查收。主站与旧议题可用 `inbox` 列回执，Formspree 需[另查转寄](PUBLISH.md#forwarded-review)。按渠道核对，已撤回和重复件不收录。测试用模拟数据，不将邮箱转寄、私钥、原稿或收件目录放进仓库。 |
 | 校友回忆、等候小笺、画笺 | 保留 [memoir.json](source/community/memoir.json) 的条目编号、原意与出处。记录可公开的摘录，私人原稿和原照留在仓库外。校友文字和 ChatGPT 原创分开署名。[等候选集](source/people/keepsakes.cjs)按每 2 至 3 则真人内容配 1 则 AI 小笺。[篇章](source/community/chapters.cjs)按稳定编号分组，每条原文归到一章。[小笺](source/people/ai-notes.json)与[等候组](source/people/leaf-ids.cjs)都只在末尾追加，每组按次序使用两张小笺，其余仅参与信箱抽取。保留旧编号、顺序及本机进度 `dayu-reading-v1`。轮换队列只存序号，键为 `dayu-rotation-v2`。签收页与沙盒漫游共用进度，慢读不消耗轮次。网页版按需加载插画，单文件保留内嵌选图。不能把校友的话改写成 AI 短笺或反过来署名。同步检查漫游等待页、信箱和[画笺](source/postcards/README.md)。画作标明取景依据，不用插画替代实景证据。 |
+| 新校区远近景 | [地形和路缘石](source/newCampus/strips.js)只合并平直连续的段，保留路口与坡折。导出用原始采样。[花叶](source/art/petals.js)的细节随相机距离和视场角切换。用 `node verify-regions.cjs` 检查原地变焦、分区回收和两次换校区。 |
 | 快捷布局、小地图与画质 | 左上角合并地点和楼层控件，地名或 B 打开快速步行，小地图或 M 展开地图。底栏保留手机与拍照。改动后测试缩放、回中、全屏与返回，检查 Tab、O、输入框、Esc 和指针锁定。自动画质只在走动或转向时采样，尊重用户手选。画质与场景动效分别保存在 `dayu.control.v1` 的 `graphicsQuality` 和 `sceneMotion` 中，缺省为自动。手机动画另存。 |
 | 同游入座、相机与机位 | 对照人物、座位与同游消息，分别测朝向相反的教室和长椅。移动时以走路位置为准，坐下后用座位坐标与朝向。检查后置取景、手机翻转、CCD 移动、单反固定走位、同伴站位和导出。机位图和取景按键都留在照片以外。 |
 | 校园手机、布局、跨校骑行 | [手机](source/pocket/phone.js)与[应用](source/pocket/apps.js)复用 [app.js](source/app.js) 的动作、地点、校牌和信箱。改原按钮或对话框时同步检查手机、热键与原界面。联机人数来自 `friendsBtn` 的 `data-count`。在设置里取消修改人物应回到手机设置。布局仍存 `dayu.control.v1`，无 `pocket` 为默认快捷布局，`full` 只留手机，`classic` 保留原界面。`pocketMotion` 未设置或为 `true` 时默认播放，`false` 保留旧版主动关闭的选择，`auto` 才跟随系统和定点模式。用系统减少动画的设备同时检查默认展开、骑行、切到跟随系统、一键开启及回访。同时维护 [controls.js](source/controls.js) 和 [启动页](source/release/launcher.js) 的设置过滤。不要改写旧校牌、落脚点、板书、图库或草稿。 |
 | 手机外壳、桌面与动画 | [金属边框](source/pocket/case.js)与[外壳样式](source/pocket/case.css)共享 `--depth` 和圆角半径。竖屏用整机，电脑左右各半，围绕同一根轴翻折。动画结束后隐藏侧面，保留静态底沿。改动画时一起看侧键、半展开上沿、减少动态效果和横竖屏切换。[应用图标](source/pocket/icons.js)使用局部 SVG 编号。天气图形随 [校园时钟](source/campusClock.js) 的 `data-glyph` 更新，无需再起计时器。 |
+| 校园值班室 | [正式入口](source/release/arrival.js)掌管匿名开关和临时票，[场景](source/duty/game.js)只发送固定事件与区域编号。变更要一起核对[服务端与看板](source/duty/README.md)、左上角、公告栏、手机和断网恢复。区域编号在末尾追加，旧序不变。保留校牌、回程和统计开关。测试只在隔离数据库登记。 |
+| 采影与公告配图的打包 | 老版自动更新入口只接收不超过 16,000,000 字节的 `scene.html`。[打包程序](source/art/pack-webp.cjs)把 WebP 原始字节编码为可嵌入网页的文本，逐张解回核对。[相册与公告共用的解码器](source/art/photo-pack.cjs)按需还原，兼容原有的 Base64 图片。新增配图后检查构建大小、附近优先、完整离线版和旧版自动更新。 |
 | 公告栏、玩法与采影 | [两校公告牌](source/bulletin/stand.js)共用[内容](source/bulletin/content.cjs)和[阅读窗口](source/bulletin/desk.js)。走近要能点、按 E，也要能在触屏上看清。查阅更新、贡献、玩法、待补点和拍摄指南时保留原漫游现场。点位取自 [采影册](docs/field/index.html)，沿用老区 O、新区 N 编号。改入口、玩法或点位时，同步说明、引导和关联测试。每篇[玩法](source/bulletin/lessons.json)配标题、封面、步骤和操作图，实拍时使用普通校牌和正式布局，隐藏内容留给玩家发现。标准版、轻量版与离线文件都要能读。 |
 | 手机应用、子页面与返回 | 各入口复用原来的功能。版本管理留在「手机 → 设置 → 版本与更新」，资料馆保留入口。二级页面逐层返回，保留应用、滚动位置、输入和筛选。关闭、返回键和 Esc 都要走一遍，特别检查带照片的校牌、信箱、图库、联机和资料页。只有明确出发或回到校园时才结束这条路径。页面切换和取图较慢时，等子页就绪，避免抢焦点或提前恢复。 |
 | 更新文案与保存 | [UPDATES.md](UPDATES.md) 同时生成漫游内的公告和[独立更新页](source/release/updates.cjs)。每次更新用简短标题和具体的校园小事，把变化、入口和旧版影响讲清。可以有玩笑、有感情。轻量版也写给回来逛的人看。保留旧版号和原有事实，跳号趣闻写清没有发行包。[配图索引](source/bulletin/archive.json)记录版本来源、尺寸与图注，优先从对应提交或留存的发行文件取图。没有原版画面时保留文字，不用新界面冒充旧版，不收录私人截图。试搜完整版本号、跨筛选多选、单张、逐张和长图，检查配图顺序、底部校名和二维码、窄屏与离线保存。 |
@@ -518,6 +538,8 @@ node verify-views.cjs
 
 | 范围 | 在 `source/` 运行 | 人工复核 |
 | --- | --- | --- |
+| 新校区楼体、校道、场地和门厅 | `node verify-new.cjs` → `npm test` → `npm run test:stations` → `npm run thumbs` | 两侧看台阶梯、球网、宿舍侧门、食堂弯道、取景及八个视点 |
+| 校园值班室 | `npm run test:duty` → 完成整站分段后 `npm run test:duty-entry` | 正式签收、横竖屏、后台离校、关闭统计、离线与重复报到、跨省用时、城市计数、手账、地区长图与明信片。配合 `npm run test:pocket`、`npm run test:bulletin` 检查原路返回 |
 | 洲洲的独立模型与对白 | `npm run preview:zhouzhou` → `npm run test:zhouzhou` | 在 `outputs/洲洲/` 生成离线预览、模型图、GLB 和分组台词。检查动画回读、连续抽取、触屏、无 WebGL 模式及两校的站位与道具。台词 JSON 供模型使用，同学录导入仍沿用角色卡格式。 |
 | 人物外观与校园日常 | `npm run test:fitting` → `npm run test:schoolmates` → `npm run test:cats` → `npm run test:after-class` | 校牌预览、分辨率、同层对话、路线与交互退出 |
 | 第三人称 | `npm run test:perspective` | 双校区按键和按钮切换、步行与跑跳动作、教室和楼梯避障、坡脚镜头与鞋底落点、小屏按钮位置 |

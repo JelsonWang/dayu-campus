@@ -2,6 +2,8 @@ import {savedHillLevel} from './newPlan.js'
 import {mountBulletin} from './bulletin/desk.js'
 import {stands} from './bulletin/stand.js'
 import {fromHost} from './host.js'
+import {campusDuty} from './duty/game.js'
+import {recordEvent} from './duty/pulse.js'
 import {mountPocket} from './pocket/phone.js'
 import {postPhoto} from './community/deliver.js'
 import {tracker,makePoint} from './returnPoint.js'
@@ -187,11 +189,18 @@ function wallHUD(){
  }
  ramparts.update(id,tags)
 }
+const duty=campusDuty({
+ site:()=>c?.id,
+ position:()=>loaded&&!busy&&walk()?foot:null,
+ start(){releaseMouse();resetInput();clock.close();markDirty()},
+ finish(){resetInput();lastTick=performance.now();markDirty();if(!modal()&&viewer)canvas.focus({preventScroll:true})}
+})
 const bulletin=mountBulletin({
+ duty:duty.open,
  start(){releaseMouse();resetInput();clock.close();markDirty()},
  finish(){resetInput();lastTick=performance.now();markDirty();if(!pocket?.active())canvas.focus({preventScroll:true})}
 })
-const modal=()=>bulletin.active()||pocket?.active()||meeting?.gallery?.visible||!!activeStory||meeting?.modal()||pen?.active()||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
+const modal=()=>duty.active()||bulletin.active()||pocket?.active()||meeting?.gallery?.visible||!!activeStory||meeting?.modal()||pen?.active()||coverUI?.active()||waiting||el('issue').open||el('levels').open||el('atlas').open||el('about').open||el('club').open||el('postOffice').open
 function toast(msg,delay=2450){
  if(meeting?.framing()){meeting.notice(msg);return}
  clearTimeout(toastTimer)
@@ -390,6 +399,7 @@ function liftCard(){
  const visible=pass.toggle()
  body.classList.toggle('holding',visible);body.classList.toggle('rightHand',pass.right)
  el('holding').hidden=!visible;pressed('idBtn',visible)
+ if(!visible&&loaded&&student)duty.admit()
  if(!shown&&isTouch()&&!visible)shown=true
  if(visible&&info)closeCard()
  if(visible&&guide&&!guide.paused)pause()
@@ -649,6 +659,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   await raf();await raf()
   busy=false
   performance.mark('campus');loader.classList.add('ready')
+  duty.prepared(!viewer)
   if(document.documentElement.hasAttribute('data-light-campus')&&window!==parent){
    try{parent.dayuLoading?.entered(window)}catch{}
   }
@@ -656,6 +667,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   if(!ride)window.campusAlbum?.finish()
   setTimeout(()=>{if(!busy&&loader.classList.contains('ready'))loader.hidden=true},420)
   if(viewer&&usePersonal&&!student&&!waiting)await identity(opening,admission,resumed)
+  if(!viewer||!usePersonal||student&&!viewer.pass?.visible)duty.admit()
   if(viewer&&student){
    if(resume&&!resumed)toast('上次的位置已不能落脚，回到了'+c.name+'校门。',4100)
    remember()
@@ -671,6 +683,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   if(!viewer)toast('浏览器未启用 WebGL 2，已打开平面地图',5400)
  }catch(e){
   busy=false
+  duty.failed()
   if(!ride)window.campusAlbum?.finish()
   if(el('issue').open)el('issue').close()
   console.error(e)
@@ -679,6 +692,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
    points=new Map(c.points.map(p=>[p.id,p]));air=defaultAir()
    mode='air';foot=pose(c.points[0]);buildList();refresh()
    render2d();openAtlas();loader.hidden=true;loaded=true
+   duty.prepared(true);duty.admit()
    toast('三维画面未能载入，已打开平面地图',5000)
   }else{
    loader.hidden=false;loader.classList.remove('ready')
@@ -730,6 +744,7 @@ function toggleFestival(){
   return
  }
  celebration=!celebration
+ if(celebration)recordEvent(3)
  celebrationTime(celebration)
  syncFestival();refresh()
  toast(celebration?'1923 — 2023　百年校庆':'已回到平日的校园',1750)
@@ -1516,6 +1531,7 @@ function step(now){
   if(!drift&&(!walk()||Math.abs(foot.x)>155))return
  }
  const moving=dirty&&!!(keys.size||pointers.size||joy.x||joy.z||now-lastRotate<160||guide&&!guide.paused||focusMotion)
+ duty.observe(now,moving,c.id,walk()?foot:null)
  if(viewer.quality.observe(now,moving)){
   viewer.applyQuality()
   syncEffects()
@@ -1917,6 +1933,7 @@ function positionShot(key,flash=true){
   celebrationTime(celebration||!!(q.night||q.dusk),q.night?2:1)
   syncFestival()
  }
+ if(celebration)recordEvent(3)
  if(q.wall){
   mode='air';tags=true
   air=wallCamera(q,innerWidth,innerHeight)
@@ -2150,7 +2167,7 @@ function fullscreen(){
 }
 function photo(){meeting?.shoot(!!viewer?.pass?.visible)}
 function keydown(e){
- if(bulletin.active()||pocket?.active()||meeting?.gallery?.visible)return
+ if(duty.active()||bulletin.active()||pocket?.active()||meeting?.gallery?.visible)return
  if(pen?.active()||meeting?.modal()||meeting?.key(e))return
  if(coverUI?.key(e))return
  const writing=e.isComposing||e.target.isContentEditable||e.target.matches?.('input,textarea,select')
@@ -2526,6 +2543,7 @@ function bind(){
 bind()
 // 手机与原工具栏共用同一张地图和游戏状态。任何跨校到达都经过正常的校门落脚与资源清理。
 pocket=mountPocket({
+ duty:duty.open,
  ready:()=>!!viewer&&loaded&&!busy&&!waiting&&(!usePersonal||!!student),
  blocked:()=>!shown||modal()||!!meeting?.framing()||!!viewer?.pass?.visible||!!guide||!!info||throwing()||!!viewer?.football?.charging,
  airborne,canFly:()=>flightReady,seated:()=>!!(walk()&&foot?.seat),follows:mouseFollows,shortcuts:showKeys,
@@ -2562,7 +2580,7 @@ if(usePersonal&&parent!==window&&(hostedScene||lightScene)){
   },{capture:true,passive:true})
  }
  function handoff(){
-  if(el('dayuSave')||isFullscreen()||document.hidden||performance.now()-lastAction<3500)return
+  if(duty.active()||el('dayuSave')||isFullscreen()||document.hidden||performance.now()-lastAction<3500)return
   const desk=el('issue')
   if(!student&&!edited&&desk.open&&desk.classList.contains('mailOpen')&&
     !desk.classList.contains('depart')&&!desk.querySelector('button#continueMail:disabled')&&

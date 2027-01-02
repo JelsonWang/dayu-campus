@@ -1,4 +1,4 @@
-import {W,at,block,box,ell,cyl,beam,face,sign,mark,pad,shadow,wall,zone,stair,medallion} from './world.js'
+import {W,at,block,box,ell,cyl,beam,face,sign,mark,pad,shadow,wall,zone,stair,medallion,glassPanel} from './world.js'
 import {inscription as mottoRelief} from './art/inscription.js'
 import {motto} from './art/motto.js'
 import {PI,TAU,rng} from './data.js'
@@ -89,17 +89,25 @@ export function rostrum(){
  W.part='田径场主席台'
  for(let s of [-1,1]){
   const x=s*35.61
+  // 跑道边的砖墙上是栏杆和平走道。登台后从扶手尽头转入两翼。
   box(x,deck/2,1.249,30.78,deck,8.52,red,'brick')
+  box(x,deck-.04,4.09,30.78,.094,2.71,'#bcbcb4','stone')
   for(let i=0;i<12;i++){
-    let z=2.946-.832*i,h=deck+.338*(i+1)
-    box(x,h/2,z,30.788,h,.839,i%3?'#969692':'#9fa09e','stone')
-    box(x,h+.032,z+.41,30.796,.052,.093,'#c7c7bc')
+    const z=2.946-.832*i,h=deck+.338*(i+1),cut=i<6?2.378:0
+    box(x+cut*s*.5,h/2,z,30.788-cut,h,.839,i%3?'#969692':'#9fa09e','stone')
+    box(x+cut*s*.5,h+.032,z+.41,30.796-cut,.052,.093,'#c7c7bc')
   }
   box(x,3.709,-7.34,30.856,7.415,1.213,'#e5e1d5','stone')
   box(x,deck+.045,5.513,30.796,.093,.216,'#c9c3b9')
-  block(x,-1.29,30.76,13.59,7.5)
-  // 两侧台阶均与中部平台同高，转向后可从看台俯视运动场。
-  steps(s*18.488,3.132,3.476,4.939,deck-g,17,g,'#a65b50')
+  stair(x,1.26,30.91,8.57,deck,deck)
+  stair(x+s*1.19,-1.632,28.421,9.99,deck,deck+.338*12)
+  block(x,5.52,30.84,.14,deck+1.11)
+  block(x,-7.27,30.91,1.31,9)
+  block(s*51.08,-.51,.286,12.16,8.1)
+  // 台阶内侧让出转角，避免在灰色座阶末端直接跨进高差超过两米的地方。
+  block(s*22.58,.48,.108,4.248,deck+2.12)
+  block(s*21.42,-4.15,2.43,5.02,deck+4.31)
+  steps(s*18.488,3.132,3.476,4.939,deck-g,17,g,'#908e87')
   for(let side of [-1,1]){
     let x=s*18.488+side*1.672
     beam([x,g+1.02,5.57],[x,deck+1.02,.64],.053,iron,'metal',8)
@@ -133,21 +141,59 @@ export function rostrum(){
  }
  box(0,deck/2,-3.297,40.457,deck,7.98,red,'brick')
  box(0,deck/2,3.074,33.564,deck,4.82,red,'brick')
+ box(0,deck-.025,-3.297,40.457,.063,7.98,'#bcbcb4','stone')
+ box(0,deck-.025,3.074,33.564,.063,4.82,'#bcbcb4','stone')
  stair(0,-3.268,40.487,7.996,deck,deck)
  stair(0,3.072,33.63,4.852,deck,deck)
  block(0,5.522,33.687,.125,4.11)
- for(let s of [-1,1])block(20.174*s,-3.258,.146,8.122,5.6)
+ for(let s of [-1,1])block(20.174*s,-4.258,.146,5.27,6.9)
  box(0,deck-.072,5.437,33.563,.168,.354,'#ccbaa6','stone')
- for(let i=0;i<10;i++){
-  let x=(i-4.5)*3.293
-  box(x,1.531,5.496,2.409,1.286,.109,'#ded9cc')
-  box(x,1.531,5.557,2.184,1.033,.06,'#2d383a','glass')
-  box(x,1.531,5.593,.046,1.008,.077,'#5d6867')
+ for(let i=0;i<8;i++){
+  const x=(i-3.5)*4.153
+  box(x,1.421,5.496,2.977,1.148,.109,'#f8f5ee')
+  box(x,1.421,5.557,2.78,.951,.06,'#495d59','glass')
+  box(x,1.421,5.593,.046,.95,.065,'#6a7a78')
  }
- for(let [x,w] of [[0,33.493],[-35.64,30.84],[35.64,30.84]]){
-  for(let h of [3.104,3.992])box(x,h,5.495,w,.056,.068,iron,'metal')
-  let n=Math.ceil(w/.252)
-  for(let j=0;j<=n;j++)box(x+(j/n-.5)*w,3.536,5.495,.034,.942,.042,iron,'metal')
+ for(const [x,w] of [[0,33.493],[-35.64,30.84],[35.64,30.84]]){
+  for(const h of [3.061,3.992])box(x,h,5.495,w,.066,.068,iron,'stainless')
+  const n=Math.ceil(w/(x ? .243 : 1.74))
+  for(let j=0;j<=n;j++){
+   const px=x+(j/n-.5)*w
+   box(px,3.502,5.495,x ? .034 : .048,1.014,.05,iron,'stainless')
+   if(!x&&j<n)glassPanel(px+w/(2*n),3.516,5.49,w/n-.043,.864,{tint:'#a4b7b4'})
+  }
+ }
+ // 两层主席台和两条短阶。挡边分段留出进出口，室外寻路也能沿踏步往返。
+ for(let k=0;k<2;k++){
+  const front=2.91-2.41*k,base=deck+.456*k,depth=front+6.46
+  box(0,base+.225,front-depth/2,29.936,.463,depth,k?'#898985':'#a09f98','stone')
+  box(0,base+.445,front,29.95,.036,.057,'#cecac1')
+  stair(0,front-depth/2,29.965,depth+.014,base+.456,base+.456)
+  block(0,front,16.75,.06,base+.456)
+  for(const s of [-1,1]){
+   steps(s*9.437,front+.447,2.14,.921,.456,3,base,'#aaa9a4')
+   block(s*12.768,front,4.417,.059,base+.456)
+   block(s*14.97,front-depth/2,.07,depth,base+.456)
+  }
+ }
+ for(const s of [-1,1]){
+  // 与运动会横幅分开，收起会场时仍能看见两端的线阵音箱与包角航空箱。
+  const x=s*13.68,z=-.24,top=deck+.912,black='#25262a'
+  box(x,top+.435,z,1.057,.87,1.033,black)
+  for(let i=0;i<7;i++){
+   box(x,top+1.034+.337*i,z-.097,.958,.318,.817,black)
+   box(x,top+1.034+.337*i,z+.315,.854,.23,.023,'#393a3d')
+   box(x,top+.961+.337*i,z+.33,.065,.025,.016,iron,'metal')
+  }
+  const u=s*12.45,y=deck+.456
+  box(u,y+.442,1.214,1.02,.818,.817,black,'metal')
+  for(const b of [.056,.697,.851])box(u,y+b,1.214,1.039,.031,.847,iron,'metal')
+  for(const t of [-1,1]){
+   box(u+t*.469,y+.448,1.625,.054,.844,.052,iron,'metal')
+   box(u+t*.322,y+.696,1.643,.093,.127,.022,iron,'metal')
+  }
+  block(x,z,1.122,1.109,top+3.222)
+  block(u,1.214,1.049,.849,y+.875)
  }
  wall(0,-6.889,40.939,.836,7.937,'#eee9d9')
  for(let s of [-1,1]) {
@@ -155,8 +201,6 @@ export function rostrum(){
     box(u*s,4.36,-6.423,1.591,2.884,.186,'#374044','glass')
     box(u*s,4.36,-6.301,.071,2.884,.123,iron)
   }
-  box(17.177*s,3.777,-2.192,3.983,1.747,1.04,'#424843','metal')
-  block(17.177*s,-2.192,4.01,1.056,4.651)
  }
  for(let h of [5.24,7.9])box(0,h,-6.492,40.779,.24,.526,'#f7f5e8','stone')
  for(let i=-4;i<=4;i++){

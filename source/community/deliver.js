@@ -1,3 +1,4 @@
+import {recordEvent} from '../duty/pulse.js'
 import {origin} from './service.json'
 import {deviceRequest} from './draft.js'
 import {originalTools,saveSeal,sealedFile} from './pocket.js'
@@ -26,6 +27,7 @@ async function receive(envelope,note){
   if(!response.ok)throw Error()
   const ack=await response.json()
   if(ack?.schema!=='dayu.received.1'||ack.receipt!==expected||!Number.isSafeInteger(ack.received)||ack.received<=0)throw Error()
+  recordEvent(2)
   return {receipt:expected,published:!!note&&ack.published===true}
  }catch{
   return {problem:navigator.onLine===false?'目前处于离线状态。联网后再试。':'未收到有效回执，可重试或换一种方式寄出。'}

@@ -1,6 +1,7 @@
 // 校友圈注确定三层侧挑、梅国楼独立和两处挑空楼厅。廊宽、柱距和屋面按实拍比例估算。
 // 平面以离中轴的距离 u 排布，绘制和碰撞共用楼板边界和开口。
 import {W,at,box,cyl,face,sign,mark,shadow,block,stair} from './world.js'
+import {moonCenter,moonGate} from './newCampus/courts.js'
 import {arch,pitched} from './architecture.js'
 import {furnishOffice,officeShell} from './galleryOffice.js'
 import {homeY} from './decks.js'
@@ -139,7 +140,10 @@ function supports(s,a,b,c,d){
  for(const u of [a+.03,a+(b-a)*.72,b-.03])box(u*s.side,skyY-.63,(c+d)/2,.24,.52,d-c+.6,pearl)
  for(let i=0;i<=n;i++){
   const z=c+(d-c)*i/n
-  for(let u of [a,b])pillar(u*s.side,z)
+  for(let u of [a,b]){
+    if(!s.office&&u===a&&Math.abs(z-moonCenter)<12.72)continue
+    pillar(u*s.side,z)
+  }
   box(mid,skyY-.63,z,b-a+.55,.53,.32,pearl)
   if(i<n){
    const t=z+(d-c)/n/2
@@ -223,6 +227,7 @@ function draw(s){
  supports(s,a,b,office?c+6.1:c+.65,d-.65)
  for(const t of s.branches)opening(s,t.b)
  if(!office){
+  moonGate(a-.128)
   panel(s,a,c,b,c)
   panel(s,a,d,b,d)
   panel(s,b,c,b,north.front,'wall')

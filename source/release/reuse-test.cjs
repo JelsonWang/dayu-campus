@@ -17,7 +17,12 @@ function make(revision,align,changed=false){
  while(Buffer.byteLength(header)%3!==align)header+=' '
  const tail=Buffer.from(album)
  // 保持文件大小相同但内容有变化，不能只根据长度判定相册可用。
- if(changed){const at=tail.indexOf('base64,')+9;assert(at>60);tail[at]=tail[at]===65?66:65}
+ if(changed){
+  const at=tail.indexOf('"w:')
+  assert(at>0,'相册里需要一张打包的 WebP 图片')
+  const byte=at+5 // 跳过编码头，改动第一对字符的低位
+  tail[byte]=tail[byte]===65?66:65
+ }
  const files={scene:Buffer.concat([Buffer.from(header),tail]),role:page,atlas:page,guide:page}
  return createPackage({config,privateKey,files,revision,version:'3.0.'+revision,notes:'校园'})
 }

@@ -10,12 +10,13 @@ function image(key){
 }
 function embed(){
  const images={}
- for(const {photos} of [...Object.values(archive),...lessons]){
+ for(const key of ['letter-east','letter-gold','letter-lize'])images[key]=image(key)
+ for(const {photos} of [...Object.values(archive),...lessons,...require('../release/thanks.json').filter(t=>t.photos)]){
   for(const {key,w,h,caption} of photos){
    assert(key&&w>0&&h>0&&caption,key)
    images[key]??=image(key)
   }
  }
- return '<script type="application/json" id="bulletin-pictures">'+JSON.stringify(images)+'</script>'
+ return '<script type="application/json" id="bulletin-pictures">'+JSON.stringify(require('../art/pack-webp.cjs')(images))+'</script>'
 }
 module.exports={archive,lessons,image,embed}

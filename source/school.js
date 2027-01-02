@@ -1,3 +1,4 @@
+import {drinkingPlace,announcement} from './newCampus/hall.js'
 import {gardenWindows} from './campusDetails.js'
 import {eastBridge} from './dimensions.js'
 import {flowerRack,guangBanner} from './guangFront.js'
@@ -587,6 +588,11 @@ function windowGarden(b,r,f){
  }
 }
 function cabinet(b,f){
+ if(!f&&b.id==='westclass'){
+  const room=b.levels[0].cells.find(r=>r.kind==='O')
+  drinkingPlace(room.x,b.front+.47,b.y(0))
+  barrier(b,0,room.x,b.front+.475,3.61,.647)
+ }
  let z=b.F,y=b.y(f),x=b.x
  if(b.id==='li'){
   if(f===0){
@@ -851,7 +857,15 @@ function build(b){
       glass(x+k*.204,y+2.055,b.z+j*3.365,2.318,2.171,k*PI/2)
      }
      if(groundExit){
-      box(x,y+b.H-.205,b.hall,.38,.41,b.F-b.front,white)
+      const band=b.id==='westclass'?1.046:.41
+      box(x,y+b.H-band/2,b.hall,.38,band,b.F-b.front,white)
+      if(b.id==='westclass'){
+       sign(b.name,x+k*.206,y+b.H-.621,b.hall,2.319,.392,'#b72036','',k*PI/2,'sans')
+       // 从南楼顺着柱廊望光华楼，公告栏挂在开口前一跨，不盖住右侧的窄窗。
+       box(x+.204,y+2.065,b.z-.362,.081,4.128,3.704,'#f5f4ef')
+       box(x+.246,y+.76,b.z-.362,.023,1.54,3.703,'#e4e6e6','galleryTile')
+       announcement(x+.296,b.z-.344,PI/2)
+      }
       mark(x,b.hall,1.4,b.F-b.front,'#d8c6a1',4.1)
      }
      if(toHall){

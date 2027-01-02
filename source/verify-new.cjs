@@ -4,14 +4,15 @@ import {campuses,len,ground,campusLevel} from './data.js'
 import {use} from './world.js'
 import {groundBase} from './landscape.js'
 import {Navigator,guidePath,BODY} from './nav.js'
-import {stepY,route3} from './storey.js'
+import {stepY,route3,floorY} from './storey.js'
 import {washApproach,wrongSide} from './washroomPlan.js'
 import {codeOf,cellInfo} from './rooms/doors.js'
 import {byCode} from './rooms/catalog.js'
 import {lanes,academyStairs,clearStairs,savedHillLevel} from './newPlan.js'
 import {academyBank,westFoot,walkEdge,walkWidth} from './academyRoad.js'
 import {rosePlants} from './roseWalk.js'
-import {crossZ,crossWidth,roadAxes} from './fitnessPlan.js'
+import {tableXY} from './newCampus/dining.js'
+import {crossZ,crossWidth,roadAxes,yardXY,roadX} from './fitnessPlan.js'
 import {newSite} from './new.js'
 const c=campuses.new,w=use(c)
 groundBase(c);newSite()
@@ -32,7 +33,7 @@ for(const b of w.buildings)for(const l of b.levels)for(const r of l.cells){
 w.washStyle=null
 function follow(path,desc){
  assert(path?.length,desc)
- let y=w.height(...path[0]),count=0,max=0
+ let y=floorY(w,...path[0]),count=0,max=0
  for(let j=1;j<path.length;j++){
   const a=path[j-1],b=path[j],n=Math.ceil(len(a,b)/.067)
   for(let i=0;i<=n;i++){
@@ -48,6 +49,55 @@ function follow(path,desc){
  console.log(desc,count,Math.round(max*100)+'cm')
 }
 const test=(path,desc)=>{follow(path,desc);follow([...path].reverse(),desc+' 回程')}
+// 校友实拍中的入口和通路，往返都按人物碰撞半径采样。
+for(const k of [-1,1]){
+ const z=-62-k*18.5
+ test([[-238.6,z],[-245.75,z],[-245.75,z-k*2.92],[-240.83,z-k*2.92],[-240.83,-62-k*42.39],[-251.15,-62-k*42.39],[-251.15,-62-k*29]],'西看台侧翼 '+k)
+ test([[-238.6,z],[-245.75,z],[-245.75,z+k*2.64],[-240.72,z+k*2.64],[-240.72,-62-k*9.437],[-248.27,-62-k*9.437],[-248.27,-62]],'西看台平台 '+k)
+}
+test([[-19,-332],[-19,-339],[-16.53,-339],[-16.53,-346.602]],'生活区门厅')
+test([[-20,-334],[-21.85,-335.7],[-22.29,-338.75],[-22.29,-340]],'生活区值班窗')
+test([[-6,-422],[-19.9,-422]],'③号宿舍入口台阶')
+assert(w.height(-19.9,-422)>.64&&!w.walk(-20.71,-422,BODY))
+{
+ const a=Math.atan(112/207),cs=Math.cos(a),sn=Math.sin(a)
+ const down=(u,v)=>[roadX(-493)-20.86/cs+u*cs+v*sn,-493-u*sn+v*cs]
+ for(const u of [-2.3,2.3])test([down(u,-51),down(u,89)],'宿舍下方接送车道')
+ for(const v of [-52,-22,0,26,49,54,61,70])for(const u of [-10.7,10.7])assert.equal(w.height(...down(u,v)),-5)
+ for(const v of [-278,-210,-179]){
+  assert.equal(w.height(...yardXY(4.67,v)),0)
+  assert(w.height(...yardXY(10,v))< -2)
+  assert(!w.walk(...yardXY(4.36,v),BODY))
+ }
+}
+test([[-2,-155],[0,-120],[2,-96]].map(p=>yardXY(...p)),'生活区东路')
+for(const s of [-1,1]){
+ const atEnd=s<0?-145.4:-103.1
+ test([[1,atEnd+2*s],[3,atEnd],[5,atEnd-4*s],[7,atEnd-6*s]].map(p=>yardXY(...p)),'台阶口回弯 '+s)
+ assert(!w.walk(...yardXY(4.36,atEnd),BODY))
+}
+test([[-30,-5],[-22,-5],[-22,1],[-29,1],[-29,17],[-22,17],[-22,26],[-30,26]].map(p=>tableXY(...p)),'食堂双门廊')
+const outside=Array.from({length:20},(_,j)=>{
+ const t=(j/19-.5)*2.314
+ assert(!w.walk(...tableXY(17.8*Math.sin(t),27.78+17.8*Math.cos(t)),BODY))
+ return tableXY(23.62*Math.sin(t),27.78+23.62*Math.cos(t))
+})
+test(outside,'食堂圆厅外弧')
+test([[109.23,-199.8],[121,-199.8],[121,-209],[104,-209]],'羽毛球场外沿')
+test([[42,-194],[60,-194]],'梅国楼月洞门')
+test([[-193,-253],[-195.23,-245],[-195.23,-161]],'篮球场南北双开门')
+test([[-132,-203],[-146,-203],[-146,-198],[-152.64,-198]],'篮球场东门')
+for(let i=1;i<5;i++){
+ const x=-186+(i-2)*18.46
+ assert(!w.walk(x,-203,BODY),'两排球架的公共底座 '+i)
+ for(const side of [-1,1])test([[x-3,-203+side*2.148],[x+3,-203+side*2.148]],'球架侧面 '+i)
+}
+test([[-204,-292],[-203,-288.44],[-174.075,-288.44],[-174.075,-254.5],[-187,-251.031],[-187,-246]],'游泳馆北侧到正门')
+test([[-205,-288.444],[-213.78,-288.444],[-213.78,-251.4],[-195,-251.41]],'游泳馆西侧步道')
+test([[-197,-248],[-193,-253.66]],'游泳馆前院')
+for(const p of [[-193,-254.36],[-194,-285.291],[-177.782,-278],[-194,-276]])assert(!w.walk(...p,BODY),'游泳馆闭合区域 '+p)
+test([[-61,-72.44],[-77,-72.44]],'萤竹楼饮水角')
+for(const x of [-60.25,59.92])test([[x,-41.9],[x,-26]],'校前塔楼门厅 '+x)
 // 蓝线与可走区域逐段核对，路心和两侧都不能被树、花坛或楼角截断。
 for(const z of [-98,-34])for(const side of [-4,0,4]){
  const v=z+side

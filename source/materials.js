@@ -17,7 +17,7 @@ export function tile(key) {
  if(cache.has(key))return cache.get(key)
  const tex=key==='cyclone'?paper(128,128,g=>{
   // 两组斜线无缝拼接，细网远处由 mipmap 渐隐。
-  g.strokeStyle='#fff';g.lineWidth=2.8
+  g.strokeStyle='#fff';g.lineWidth=1.38
   for(let i=0;i<128;i+=32)for(let j of [-1,1]){
    g.beginPath();g.moveTo(i,0);g.lineTo(i+j*128,128)
    g.moveTo(i-j*128,0);g.lineTo(i,128);g.stroke()

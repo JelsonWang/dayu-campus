@@ -80,6 +80,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
   right.innerHTML=heading('一起共建')+
    '<div class="pxList pxCollection">'+item('page-rooms','tag','标房间','在楼层图上补充教室和房间')+
    item('page-join','pen','共建留言','告诉我们哪里还可以改得更像')+
+   item('duty','clock','校园值班室','回校年报、我的漫游和明信片')+
    item('notices','book','校园公告栏','玩法、历次更新和拍摄指南')+
    item('page-version','down','版本与下载',shelf.caption())+'</div>'
  }
@@ -92,6 +93,7 @@ export function mountApps({scr,api,button,minimal,leave,shelf}){
    '<div class="pxList pxPersonal">'+item('edit','user','人物与校牌','昵称、班级、形象和照片',by('personalSettings').hidden)+
    item('time','sun','时间与天气','季节、晚霞和星空')+
    item('page-version','down','版本与更新',shelf.caption())+
+   item('duty','clock','校园值班室','在校人数和匿名统计设置')+
    item('manual','book','操作指南','键位、共建和资料来源')+'</div>'
   right.innerHTML=heading('漫游设置')+
    '<div class="pxScroll"><section class="pxGraphics">'+select('graphicsQuality','画质')+select('sceneMotion','场景动效')+

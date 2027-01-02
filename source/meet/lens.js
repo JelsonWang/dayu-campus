@@ -1,3 +1,4 @@
+import {recordEvent} from '../duty/pulse.js'
 import {postPhoto} from '../community/deliver.js'
 import {panel} from '../camera/panel.js'
 import {album} from '../camera/album.js'
@@ -132,6 +133,7 @@ export function lens(app,actors,room){
   $('Shelf').classList.toggle('hasPhoto',!!thumb)
  }
  function saved(p,session){
+  if(!video(p))recordEvent(0)
   if(!s||session!==s){app.toast(p.temporary?'保存空间不足，关网页前请从图库下载。':'已存进网页图库');return}
   image(p)
   const text=p.temporary?'空间不足，请先下载':(video(p)?'录像':'照片')+'已存入网页图库'

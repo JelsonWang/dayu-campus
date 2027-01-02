@@ -124,6 +124,7 @@ async function openPage(k,r='',resume){
  document.body.classList.remove('hudHidden')
  if(k!=='scene')uncover()
  view=k
+ window.dayuAttendance?.(k==='scene')
  usePhone(phoneActive)
  const seq=++pageToken
  for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-pressed',String(btn.dataset.page===k))

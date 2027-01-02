@@ -72,6 +72,12 @@ npm run test:pages
 
 先从两座校门和校园手机走一遍，再验证离线文件。用 `node release/updates.cjs` 和 `npm run test:bulletin` 核对新旧条目、图片来源、图注、单张、逐张与长图。核对最早、最新两版和全部拼接图的校徽、校名、网址与二维码。玩法只录公开功能，图文入口与实际控件保持一致。用 `npm run test:pocket` 测返回，用 `npm run test:imports` 和 `npm run test:transfer` 测导入边界。激活前另跑 `npm run test:worker`，核验单文件、入口签名与缓存回退。入口签名绑定清单正文、网页入口文件长度及 SHA-256，保留旧客户端读取的原清单字段。请勿手动替换单文件或拼接别次构建的清单。
 
+## 校园值班室
+
+[值班室](https://dayu-duty.jelsonwang.chatgpt.site/)的服务和公开看板独立部署，漫游和看板使用同一份界面。先按[值班室说明](source/duty/README.md)核对 D1 表结构、接口和域名，再检查漫游的发布入口、桌面与手机。兼容入口仍转到主站，单文件不写登记。测试与预览使用独立的本地数据库。正式环境只读核对 `/api/live` 和 `/api/board`，不会因探测增加在校人数。5.0.0 上线前先部署支持五个时间段的值班室，并将现有 D1 数据库增量迁移到含 `active.buckets` 的版本。校验主站和看板的 `china-gs20191826.jpg` 都与自然资源部原件一致，审图号保留在图上和图注中。
+
+在 `source` 运行 `npm run test:duty` 核对请求和汇总。生成完整 `docs/` 后运行 `npm run test:duty-entry`，浏览器重走签收、领牌、入校、点开看板和关闭统计，覆盖默认、轻量与完整加载入口。测试会拦截外网请求，在内存数据库中执行。
+
 ## 共建簿与校友留言
 
 特别来信保存在 `source/community/special.json`。两封特别来信都不参与随机抽取。首次开信箱与置顶入口展示作者信，点信末一行打开 ChatGPT 的附信。保留 `author` 和 `chatgpt` 两个键。旧的 `join.html#letter-chatgpt` 书签先打开作者信。改稿时依次运行 `npm run build`、`npm run community`、`npm run test:mailbox` 和 `npm run test:community`，再按漫游发布流程更新网页。寄语的三栏作文纸共 1125 格，超过 1000 字以淡红色提示。题目、段落和空白按实际占格计算。地点提议仍限 400 字。草稿和倒计时保存在本机。共建页和漫游共用排版及校验逻辑，自动更新入口通过场景专用的消息通道读写本机草稿，测试时同时验证常规页和隔离页。

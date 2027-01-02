@@ -1,3 +1,19 @@
+import {countVisits} from '../duty/record.js'
+
+// 轻量版可以早于标准包进入校园。共用这一次登记，补完下载时不再开票。
+if(window===top){
+ const scene=()=>document.getElementById('frame-scene')
+ const visits=countVisits(data=>scene()?.contentWindow?.postMessage(data,'*'))
+ window.dayuAttendance=visible=>visits.view(visible)
+ window.addEventListener('message',event=>{
+  if(event.data?.type!=='dy:duty')return
+  const frame=scene()
+  if(!frame||event.source!==frame.contentWindow)return
+  if(frame===window.dayuLoading?.frame?event.origin!==location.origin:event.origin!=='null')return
+  visits.receive(event.data)
+ })
+}
+
 // 第一批字节先送切换按钮。只有用户选择了轻量版，才会创建分段漫游页。
 // 标准包在父页面继续下载，核验后复用已在走动的场景，不再创建第二个 WebGL 上下文。
 const host=document.getElementById('streamGate')
@@ -79,6 +95,7 @@ if(online&&window===top&&host?.attachShadow&&!/^#(guide|atlas|role)$/.test(locat
   light.referrerPolicy='no-referrer';light.src=url.href
   light.style.zIndex='1'
   host.after(light)
+  window.dayuAttendance?.(true)
   watch=setTimeout(recover,22000)
  }
  window.dayuLoading={

@@ -9,6 +9,7 @@ const pale='#e7dfc9', verge='#94af75',tile='#e6ded1',edge='#c6c5b4'
 import {distantPagoda} from './kuixing.js'
 import {forest,oppositeBank} from './backdrop.js'
 import {yardBanks,yardKnots,splitRoadBanks} from './fitnessPlan.js'
+import {lawnStrip} from './newCampus/strips.js'
 export function groundBase(c){
  // 郊野起伏和城镇远景由程序生成，保持校园本身的主轴和河岸轮廓。
  const modern=c.id==='new',cx=modern?-32:0,cz=modern?-202:-90
@@ -25,6 +26,7 @@ export function groundBase(c){
   // 加密操场周边，避免稀疏地形穿过两端弯道。
   const fieldX=[...new Set(xs.concat([fieldBank.toe,fieldBank.toe+fieldBank.run],Array.from({length:65},(_,i)=>-268+2*i)))].sort((a,b)=>a-b)
   zs=[...new Set(zs.concat(Array.from({length:101},(_,i)=>-162+2*i)))].sort((a,b)=>a-b)
+  const rowGrass=lawnStrip(points=>face(points,'#94b867','grass'))
   for(let j=1;j<zs.length;j++){
    const columns=zs[j]>=-286&&zs[j]<=-196?stairX:zs[j]>=-162&&zs[j]<=38?fieldX:xs
    for(let i=1;i<columns.length;i++){
@@ -68,9 +70,11 @@ export function groundBase(c){
       })
       face([...side[0],...side[1].reverse()],tone,'stone')
      }
-     face(points,concrete?tone:'#94b867',concrete?'stone':'grass')
+     if(concrete||W.collect)face(points,concrete?tone:'#94b867',concrete?'stone':'grass')
+     else rowGrass.add(points)
     }
    }
+   rowGrass.flush()
   }
   box(0,-9.45,0,1800,1.15,1800,'#819f55','grass')
  }else {
@@ -164,7 +168,7 @@ export function groundBase(c){
  if(modern)forest();else{oppositeBank();distantPagoda()}
 }
 export function tree(x,z,h=8,style='regular',dy=0) {
- const historic=style==='old',pop=style==='pop'
+ const young=style==='sapling',historic=style==='old',pop=young||style==='pop'
  const camphor=style==='camphor',banyan=style==='banyan',elaeocarpus=style==='elaeocarpus'
  const broad=camphor||banyan
  const c=h*(historic?.54:pop?.155:banyan?.53:camphor?.448:elaeocarpus?.251:R(.28,.4))
@@ -175,7 +179,7 @@ export function tree(x,z,h=8,style='regular',dy=0) {
  if(W.solid(X,Z,.46))return
  W.trees.push([X,Z,c]);let trunk=choose(bark),r=h*(historic?.055:broad?.034:pop?.016:.024)
  at(x,z,R(0,TAU),()=>{
-  let lean=R(-.26,.4)
+  let lean=R(-.26,.4)*(young?.21:1)
   beam([0,.05,0],[lean,tr+.35,0],r,trunk,'bark',historic?16:8,r*.62)
   cyl(0,.39,0,r*1.36,.7,trunk,'bark',r)
   if(W.data.id==='old'&&Z>6&&Z<15&&X<120){
@@ -211,7 +215,11 @@ export function tree(x,z,h=8,style='regular',dy=0) {
    let u=c*t*Math.cos(a),v=c*t*Math.sin(a)
    let y=h*(i<n?R(.52,.76):.855)
    let w=c*R(.49,.74),height=h*R(.14,.223)
-   if(pop){height*=1.5;w*=1.15;y=h*(.48+i*.063)}
+   if(young){
+    // 新植的行道树留出通透的枝间空隙，三根支架上方露出分枝。
+    u*=1.47;v*=1.47
+    height*=.68;w*=.81;y=h*(.604+i*.052)
+   }else if(pop){height*=1.5;w*=1.15;y=h*(.48+i*.063)}
    if(elaeocarpus){height*=1.38;y=h*(.43+i*.058)}
    if(broad&&i<n){u*=1.18;v*=1.18;height*=.85}
    if(i<n){
@@ -233,7 +241,11 @@ export function tree(x,z,h=8,style='regular',dy=0) {
    }
    let tint=i<n?R()<.48?cc:choose(shades):choose(bright)
    ell(u,y,v,w,height,w*R(.76,1.1),tint,'canopy','crown'+(i%3),a)
-   if(!pop){
+   if(young){
+    const l=Math.cos(a+.8),m=Math.sin(a+.8)
+    if(i<n)beam([u*.71,y-.925,v*.72],[u+.446*l,y+.163,v+.446*m],.018,trunk,'bark',5,.009)
+    for(const k of [-1,1])item('leaves','leaves',tint,loc(u+w*.788*l*k,y+.346*k,v+w*.788*m*k),[w*1.446,height*1.17,w*1.446],W.a+a+k*.563)
+   }else if(!pop){
     for(let j=0;j<(historic?7:3);j++){
      let a2=a+R(-2.1,2.1),xx=u+w*.75*Math.cos(a2),zz=v+w*.75*Math.sin(a2)
      let yy=y+height*R(-.6,.86)

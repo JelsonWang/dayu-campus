@@ -51,6 +51,11 @@ body:has(#campusBulletin[open]) :is(#noticeTap,#boxTap){display:none}
 .nbFoot,.nbGroup,.nbContribute,.nbPaging{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
 .nbFoot,.nbPaging{border-top:1px dashed #c9bea3;padding-top:12px;color:#685c49}
 .nbFoot output{flex:1;font-size:14px}
+.nbSurvey{padding:18px 0 20px;margin:0 0 22px;border-bottom:1px solid var(--rule)}
+.nbSurvey>small{color:var(--clay);font-weight:750}
+.nbSurvey>strong{display:block;color:var(--pine);font-size:1.05em;margin:6px 0}
+.nbSurvey>h3{margin:14px 0 3px;font-weight:750}
+.nbSurvey>p{margin:6px 0;line-height:1.8}
 .nbIntro{margin:0 0 18px}
 .nbIntro p,.nbRoute,.nbFine{color:var(--fine)}
 .nbWork section{padding:16px 0;border-top:1px solid var(--rule)}

@@ -118,7 +118,31 @@ function olderHoop(){
  // 旧篮板为透明板，边框和方框单独建模。
  face([[-.886,3.073,12.903],[.886,3.073,12.903],[.886,4.117,12.903],[-.886,4.117,12.903]],'#89aeaa','backboard')
 }
-export function basketball(x,z,ang=0,modern=false){
+// 每片球场都朝本地正 z 端组装。中线两侧共用一只底箱，背靠背的斜撑在底箱中央落脚。
+function blueRack(col,paired,drawBase){
+ if(!paired||drawBase){
+  const center=paired?16.49:15.23,length=paired?3.226:1.423
+  box(0,.512,center,1.186,.774,length,col,'metal')
+  box(0,.163,center,1.137,.114,length-.052,'#1f2e4a')
+  box(0,.91,center,1.2,.061,length+.02,'#4560ac','metal')
+  block(0,center,1.152,length,3.5)
+  shadow(0,center,2.214,length+1.356,.56,.138)
+ }
+ for(const s of [-1,1]){
+  const x=s*.31
+  const v=paired?15.028:14.93
+  beam([x,.887,v],[x,3.042,v],.082,col,'metal',5)
+  beam([x,.887,paired?16.435:15.842],[x,2.532,v],.057,col,'metal',5)
+  beam([x,3.02,v],[x,3.614,13.694],.059,col,'metal',5)
+  beam([x,3.614,13.694],[x,3.614,12.947],.059,col,'metal',5)
+  beam([x,2.803,v],[x,3.203,12.979],.047,col,'metal',5)
+  beam([x,3.076,13.596],[x,3.614,13.694],.039,col,'metal',4)
+  beam([x,3.579,13.636],[x,3.181,12.976],.04,col,'metal',4)
+  beam([x,3.598,13.699],[x,2.967,14.238],.034,col,'metal',4)
+ }
+ for(const y of [1.65,2.74])box(0,y,paired?15.028:14.93,.644,.085,.081,col,'metal')
+}
+export function basketball(x,z,ang=0,modern=false,pairedEnd=0){
  at(x,z,ang,()=>{
   const main=modern?'#d47a77':'#96b5a5',end=modern?'#54a298':'#9cb6a5',surface=modern?'sport':'worn'
   pad(0,0,modern?18.25:17.61,modern?31.92:31.684,.108,modern?end:main,surface)
@@ -137,10 +161,7 @@ export function basketball(x,z,ang=0,modern=false){
    let col=modern?'#304e9a':'#266048'
    if(!modern)olderHoop()
    else{
-   box(0,.38,15.23,1.08,.52,1.33,col)
-   box(0,1.78,15.25,.196,3.1,.22,col)
-   beam([0,2.71,15.25],[0,3.39,12.94],.093,col)
-   beam([0,2.16,15.25],[0,3.13,13.86],.06,col)
+   blueRack(col,pairedEnd===(i?-1:1),i===0)
    box(0,3.565,12.914,1.82,1.08,.063,'#c7e1e0','backboard')
    for(let s of [-1,1]){
     box(.921*s,3.565,12.915,.062,1.171,.091,col,'metal')
@@ -167,7 +188,7 @@ export function basketball(x,z,ang=0,modern=false){
      for(let k=0;k<4;k++)for(let s of [0,k%2?1:-1])beam(knot(j,k),knot(j+s,k+1),.0067,k?'#ac4439':'#efe8d7','trim',3)
     }
    }
-   block(0,15.23,1,1.33,3.5);shadow(0,15,2.27,2.6,.6,.139)
+   if(!modern){block(0,15.23,1,1.33,3.5);shadow(0,15,2.27,2.6,.6,.139)}
   })
  })
 }
@@ -342,7 +363,7 @@ export function stadium(x,z,angle,modern){
    mark(0,0,2*r,L+2*r,'#619f77',3.1,r)
   }
   let nStrip=modern?18:0
-  for(let i=0;i<nStrip;i++)pad(0,-d/2+(i+.5)*d/nStrip,w+.78,d/nStrip+.007,.113,i%2?'#68a456':'#84b94b','grass')
+  for(let i=0;i<nStrip;i++)pad(0,-d/2+(i+.5)*d/nStrip,w+.78,d/nStrip+.007,.113,i%2?'#50844a':'#94bf42','grass')
   for(let j=0;j<=n;j++){
    let R=r+j*1.195
    for(let i=0;i<2;i++)at(0,0,i*PI,()=>{
@@ -419,6 +440,9 @@ export function stadium(x,z,angle,modern){
   if(modern)for(let i of [-1,1])for(let j of [-1,1])at(i*(wide+1.8),j*(L*.5+9),i*.75,()=>{
     let h=modern?21:14
     cyl(0,h/2,0,.208,h,'#9da5a0','metal',.099)
+    cyl(0,1.719,0,.231,3.47,'#1d4394','metal',.219,12)
+    cyl(0,.163,0,.463,.157,'#2a4a9c','metal',.463,12)
+    box(0,1.08,-.212,.28,1.128,.154,'#294497','metal')
     box(0,h,0,3.42,1.64,.24,'#818881')
     for(let u=-2;u<=2;u++)for(let v of [-.38,.38])
      box(u*.63,h+v,.15,.49,.54,.24,'#e4ebe7','light')

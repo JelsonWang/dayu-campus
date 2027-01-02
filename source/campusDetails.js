@@ -99,7 +99,7 @@ function lightwell(){
 }
 
 // 红白宣传栏、银色压边和星形挑头，版面以分栏、照片和行线表示。
-function publicBoard(){
+export function publicBoard(){
  const carmine='#b22535',tan='#dd9430'
  for(let k=0;k<4;k++){
   const x=(k-1.5)*2.71

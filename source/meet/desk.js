@@ -1,3 +1,4 @@
+import {recordEvent} from '../duty/pulse.js'
 import {saveMedia} from '../save-media.js'
 import {paperDesk} from './paper.js'
 import {inviteRoute,inviteURL,nickname,randomKey,table,unpack,LIMIT} from './wire.js'
@@ -355,6 +356,7 @@ export function together(app){
  }
  function joined(instance,auto){
   if(session!==instance)return
+  if(firstJoin)recordEvent(1)
   active=true;invitation=null
   clearRoute();el('meetPaste').value=''
   screen('live')

@@ -47,7 +47,14 @@ export function roadX(z){
 }
 // 仅将荣兴路西侧边坡向宿舍退让，空出的低平台接水泥梯。
 export const stairShift=24
-const bankShift=z=>stairShift*Math.max(0,Math.min(1,(z+450)/12,(-378-z)/12))
+// 宿舍北段沿银色护栏起坡，坡脚留出一条接送车道。水泥梯两边仍用原断面。
+const railOffset=z=>roadX(z)-x-(z-yardFrame.z)*s/c-4.856/c-24
+function bankShift(z){
+ if(z>=-438)return stairShift*Math.max(0,Math.min(1,(-378-z)/12))
+ if(z> -450)return stairShift+(railOffset(-450)-stairShift)*(-438-z)/12
+ if(z>=-552)return railOffset(z)
+ return railOffset(-552)*Math.max(0,(z+566)/14)
+}
 export function roadCut(x,z,base){
  const d=x-roadX(z)
  // 入口地形本身也在下降，按绝对标高从 -5 米缓接到 -3.6 米。
@@ -105,7 +112,7 @@ function parkingClip(poly){
 // 宿舍、健身操场和教学区同高，仅护栏外的停车场下沉。
 // 浏览器和独立模型在相同的坡折处细分网格。
 export const yardBanks=[10,20,38,46,48.5,50.8,78,94,98,99,104,109,112,115,117,119,121,123,124.7,126,128,130,132,134,136,138,140,144]
-export const yardKnots=[...rongxing.map(p=>p[1]),-80,10,40,avenueEdge,-450,-438,-390,-378,-369,-366,-363,-300,-286,-271,-261,-257,-253,-250,-247,-245,-243,-241,-239,-238,-236,-234,-232,-230,-228,-226.2,-224,-222,-220,-216,-212,-209,-195,-161,-156,-147]
+export const yardKnots=[...rongxing.map(p=>p[1]),-80,10,40,avenueEdge,-566,-552,-450,-438,-390,-378,-369,-366,-363,-300,-286,-271,-261,-257,-253,-250,-247,-245,-243,-241,-239,-238,-236,-234,-232,-230,-228,-226.2,-224,-222,-220,-216,-212,-209,-195,-161,-156,-147]
 export function yardHeight(x,d,base){
  if(x>=lo[0]&&x<=hi[0]&&-d>=lo[1]&&-d<=hi[1]){
   const [u,v]=yardLocal(x,-d)

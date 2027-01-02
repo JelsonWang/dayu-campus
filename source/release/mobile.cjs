@@ -22,8 +22,9 @@ function mobile(scene,dir,version){
  cut('<script id="album-slides" type="application/json">')
  const shots=JSON.parse(cut('<script type="application/json" id="campus-pictures">'))
  const news=JSON.parse(cut('<script type="application/json" id="bulletin-pictures">'))
- for(const [id,url] of [...Object.entries(shots),...Object.entries(news).map(([id,url])=>['nb-'+id,url])]){
-  if(!/^[\w-]+$/.test(id)||!url.startsWith('data:image/webp;base64,'))throw Error('检查视点 '+id)
+ for(const [id,encoded] of [...Object.entries(shots),...Object.entries(news).map(([id,url])=>['nb-'+id,url])]){
+  const url=require('../art/photo-pack.cjs').expand(encoded)
+  if(!/^[\w-]+$/.test(id)||!url)throw Error('检查视点 '+id)
   const file='views/'+id+'.webp'
   write(file,Buffer.from(url.split(',')[1],'base64'))
  }

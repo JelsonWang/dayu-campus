@@ -44,23 +44,15 @@ function board(root,x,h,w,wide){
 export function observatory(site='old'){
  const {root,joint,mesh,curve,finish}=sculpt(),wide=site==='old'
  const white='#eeefea',edge='#d8dcd9',dark='#556064',gray='#aeb7b9',base='#838e92'
- const x=stations[site].span/2,b=-x
+ const x=stations[site].displaySide*stations[site].span/2,b=-x
  const box=(u,y,z,w,h,d,c,rx=0,ry=0,rz=0,p=root)=>mesh(p,new T.BoxGeometry(w,h,d),c,u,y,z,rx,ry,rz)
  const cyl=(u,y,z,r,h,c,n=16,p=root)=>mesh(p,new T.CylinderGeometry(r,r,h,n),c,u,y,z)
  const bar=(a,v,r,c,n=6)=>curve(root,c,r,[a,v],n)
- // 白色双层顶、四面斜百叶，双层底托为铁架或方凳支脚。
- if(wide){
-  cyl(b,.448,0,.115,.896,white)
-  cyl(b,.891,0,.147,.034,gray)
-  for(let i of [-1,1])for(let s of [-1,1])
-   bar([b+i*.075,.893,s*.078],[b+i*.246,1.142,s*.216],.019,base,2)
- }else{
-  for(let s of [-1,1]){
-   for(let t of [-1,1])box(b+s*.238,.568,t*.225,.048,1.136,.048,edge)
-   box(b,.55,s*.225,.5,.034,.025,gray)
-   box(b+s*.238,.48,0,.033,.034,.5,edge)
-  }
- }
+ // 两校实拍都采用立柱，双层百叶箱下是四根斜撑。
+ cyl(b,.448,0,.115,.896,white)
+ cyl(b,.891,0,.147,.034,gray)
+ for(let i of [-1,1])for(let s of [-1,1])
+  bar([b+i*.075,.893,s*.078],[b+i*.246,1.142,s*.216],.019,base,2)
  box(b,1.14,0,.682,.058,.637,edge)
  box(b,1.495,0,.552,.68,.521,'#4a504e')
  for(let t of [-1,1]){
@@ -113,7 +105,7 @@ export function observatory(site='old'){
  box(-.148,.025,0,.126,.078,.009,dark,0,0,-.25,vane)
  box(.172,0,0,.056,.022,.02,base,0,0,0,vane)
  finish()
- root.name=wide?'校园气象站 · 立柱式':'校园气象站 · 四脚式'
+ root.name=wide?'校园气象站 · 双层百叶箱与宽屏':'校园气象站 · 双层百叶箱与窄屏'
  rotor.name='风速杯';vane.name='风向标'
  const paint=typeof document==='undefined'?()=>{}:board(root,x,h,w,wide)
  let turn=0,last

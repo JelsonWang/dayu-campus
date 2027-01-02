@@ -25,7 +25,7 @@ function home(site){
   tile('places','02','还差哪一张','两座校园的 '+places.length+' 个采影点，按地点找')+
   tile('guide','03','带上相机再出发','翻看《回家》，沿着路找好站位')+
   tile('credits','04','谁在搭建余中','翻翻贡献名录，留下一条自己的线索')+'</div>'+
-  '<div class="nbFoot"><span>记得哪间教室的门朝哪边开吗？</span>'+action('join','我也来补一笔','nbLink')+'</div>'
+  '<div class="nbFoot">'+action('duty','校园值班室','nbLink')+action('join','我也来补一笔','nbLink')+'</div>'
 }
 function playList(){
  const cards=lessons.map(({id,title,topic,tag,photos},i)=>{
@@ -49,10 +49,18 @@ function recordList(){
   '<article><details'+(!i?' open':'')+'><summary><small>'+html(version)+'</small><strong>'+html(title)+'</strong></summary>'+
   figures(photos)+body.split('　').map(t=>'<p>'+html(t)+'</p>').join('')+'</details></article>').join('')+'</div>'
 }
+function appreciation({version,title,name,names,text,details,photos}){
+ const authors=(names||[name]).map(html).join('、')
+ const label=html(version)+' 特别致谢'
+ if(!title)return '<div class="nbIntro"><h2>'+label+' · '+authors+'</h2>'+(text?'<p>'+html(text)+'</p>':'')+'</div>'
+ return '<article class="nbSurvey"><small>'+label+'</small><h2>'+html(title)+'</h2><strong>'+authors+'</strong>'+
+  '<p>'+html(text)+'</p>'+figures(photos)+(details||[]).map(([subject,note])=>
+   '<h3>'+html(subject)+'</h3><p>'+html(note)+'</p>').join('')+'</article>'
+}
 function credits(){
  return '<div class="nbContribute"><div><h2>这座校园，有你一笔</h2><p>照片、视频、素材和灵感，请到 QQ 群 <strong>'+qq+'</strong> 用纯文字登记。</p></div>'+
   action('join','填写贡献说明','nbRed')+'</div>'+
-  thanks.map(t=>intro(html(t.version)+' 特别致谢 · '+html(t.name),html(t.text))).join('')+
+  thanks.map(appreciation).join('')+
   intro('GitHub 贡献名录','GitHub 会自动记录提交，无需在群里重复登记。这里按发布时的主线整理，本期收录至 '+through+'。')+
   '<div class="nbPeople">'+people.map(({login,intro,count},i)=>action('work:'+i,'<strong>'+html(login)+'</strong><span>'+count+' 笔提交　›</span><p>'+html(intro)+'</p>','nbPerson')).join('')+'</div>'
 }
@@ -133,7 +141,7 @@ async function copyText(text,target){
  }
 }
 
-export function mountBulletin({start,finish}){
+export function mountBulletin({start,finish,duty}){
  const desk=document.createElement('dialog')
  desk.id='campusBulletin'
  desk.setAttribute('aria-label','校园公告栏')
@@ -207,6 +215,7 @@ export function mountBulletin({start,finish}){
   const [key,arg]=b.dataset.nb.split(':')
   if(view.contains(b))active.last=b.dataset.nb
   const f=active.filters
+  if(key==='duty'){duty();return}
   if(key==='back'||key==='play'&&active.key==='lesson')back()
   else if(key==='close')close()
   else if(key==='prev'||key==='next'||key==='clear'){

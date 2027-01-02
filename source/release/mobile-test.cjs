@@ -11,6 +11,7 @@ const waitForNetwork=isLive?120000:35000
 async function check(){
  const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:direct?['--no-proxy-server']:[]})
  const ctx=await browser.newContext({isMobile:true,hasTouch:true,viewport:{width:390,height:844},serviceWorkers:'block',reducedMotion:isLive?'reduce':'no-preference'})
+ if(isLive)await ctx.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}))
  const page=await ctx.newPage(),errors=[],thumbs=new Set(),reqs=new Map()
  const started=Date.now(),timing=s=>console.log(s,Math.round((Date.now()-started)/10)/100+'s')
  page.setDefaultTimeout(waitForNetwork)
@@ -91,7 +92,7 @@ async function check(){
    await page.locator('body.phoneCampus').waitFor()
    assert(!await page.locator('#bar').isVisible())
   }else await page.locator('#bar').waitFor()
-  assert(await frame.evaluate(()=>document.querySelector('#campus-pictures')&&Object.keys(JSON.parse(document.querySelector('#campus-pictures').textContent)).length===152))
+  assert(await frame.evaluate(()=>document.querySelector('#campus-pictures')&&Object.keys(JSON.parse(document.querySelector('#campus-pictures').textContent)).length===160))
   assert(await $('#jumpBtn').isVisible())
   await shot('upgrade')
   if(phone){

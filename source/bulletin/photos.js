@@ -1,3 +1,4 @@
+import {packed,urlOf} from '../art/photo-pack.cjs'
 import {fromHost} from '../host.js'
 
 const near=document.documentElement.hasAttribute('data-near-campus')
@@ -14,7 +15,8 @@ export function source(photo){
    parent.postMessage({type:'dy:want-gallery',group:'bulletin'},'*')
   }
  }
- if(embedded?.[photo.key])return embedded[photo.key]
+ const local=urlOf(embedded,photo.key)
+ if(local)return local
  const base=near?'https://dayucampus.github.io/dayu-campus/mobile/views/':'./mobile/views/'
  return base+'nb-'+photo.key+'.webp'
 }
@@ -35,7 +37,7 @@ if(near||document.documentElement.hasAttribute('data-light-campus'))window.addEv
  }else if(near&&asked&&event.data?.type==='dy:bulletin-pictures'){
   const data=event.data.images
   if(!data||typeof data!=='object'||Array.isArray(data)||Object.keys(data).length>512)return
-  if(Object.values(data).some(v=>typeof v!=='string'||v.length>2000000||!v.startsWith('data:image/webp;base64,')))return
+  if(Object.values(data).some(v=>!packed(v)))return
   embedded=data
   refresh()
  }

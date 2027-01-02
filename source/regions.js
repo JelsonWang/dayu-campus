@@ -28,8 +28,9 @@ export function regions(scene){
  }
  function update(p){
   // 保留跨过分区边缘的缓冲带，走廊往返不会反复生成对象。
-  if(cursor&&p.ground===cursor.ground&&Math.abs(p.y-cursor.y)<.86&&Math.hypot(p.x-cursor.x,p.z-cursor.z)<2.4)return
-  cursor={x:p.x,y:p.y,z:p.z,ground:p.ground}
+  const angle=p.fov||60
+  if(cursor&&Math.abs(angle-cursor.angle)<.5&&p.ground===cursor.ground&&Math.abs(p.y-cursor.y)<.86&&Math.hypot(p.x-cursor.x,p.z-cursor.z)<2.4)return
+  cursor={x:p.x,y:p.y,z:p.z,ground:p.ground,angle}
   visits++
   for(let def of rooms.values()){
    let n=0,o=def.entry.o
@@ -43,19 +44,31 @@ export function regions(scene){
    }
    while(n<def.pool.length&&def.pool[n].parent)scene.remove(def.pool[n++])
   }
+  // 变焦后即使人没动也重新计算。按整簇花离相机最近的位置切换，近景仍能看清重瓣和复叶。
+  const close=19/Math.tan(angle*Math.PI/360)
   for(let node of details.values()){
     const d2=(p.x-node.x)**2+(p.z-node.z)**2+Math.max(0,p.y-25)**2
     if(d2<148**2&&!live.has(node)){
       if(!node.group){
        const group=node.group=new T.Group()
-       for(let create of node.recipes)group.add(create())
+       node.flowers=[]
+       for(let create of node.recipes){
+        const mesh=create()
+        if(mesh.userData.flower)node.flowers.push(mesh)
+        group.add(mesh)
+       }
       }
       scene.add(node.group);live.add(node)
     }else if(d2>170**2&&live.delete(node)){
       scene.remove(node.group)
       // 缓冲区只属于这片区域，基础几何和材质仍由整个校园共用。
       for(let o of node.group.children)o.dispose()
-      node.group=null
+      node.group=node.flowers=null
+    }
+    if(node.flowers)for(const mesh of node.flowers){
+     const {center:c,radius}=mesh.boundingSphere,{near,far}=mesh.userData.flower
+     const r=radius+close*(mesh.geometry===near?1.13:1)
+     mesh.geometry=(p.x-c.x)**2+(p.y-c.y)**2+(p.z-c.z)**2<r*r?near:far
     }
   }
  }

@@ -22,6 +22,30 @@ run(async({page,call,shot,ready})=>{
   await call('jump',id==='old'?'east':'main')
   let gate=await sample(id+'/gate')
   assert(gate.loaded>0&&gate.loaded<gate.total)
+  if(id==='new'){
+   // 站在跑道上拍书院花带。只改焦距，区域不换，花瓣仍应切回近景模型。
+   const sweep=await page.evaluate(()=>{
+    const {viewer,camera}=art.session(),zones=viewer.context.zones
+    const p={...camera(),x:-172,y:1.65,z:-133,ground:true}
+    return [64,7,64].map(fov=>{
+     zones.update({...p,fov})
+     let near=0,far=0,triangles=0
+     viewer.model.traverse(o=>{
+      const level=o.userData.flower
+      if(!level)return
+      if(o.geometry===level.near)near++
+      else if(o.geometry===level.far)far++
+      triangles+=o.geometry.attributes.position.count/3*o.count
+     })
+     return {near,far,triangles}
+    })
+   })
+   assert(sweep[0].far>0&&sweep[1].far===0&&sweep[1].near>sweep[0].near)
+   assert(sweep[1].triangles>sweep[0].triangles)
+   assert.equal(sweep[2].near+sweep[2].far,sweep[0].near+sweep[0].far)
+   assert(sweep[2].far>0)
+   console.log('flower detail',sweep)
+  }
   let b=await page.evaluate(()=>art.session().w.buildings.filter(o=>o.levels.length>=3).map(b=>b.id))
   let room=0
   for(let a of [...b,...b]){

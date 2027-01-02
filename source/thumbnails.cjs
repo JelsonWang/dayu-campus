@@ -13,6 +13,8 @@ run(async({page,call,ready,wait})=>{
   if(!ok)throw Error('view '+id)
   const jpg=await page.evaluate(()=>{
    const {viewer,foot,w,camera,stepY}=art.session()
+   // 连拍时直接取机位指定的时段，避免把上一张的天色留在下一张缩略图里。
+   if(viewer.lightTransition)viewer.setTime(viewer.illumination)
    viewer.frame(camera(),3.5)
    let cv=viewer.r.domElement
    let resized=document.createElement('canvas')

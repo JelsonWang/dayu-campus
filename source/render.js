@@ -97,6 +97,7 @@ function geom(tag) {
   b.translate(0,0,-.5).rotateX(-PI/2)
  }
  if(tag==='ball')b=new T.SphereGeometry(1,16,12)
+ if(tag==='smallBall')b=new T.SphereGeometry(1,10,6)
  if(tag==='globe')b=new T.SphereGeometry(1,32,24)
  if(tag==='tiny')b=new T.IcosahedronGeometry(1,0)
  if(tag==='grove'){
@@ -184,13 +185,20 @@ function* layers(w,group) {
  const batches=Object.entries(w.batches),rooms=Object.entries(w.repeats)
  const objects=batches.reduce((n,[,all])=>n+all.length,0)||1
  let built=0,bookmarks=0
+ const modern=!w.collect&&w.data.id==='new'
  for(let [key,all] of batches){
-  let [tag,type]=key.split(':'),g=geos[tag]??=geom(tag)
-  let chunks={},near={},dim=all.length>2500?150:all.length>650?250:1e4
+  const [tag,type]=key.split(':')
+  // 小灯罩、车镜和低灌木共用低面数球体。大件、导出和老校区沿用原来的几何。
+  const shape=modern&&tag==='ball'&&all.every(([,s])=>Math.max(...s)<.71)?'smallBall':tag
+  const g=geos[shape]??=geom(shape)
+  const chunks={},near={},dim=all.length>2500?150:all.length>650||(modern&&tag.startsWith('crown'))?250:1e4
   const small=!w.collect&&all.length>325&&!['leaves','canopy','bark','glass','lampglass','veil','paving','marbleTile','ground','grass','line','paint'].includes(type)
+  const flowers=modern&&type==='petal'&&small
+  const rails=small&&modern&&tag.startsWith('cyl')&&(type==='metal'||type==='stainless')
   for(let o of all){
    let [p,size]=o
-   if(small&&!o[5]&&Math.max(size[0],size[1],size[2])<(tag==='box'?1.07:.54)){
+   if(small&&!o[5]&&(flowers||Math.max(size[0],size[1],size[2])<(tag==='box'?1.07:.54)||
+       (rails&&size[0]<.035&&size[1]<1.5))){
     let cell=Math.floor(p[0]/48)*4096+Math.floor(p[2]/48)
     ;(near[cell]??=[]).push(o)
     continue
@@ -202,6 +210,10 @@ function* layers(w,group) {
    const p=batch[0][0];mat(type)
    zones.detail(p[0],p[2],()=>{
      const node=pack(g,type,batch);node.receiveShadow=true
+     if(flowers){
+      const far=geos[tag+'Far']??=petals(tag,true)
+      node.userData.flower={near:g,far}
+     }
      return node
    })
   }

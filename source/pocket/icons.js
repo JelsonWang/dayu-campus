@@ -5,6 +5,7 @@ export function pi(name){
   flag:'<path d="M4 22V4c7-4 9 3 16-1v11c-7 4-9-3-16 1"/>',
   pen:'<path d="m16 4 4 4M3 21l1.3-5.5L17 2.8a2 2 0 0 1 3 0l1.2 1.3a2 2 0 0 1 0 2.9L8.4 19.8Z"/>',
   letter:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
   book:'<path d="M12 5q-5-3-10-1v15q5-2 10 1 5-3 10-1V4q-5-2-10 1Zm0 0v15"/>',
   stack:'<rect x="5" y="7" width="17" height="14" rx="2"/><path d="M2 16V5q0-2 2-2h12M5 17l6-5 4 4 2-1 5 4"/><circle cx="17.5" cy="11.5" r="1"/>',
   pin:'<path d="m3 10 18-7-7.4 18-2.2-8.4z"/>',

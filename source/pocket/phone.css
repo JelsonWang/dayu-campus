@@ -1,6 +1,22 @@
 /* 随身手机。场景内的附近提示、摇杆、跳跃和正在进行的故事沿用原来的层级。 */
 body:is([data-pk=full],[data-pk=quick]):not(.no3d,.detail) :is(#brand,#switcher,#moments,#utilities,#rail,#mini,#bar,#hint){display:none!important}
 #pkInfo,#pkTools,#pkDock{display:none}
+/* 在校人数独立于快速步行和楼层按钮，建筑内跟着楼层行一起下移。 */
+#pkInfo #pkDuty{position:absolute;left:0;top:calc(100% + 6px);gap:7px;min-height:30px;min-width:86px;padding:4px 12px;background:#0d332fe8;border:1px solid #ffffff52;box-shadow:0 2px 7px #162e2921;color:#fffefa;font-weight:500;font-size:12px;line-height:1.4}
+#pkInfo #pkDuty i{width:7px;height:7px;border-radius:50%;background:#d3dcd8}
+#pkInfo #pkDuty.connected i{background:#9bf4bc;box-shadow:0 0 0 3px #9bf4bc20}
+#pkInfo #pkDuty small{display:none;font-size:12px;color:inherit}
+#pkInfo #pkDuty:is(:hover,:focus-visible){background:#085b52}
+#campusDuty{background:#f4f4ed;max-width:100%;width:min(1056px,96vw);height:min(1080px,94vh);height:min(1080px,94dvh);max-height:100%;padding:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;scroll-padding-top:78px;scrollbar-width:thin;scrollbar-color:#b2cabc transparent}
+@media (max-width:900px),(max-height:544px){
+ #pkInfo #pkDuty{top:calc(100% + 4px);padding:3px 10px}
+ #pkInfo #pkDuty small{display:inline}
+ #pkInfo #pkDuty span{display:none}
+}
+@media (max-width:704px),(max-height:560px){
+ #campusDuty{height:100%;width:100%;max-height:100%;max-width:100%;border:none;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+}
+
 body[data-pk=quick]:not(.no3d) :is(#pkInfo,#pkTools,#pkDock):not([hidden]),
 body[data-pk=full]:not(.no3d) #pkDock:not([hidden]){display:flex}
 body[data-pk=full] #pkDock button:not(#pkPhone),body:is(.holding,.detail,.meetFraming,.photoOnly) :is(#pkInfo,#pkTools,#pkDock),body.travelling :is(#pkTools,#pkDock){display:none!important}

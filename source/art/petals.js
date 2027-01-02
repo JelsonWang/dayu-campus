@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {TAU} from '../data.js'
 // 直立的玉兰、重瓣茶花和细碎的桂花共用单位尺寸，批次中另给颜色和花朵朝向。
-export function petals(tag){
+export function petals(tag,distant=false){
  const verts=[],colors=[]
  const rose=tag==='camellia',leaf=tag==='glossLeaf',tall=tag==='magnolia',star=tag==='osmanthus'
  function tri(a,b,c,tint){
@@ -13,7 +13,7 @@ export function petals(tag){
  }
  if(tag==='roseLeaves'){
   // 交错的羽状复叶，共用网格，沿株高缩放。
-  for(let i=0;i<17;i++){
+  for(let i=0;i<17;i+=distant?2:1){
    const a=i*2.399,c=Math.cos(a),s=Math.sin(a),y=.12+i*.032
    const length=.185+.043*Math.sin(i*4.7)
    const p=(r,w,h)=>[r*c-w*s,y+h,r*s+w*c]
@@ -21,6 +21,10 @@ export function petals(tag){
    for(const side of [-1,1]){
     const base=p(0,0,0),mid=p(.11,0,.085),tip=p(length,0,.10+.035*Math.cos(i))
     const l=p(.074,side*.05,.043),r=p(length*.7,side*.047,.069)
+    if(distant){
+     tri(base,p(.09,side*.084,.055),tip,tint)
+     continue
+    }
     tri(base,l,mid,tint);tri(mid,l,r,tint);tri(mid,r,tip,tint*1.2)
     tri(p(.045,0,.025),p(.072,side*.09,.034),p(.14,side*.14,.084),tint)
     tri(p(.045,0,.025),p(.14,side*.14,.084),p(.11,side*.046,.07),tint*1.15)
@@ -34,7 +38,12 @@ export function petals(tag){
   const root=p(0,0,layer*.113),tip=p(1,.11,H)
   const left=p(.62,-1,H*.735),right=p(.62,1,H*.875)
   const t=1-layer*.074+.083*Math.sin(j*1.82)
-  if(tag==='gardenRose'){
+  if(distant){
+   if(layer<2){
+    tri(root,right,tip,t*1.05)
+    tri(root,tip,left,t)
+   }
+  }else if(tag==='gardenRose'){
    // 外瓣向外翻卷，内瓣逐层收紧，形成高心月季。
    const fold=p(.55,.15,H*.48),l=p(.88,-.69,H*1.05),r=p(.77,.8,H*.96)
    tri(root,left,fold,t*.74);tri(root,fold,right,t*.82)

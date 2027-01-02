@@ -2,24 +2,24 @@ import {W,at,ell,beam,box,block,cyl,shadow,pad,mark,face,loc} from './world.js'
 import {rng} from './data.js'
 import {scienceII} from './dimensions.js'
 
-// 百叶箱在左、显示屏在右，屏幕朝局部 +Z。由墙角和路缘估位，调整时只需改这里。
+// 屏幕朝局部 +Z。displaySide 按面向仪器时显示屏所在的一侧取值，两校布置相反。
 export const stations={
  // 面向第二实验楼，观测场在门廊右侧、东端树前的矮墙外。
- old:{x:scienceII.x+19,z:scienceII.z+11.1,y:.181,yaw:0,span:2.53},
- new:{x:141.06,z:-88.85,y:.124,yaw:-Math.PI/2,span:2.24}
+ old:{x:scienceII.x+19,z:scienceII.z+11.1,y:.181,yaw:0,span:2.53,displaySide:1},
+ new:{x:141.06,z:-95.87,y:.124,yaw:-Math.PI/2,span:2.24,displaySide:-1}
 }
 export const eastStepZ=-92.32
 export function observationPlot(site){
- const {x,z,y,yaw,span}=stations[site],old=site==='old'
+ const {x,z,y,yaw,span,displaySide}=stations[site],old=site==='old',screen=displaySide*span/2
  at(x,z,yaw,()=>{
   W.part=old?'第二实验楼':'教学区与连廊'
   if(old)oldPlot()
   else roadside()
-  block(-span/2,0,.71,.71,2)
-  block(span/2,0,.16,.18,3.55)
-  block(span/2,.083,old?1.155:.741,.135,y+1.654,y+1.046)
-  shadow(-span/2,0,1.3,1.04,.56,y+.006)
-  shadow(span/2,0,.7,.63,.39,y+.005)
+  block(-screen,0,.71,.71,2)
+  block(screen,0,.16,.18,3.55)
+  block(screen,.083,old?1.155:.741,.135,y+1.654,y+1.046)
+  shadow(-screen,0,1.3,1.04,.56,y+.006)
+  shadow(screen,0,.7,.63,.39,y+.005)
  })
 }
 function oldPlot(){
@@ -62,8 +62,8 @@ function roadside(){
  pad(0,-.67,6.81,3.88,.124,'#9daa6f','grass')
  box(0,.117,1.291,7.125,.184,.205,'#d4d1bd','stone')
  box(0,.093,1.46,7.125,.019,.05,'#71716d')
- // 路边的双臂灯和仪器分杆。
- at(2.09,.23,0,()=>{
+ // 面向实测站依次为路灯、显示屏、百叶箱和下坡石阶。
+ at(-2.29,.23,0,()=>{
   const c='#385055'
   cyl(0,2.76,0,.066,5.32,c,'metal',.045)
   cyl(0,.425,0,.121,.653,c,'metal',.087)
@@ -91,14 +91,15 @@ export function eastWalk(){
  pad(153.51,z,1.037,1.94,-1.986,'#d7d4c8','stone')
  for(let j=0;j<25;j++){
   const x=162.3,u=-120+j*3.23,y=-2.114
-  box(x,y+.526,u,.337,1.114,.381,'#aaa69b','stone')
-  box(x,y+1.137,u,.396,.106,.429,'#cdc9ba')
-  ell(x,y+1.353,u,.145,.148,.145,'#d7ffff','coolLight')
-  W.flares.push([[x,y+1.353,u],2.317,0x84fcff])
+  box(x,y+1.132,u,.437,2.325,.449,'#ae5b49','brick')
+  box(x,y+2.279,u,.49,.083,.497,'#b98c79')
+  ell(x,y+2.486,u,.174,.176,.174,'#fff3c9','light')
+  W.flares.push([[x,y+2.486,u],2.742,0xffe5ab])
   if(j<24){
-   box(x,y+.147,u+1.617,.24,.294,3.242,'#8c8174')
-   for(let i=0;i<12;i++)box(x,y+.626,u+.302+i*.239,.033,.807,.04,'#59635d','metal')
-   box(x,y+1.035,u+1.615,.057,.053,3.23,'#55605b','metal')
+   box(x,y+.467,u+1.617,.292,.943,3.242,'#ad5d46','brick')
+   for(let i=0;i<12;i++)box(x,y+1.486,u+.312+i*.236,.033,1.104,.04,'#59635d','metal')
+   box(x,y+2.024,u+1.615,.057,.053,3.23,'#55605b','metal')
+   block(x,u+1.615,.31,3.238,0,-2.13)
   }
  }
 }

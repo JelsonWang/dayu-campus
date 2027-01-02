@@ -1,31 +1,31 @@
 import {plazaPaving} from './dimensions.js'
 import {W,at,block,box,cyl,beam,ell,face,lineMark,loc,mark,pad,polyMark,sign} from './world.js'
 import {PI,rng} from './data.js'
+import {arrow,fireLane,giveWay} from './newCampus/roadMarks.js'
 import {car,street} from './landscape.js'
 import {dormStart,activityPad,yardCorners,yardFrame,yardLevel,yardRoads,lot} from './fitnessPlan.js'
 
 const white='#f9f6e9',yellow='#f6cc59',tar='#697074',silver='#d7e2e7',steel='stainless'
 const {u0,u1,u2,u3,v0,v1,v2,v3,depth}=lot,mid=(u1+u2)/2
-const center=(v0+v3)/2
 
-function railing(){
- const u=4.36,l=v3-v0
+function railing(from=v0,to=v3){
+ const u=4.36,l=to-from,center=(from+to)/2
  box(u,.156,center,.44,.316,l,'#b9bdb8','stone')
  block(u,center,.44,l,1.32)
  for(const [y,r] of [[.393,.023],[1.055,.027],[1.29,.049]]){
-  beam([u,y,v0],[u,y,v3],r,silver,steel,12)
+  beam([u,y,from],[u,y,to],r,silver,steel,12)
  }
  // 粗立柱固定在矮坎上，上扶手和竖杆之间留一道透空。
  const panels=Math.ceil(l/2.5)
  for(let i=0;i<=panels;i++){
-  const v=v0+i*l/panels
+  const v=from+i*l/panels
   cyl(u,.789,v,.043,1.015,silver,steel,.043,10)
   cyl(u,.343,v,.078,.06,'#adb7bf',steel,.078,10)
   if(i<panels)for(let k=1;k<16;k++)cyl(u,.721,v+k*l/(16*panels),.015,.662,silver,steel,.015,6)
  }
 }
 
-function petalLamp(u,v,h=5.85){
+export function petalLamp(u,v,h=5.85){
  at(u,v,0,()=>{
   const dark='#414e56'
   cyl(0,h*.5,0,.092,h,'#909fa6','metal',.063,10)
@@ -98,21 +98,21 @@ function upperRoad(){
   box(u,y+.011,(a+b)/2,.115,.008,b-a,white,'line')
  }
  for(let v=first+2;v<=last-4;v+=4.4){
-  if([-14,21.4,48].some(k=>Math.abs(v-k)<3))continue
+  if([-14,21.4,48,-91,-157,-220,-267].some(k=>Math.abs(v-k)<3))continue
   box(0,y+.011,v,.138,.008,1.99,yellow,'line')
  }
- // 双向箭头、黄框路字与教学区东侧道路一致。
- for(const i of [-1,1]){
-  const v=21.4
-  box(1.356*i,y+.01,v,.108,.006,3.06,yellow,'line')
-  box(0,y+.01,v+1.48*i,2.78,.006,.094,yellow,'line')
-  for(const z of [v,-39])at(i*2.34,z,i>0?0:PI,()=>{
-   box(0,y+.009,.32,.245,.008,2.1,white,'line')
-   face([[-.53,y+.016,-.62],[.53,y+.016,-.62],[0,y+.016,-1.64]],white,'line')
-  })
+ // 围栏在大台阶和下沉停车场出入口处断开，寝室端墙一侧不压住横路。
+ for(const v of [-267,-220,-157,-91,21.4])fireLane(0,v,0,y+.013)
+ for(const s of [-1,1]){
+  for(const v of [-280,-230,-165,-114,-84,-39,21.4])arrow(2.34*s,v,s>0?0:PI,y+.017)
+  for(const v of [-185,-67,34])giveWay(1.887*s,v,s>0?0:PI,y+.017)
  }
- for(const [t,d] of [['消防',.66],['通道',-.66]])sign(t,0,y+.025,21.4+d,2.28,1.2,yellow,'',PI,'sans',false,true)
  railing()
+ railing(first+7,-145.4)
+ railing(-103.1,-63.7)
+ for(let v=first+11;v<=-65;v+=15.72){
+  if(v< -145.6||v> -103.1)petalLamp(4.149,v,5.25)
+ }
  for(const v of [-52,-39,-26,-13,0,13,26,39]){
   petalLamp(4.066,v)
   if(v!==-13)petalLamp(-4.62,v)

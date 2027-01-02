@@ -36,7 +36,8 @@ export function mountPocket(api){
  floor.before(origin)
  status.innerHTML='<div class="pkLocation">'+
   button('atlas','<canvas id="pkMap" aria-hidden="true"></canvas><span>'+pi('map')+'<span>展开地图</span>'+cap('M')+'</span>','展开地图，查看位置和朝向  M','id="pkOpenMap" '+aboutKey('places')+' aria-haspopup="dialog" aria-controls="atlas"')+
-  button('floors','<b id="pkPlace"></b><small>'+crest+'<span id="pkSite"></span><span class="pkFast">'+pi('walk')+'快速步行</span>'+cap('B')+'</small>','快速步行，选楼层和房间  B','id="pkWalk" '+aboutKey('floors')+' aria-haspopup="dialog" aria-controls="levels"')+'</div>'
+  button('floors','<b id="pkPlace"></b><small>'+crest+'<span id="pkSite"></span><span class="pkFast">'+pi('walk')+'快速步行</span>'+cap('B')+'</small>','快速步行，选楼层和房间  B','id="pkWalk" '+aboutKey('floors')+' aria-haspopup="dialog" aria-controls="levels"')+'</div>'+
+  button('duty','<i aria-hidden="true"></i><span>校园值班室</span><small>校园值班室</small>','校园值班室，查看进出记录','id="pkDuty" aria-haspopup="dialog" aria-controls="campusDuty"')
  const tools=document.createElement('div')
  tools.id='pkTools'
  tools.innerHTML=button('time','<i id="pkTimeIcon"></i><span id="pkClock"></span><small id="pkSync"></small>'+cap('T'),'校园天气与时间','id="pkTime" aria-controls="clockPanel" aria-expanded="false" '+aboutKey('time'))+
@@ -397,6 +398,7 @@ export function mountPocket(api){
  function act(id){
   if(scr.dataset.riding==='loading'&&id!=='skip')return
   if(id==='keys'){api.shortcuts();return}
+  if(id==='duty'){api.duty();return}
   if(id==='phone'){open();return}
   if(id==='showMotion'){
    motion.value='on'

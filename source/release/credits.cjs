@@ -85,9 +85,15 @@ function present(model,html){
  })
  const early='早期老校区增补由 '+person('HankQuan669')+' 提交，'+person('JelsonWang')+' 在 '+ref(profiles.find(p=>p.login==='JelsonWang').merges.find(m=>m.sha.startsWith('fe93e1b')))+' 合入，详见'+a('合入记录',web+'/blob/main/HANK-REVIEW.md')+'。'
  if(!html){
-  const out=['# 大余中学双校区漫游 · GitHub 贡献记录','',basis,about,'',a('网页版','https://dayucampus.github.io/dayu-campus/contributors.html')+'　'+a('历次更新','UPDATES.md')+'　'+a('提交数据','docs/contributions.json'),'']
+  const out=['# 大余中学双校区漫游 · 共建名录','',basis,about,'',a('网页版','https://dayucampus.github.io/dayu-campus/contributors.html')+'　'+a('历次更新','UPDATES.md')+'　'+a('提交数据','docs/contributions.json'),'']
   out.push('## 特别致谢','')
-  for(const {version,name,text} of thanks)out.push('**'+version+' · '+name+'**　'+text,'')
+  for(const {version,title,names,name,text,details,photos} of thanks){
+   const authors=(names||[name]).join('、')
+   if(!title){out.push('**'+version+' · '+authors+'**'+(text?'　'+text:''),'');continue}
+   out.push('### '+version+' · '+title,'','**'+authors+'**','',text,'')
+   for(const [head,detail] of details||[])out.push('- **'+head+'**　'+detail)
+   out.push('',...(photos||[]).map(p=>'!['+p.caption+'](source/bulletin/photos/'+p.key+'.webp)\n'))
+  }
   for(const p of profiles){
    out.push('## '+person(p.login),'',p.intro,'','| 版本 | 主要改动 | GitHub 记录 |','| --- | --- | --- |')
    for(const w of p.work)out.push('| '+w.version+' | **'+w.title+'**　'+w.body+' | '+evidence(w)+' |')
@@ -104,7 +110,14 @@ function present(model,html){
  }).join('\n')
  const table=rows.map(r=>'<article><small>'+r[0]+'</small><h3>'+r[1]+'</h3><dl>'+r.slice(2).map((v,i)=>'<dt>'+labels[i+2]+'</dt><dd>'+v+'</dd>').join('')+'</dl></article>').join('\n')
  const template=fs.readFileSync(path.join(__dirname,'credits.html'),'utf8').replace(/\r\n/g,'\n')
- const cards=thanks.map(t=>'<article><small>'+esc(t.version)+'</small><h3>'+esc(t.name)+'</h3><p>'+esc(t.text)+'</p></article>').join('')
+ const cards=thanks.map(({version,name,names,title,text,details,photos})=>{
+  const authors=(names||[name]).map(esc).join('、')
+  const pictures=(photos||[]).map(p=>'<figure><img loading="lazy" width="'+p.w+'" height="'+p.h+'" src="'+require('../bulletin/pictures.cjs').image(p.key)+'" alt="'+esc(p.caption)+'"><figcaption>'+esc(p.caption)+'</figcaption></figure>').join('')
+  const items=(details||[]).map(([head,detail])=>'<p><b>'+esc(head)+'</b>　'+esc(detail)+'</p>').join('')
+  return '<article'+(title?' class="field"':'')+'><small>'+esc(version)+'</small><h3>'+(title?esc(title):authors)+'</h3>'+
+   (title?'<strong>'+authors+'</strong>':'')+(text?'<p>'+esc(text)+'</p>':'')+
+   (pictures?'<div class="plates">'+pictures+'</div>':'')+items+'</article>'
+ }).join('')
  const tokens={nav,sections,table,basis,about,early,cards}
  return template.replace(/{{(\w+)}}/g,(_,id)=>{assert(Object.hasOwn(tokens,id));return tokens[id]})
 }

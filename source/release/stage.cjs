@@ -91,6 +91,11 @@ function stage(pack,dir,local,privateKey,prior){
   require('../photo-transfer/build.cjs').write(dir)
   fs.writeFileSync(path.join(local,autoName),portable)
   fs.writeFileSync(path.join(dir,'dayu-campus.html'),portable)
+  // 保留自然资源部标准地图的原始 JPG。只在值班室展开省级统计时请求。
+  const mapFile='china-gs20191826.jpg'
+  const map=fs.readFileSync(path.join(__dirname,'../duty',mapFile))
+  if(sha256(map)!=='7f2b972e62816ab5ea576d3683d0dd3e4c6d7913d49901640ccad1f96096dad4')throw Error('标准地图原文件不一致')
+  fs.writeFileSync(path.join(dir,'mobile',mapFile),map)
   const light=require('./mobile.cjs').mobile(fs.readFileSync(path.join(local,outputNames.scene)),dir,manifest.version)
   // 重新压缩后可能少用几个分段。两份入口都写好后只移除本次未用的生成文件。
   const keep=new Set([...web.parts.map(part=>part.name),...light]),folder=path.join(dir,'mobile')

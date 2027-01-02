@@ -1,4 +1,5 @@
 // 相册按可见区域读图。整包到齐后，正在看的相片和卷动位置不变。
+import {packed,urlOf} from '../art/photo-pack.cjs'
 import {fromHost} from '../host.js'
 const root=document.documentElement
 const nearby=root.hasAttribute('data-near-campus')
@@ -21,7 +22,7 @@ if(nearby)window.addEventListener('message',event=>{
  if(event.data?.type!=='dy:gallery'||!asked)return
  const src=event.data.images
  if(!src||typeof src!=='object'||Array.isArray(src)||Object.keys(src).length>512)return
- if(Object.values(src).some(v=>typeof v!=='string'||v.length>2000000||!v.startsWith('data:image/webp;base64,')))return
+ if(Object.values(src).some(v=>!packed(v)))return
  images=src
  for(const frame of pending)attach(frame)
  pending.clear()
@@ -40,8 +41,7 @@ function attach(frame){
   }
   return
  }
- const inline=images?.[id]
- let src=inline?.startsWith?.('data:image/webp;base64,')?inline:null
+ let src=urlOf(images,id)
  if(!src&&(nearby||light))src=(nearby?viewBase:'./mobile/views/')+id+'.webp'
  if(!src)return
  const img=new Image()
@@ -49,7 +49,7 @@ function attach(frame){
  img.alt='';img.decoding='async'
  img.onerror=()=>{
   img.remove();frame.dataset.missing='1'
-  if(!images&&ready||src!==images?.[id]&&images?.[id]?.startsWith?.('data:image/webp;base64,'))attach(frame)
+  if(!images&&ready||src!==images?.[id]&&packed(images?.[id]))attach(frame)
  }
  img.src=src;frame.prepend(img)
 }

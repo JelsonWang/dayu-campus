@@ -1,4 +1,14 @@
-import {courts,dormRoads,lanes,dormRows,academyStairs} from './newPlan.js'
+import {gateSquare} from './newCampus/avenue.js'
+import {latticeLamp} from './newCampus/forms.js'
+import {forecourt,towerHall,gardenCourts} from './newCampus/courts.js'
+import {bicycleLot} from './newCampus/sheds.js'
+import {farm,cutBank} from './newCampus/farm.js'
+import {fireLane,roadSectionMark,westDrive} from './newCampus/roadMarks.js'
+import {swimmingHall,courtGates} from './newCampus/aquatics.js'
+import {residences} from './newCampus/residences.js'
+import {residenceGarden,eastPedestrianEdge} from './newCampus/residenceGarden.js'
+import {diningHall} from './newCampus/dining.js'
+import {courts,dormRoads,lanes,academyStairs} from './newPlan.js'
 import {noticeCourt,readingPorches} from './campusDetails.js'
 import {courtRoad,academyRoad,gardenRim,wallFoot} from './academyRoad.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair,dial} from './world.js'
@@ -16,8 +26,9 @@ import {links,officeCore,skyFloor} from './skyway.js'
 import {schoolBlocks} from './school.js'
 import {classroom,utilWing,steps,balustrade,glass,windowRow,paneDoor,pitched,arch,ivory,white,blue,tile,gold,roof,iron,footing} from './architecture.js'
 import {inscription,busStop} from './arrival.js'
-import {stadium,basketball,tennis,pingYard,ballFence} from './sports.js'
+import {stadium,basketball,tennis,pingYard} from './sports.js'
 import {fitness} from './fitness.js'
+import {curbRun} from './newCampus/strips.js'
 import {crossWidth,avenueEdge,junctionX,stairShift,yardLevel,rongxing,roadX,roadAxes,yardRoads} from './fitnessPlan.js'
 const brick='#b4614c',brickDeep='#9e4636',pearl='#f7f4ec',gray='#c2c4c0',pave=plazaPaving,slate='#525c67'
 const gh=(x,z)=>ground(x,z,'new')
@@ -29,6 +40,7 @@ function pillar(x,z,w,d,h,b=0){
  if(b<.56)block(x,z,w,d,h+b)
 }
 const westExit=[[-137,-6],[-138,30],[-136,53],[-135,59]]
+
 // 路口留净空，路缘石不能拦腰穿过另一条路。
 const academyLines=new Map([courtRoad,academyRoad].map(path=>[path,path.map(p=>[p.x,p.z])]))
 const roadEdges=[...lanes,dormRoads.eastDorm,...academyStairs.map(s=>s.path),...Object.values(yardRoads),westExit,...academyLines.values()].flatMap(path=>
@@ -50,6 +62,7 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
  lineMark(pts,width,'#faf6e9',2)
  for(let i=1;i<pts.length;i++){
   let a=pts[i-1],b=pts[i],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz),count=Math.ceil(l/(width>=13?2.4:1.2))
+  if(width<6&&[yardRoads.teaching,lanes[0],lanes[1],lanes[3],lanes[4],lanes[5],lanes[8],lanes[9],lanes[10],lanes[11],...lanes.slice(14)].includes(pts))roadSectionMark(a,b,width*.5,true)
   const pt=(t,s)=>{
    const left=axes[i-1],right=axes[i]
    let x=mix(a[0]+left[0]*s,b[0]+right[0]*s,t),z=mix(a[1]+left[1]*s,b[1]+right[1]*s,t)
@@ -62,13 +75,18 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
    const rise=pts===rongxing?mix(lift,.11,clamp((z-16)/24,0,1)):lift
    return [x,pingHeight(x,z,gh(x,z))+rise,z]
   }
+  const stone=(x,y)=>beam(x,y,.115,'#e3dccb','stone',5)
+  const leftCurb=curbRun(stone),rightCurb=curbRun(stone)
   for(let k=0;k<count;k++){
    let p=k/count,q=(k+1)/count
    for(let j of [-1,1]){
     face([pt(p,0),pt(p,width/2*j),pt(q,width/2*j),pt(q,0)],tone,mat)
     let x=pt(p,width/2*j),y=pt(q,width/2*j)
     for(let u of [x,y])u[1]+=.053
-    if(width>=13||!junction(pts,x,y))beam(x,y,.115,'#e3dccb','stone',5)
+    if(width>=13||!junction(pts,x,y)){
+     if(W.collect)stone(x,y)
+     else (j<0?leftCurb:rightCurb).add(x,y)
+    }
     if(width>=13){
      const stripe=(offset,w,c)=>{
       let p1=[pt(p,offset),pt(p,offset+w),pt(q,offset+w),pt(q,offset)]
@@ -81,7 +99,8 @@ function hillsideRoad(pts,width=7,tone='#787f7a',mat='asphalt') {
     }
    }
   }
-
+  leftCurb.flush()
+  rightCurb.flush()
  }
 }
 function academyDrive(path){
@@ -104,30 +123,7 @@ function academyDrive(path){
   }
  }
 }
-// 卫星图蓝色大跨屋面、临球场的低附房和东侧窄翼。高度与窗格暂按外轮廓推演。
-function swimmingHall(){
- at(-192,-270,0,()=>{
-  W.part='游泳馆'
-  pad(0,0,46,35,.065,'#c8c5b9','paving')
-  wall(-6,-4,31,24,6.8,'#ede6d3','cream')
-  floorplan(31,24,-6,-4,'#8caed5')
-  for(const side of [-1,1]){
-   at(-6,-4,side*PI/2,()=>windowRow(22,8,4.3,15.56,3.4,2.35,false,true))
-   at(-6,-4,side>0?0:PI,()=>windowRow(30,10,5.5,12.06,1.8,2.53,false,true))
-   const point=(x,t)=>[x,8.6-1.64*t,-4+side*12.55*t]
-   face([point(-22,0),point(10,0),point(10,1),point(-22,1)],'#84aade','metal')
-   for(let x=-22;x<=10;x++)beam(point(x,0),point(x,1),.049,'#adc9e9','metal',5)
-   face([point(-22,0),point(-22,1),[-22,6.76,-4]],ivory)
-   face([point(10,0),point(10,1),[10,6.76,-4]],ivory)
-  }
-  utilWing(-6,12,31,7,1,0,'','','old')
-  utilWing(16,0,31,11,1,PI/2,'','','old')
-  box(16,4.42,-9.6,11.9,.35,12.5,'#91b6de','metal')
-  paneDoor(15.8,.1,15.6,3.2,2.9)
-  box(15.8,3.22,16.24,5.6,.2,1.8,white)
-  sign('游泳馆',15.8,3.76,15.86,4.2,.84,'#335978')
- })
-}
+
 function pavedYards(){
  for(const [center,...rim] of courts){
   for(let i=1;i<rim.length;i++){
@@ -166,46 +162,16 @@ function backCampus(){
  pavedYards()
  dormConnection()
  W.part='生活区道路与绿化'
- // 按卫星图的屋面轮廓，由南向北先加长再向西退收。保留两侧山路和横路落脚面。
- for(const [i,[x,z,w]] of dormRows.entries()){
-  utilWing(x,z,w,13.856,i===0?6:7,0,'res','学生宿舍 · '+(i===6?'第六排西楼':'第'+(i===7?7:i+1)+'排'),'new',yardLevel)
-  for(let u=x-w/2+5;u<x+w/2-2;u+=13){
-   tree(u,z+10,6.4);lamp(u-3,z+9,4.76)
-  }
- }
+ residences()
+ residenceGarden()
  fitness(hillsideRoad)
+ eastPedestrianEdge()
+ // 书院坡脚的方灯贴外侧步道，保留两处梯口和车道。
+ const [[sx,sz],[ex,ez]]=yardRoads.teaching
+ for(const t of [.157,.341,.536,.726,.915])latticeLamp(mix(sx,ex,t)-4.19,mix(sz,ez,t),0,.2)
  academyDrive(courtRoad)
  academyDrive(academyRoad)
- at(-124,-312,2.12,()=>{
-  W.part='学生食堂'
-  utilWing(0,0,65,39,3,PI/2,'food','','dining')
-  at(0,-32.6,PI,()=>{
-   for(const side of [-1,1])for(const y of [2,5.53,9.06]){
-    for(let k=0;k<4;k++)glass(side*(4.4+k*4),y,0,2.42,1.78)
-   }
-  })
-  pad(0,49,17,9,.094,'#d5cbb6','paving')
-  mark(0,49,17,9,'#d5cbb6',2)
-  at(0,29.46,0,()=>{
-   cyl(0,5.068,0,17.6,10.182,brick,'brick',17.6,40)
-   for(let k=0;k<14;k++)at(0,0,(k-6.5)*PI/14,()=>{
-    for(let i=0;i<3;i++)glass(0,2.186+i*3.34,17.55,3.18,1.95)
-   })
-   for(let y of [3.592,7.045,10.229])cyl(0,y,0,18.23,.439,white,'flat',18.23,40)
-   cyl(0,10.58,0,18.426,.274,'#626675','slate',18.426,40)
-   cyl(0,10.76,0,13.8,.18,'#eee3c8','stone',13.8,40)
-   mark(0,0,35.6,35.6,'#ba765c',4,17.8);curb(0,0,17.64,11)
-   box(0,3.67,18.72,10.11,.46,3.48,pearl,'block')
-   box(0,4.24,20.218,9.43,1.32,.42,brickDeep,'brick')
-   box(0,4.99,20.217,9.86,.187,.61,pearl)
-   for(let k of [-1,1]){
-    pillar(k*4.34,19.724,.49,.52,3.54)
-    paneDoor(k*1.187,.14,18.044,2.33,3.13,'#58493c')
-   }
-   box(0,1.68,17.571,6.33,3.4,.927,'#544238','block')
-   sign('食　堂',0,4.231,20.457,5.257,1.043,gold)
-  })
- },yardLevel)
+ diningHall()
  for(let i=0;i<2;i++)rowTrees([[-167+i*22,-385-i*42],[-184+i*10,-493-i*13]],13,9,'regular',yardLevel)
  // 移除圈注的山坡和泳馆旁 34 株树，保持其余场景的随机序列。
  for(let i=0;i<95*2+34*12;i++)R()
@@ -226,7 +192,7 @@ function edges(){
   fence([[35.32*j,1.56],[s*j,1.56]],2.32,'#42504d','#a64b38')
   for(let x=41;x<s;x+=14.22)lamp(j*x,-2.98,5.67,2)
  }
- entranceParking()
+ entranceParking();gateSquare()
  pad(0,70,790,27,-3.49,'#6b7172','asphalt')
  mark(0,70,790,27,'#cbc8be',2)
  for(let x of [-31,31])for(let i=0;i<19;i++)pad(x,57+i*1.463,5.24,.719,-3.449,white,'line')
@@ -241,7 +207,10 @@ function edges(){
   smallTree(x,89,R(7.4,11),-3.694)
  }
  for(let k=0;k<26;k++)smallTree(k<11?-270.7:k<16?-275:-263,-6-k*9.54,R(5,9.8))
- for(let k=0;k<17;k++)smallTree(158,-14-k*10.65,R(4.27,8.8),gh(158,-14-k*10.65))
+ for(let k=0;k<17;k++){
+  const z=-14-k*10.65,x=z< -42&&z> -121?165.47:158
+  smallTree(x,z,R(4.27,8.8),gh(x,z))
+ }
  W.part='荣兴路'
  hillsideRoad(rongxing,17.87)
  // 在路口外侧横过庾岭大道，荣兴路来向设停止线。
@@ -249,7 +218,8 @@ function edges(){
  pad(roadX(54)-5,54,9.6,.36,-3.449,white,'line')
  if(!W.collect)flank()
  for(let i=0;i<3;i++)for(let j=0;j<20;j++){
-   let z=-224-j*14.66,x=-253+i*9+R(-4,4)
+   let z=-224-j*14.66,x=-257+i*9+R(-4,4)
+   if(z> -260)x=Math.min(-250,x)
    smallTree(x,z,R(5,11),gh(x,z))
  }
  for(let i=0;i<37;i++){let z=R(-193,20);smallTree((z>-99?-272.6:z>-152?-279:-268)+R(-2,5),z,R(5,9),gh(-268,z))}
@@ -277,22 +247,19 @@ export function newSite(){
  mark(-222.92,center,18.64,depth,'#47988b',3)
  for(const z of [-212.5,-182.5])tennis(-222.92,z)
  W.part='篮球场'
- for(let i=1;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true)
- for(let i of [-1,1]){
-  let z=-203+i*33.64
-  ballFence([[i>0?-232:-213.6,z],[-188.1,z]])
-  ballFence([[-183.9,z],[-139.08,z]])
-  if(i<0)ballFence([[-232,north-.4],[-213.6,north-.4],[-213.6,z]])
- }
+ pad(-176.8,-203,73.7,2,.104,'#54a298','sport')
+ for(let i=1;i<5;i++)for(let j of [-1,1])basketball(-186+(i-2)*18.46,-203+j*16.49,0,true,-j)
+ courtGates(north)
  zone('court',-186,-204,92,64,.4)
- for(let i=0;i<6;i++)lamp(-232+18.442*i,-202.95,7.737)
  for(let i=0;i<3;i++)tree(-204.2+i*26,i<2?-165.5:-165,6.28)
  swimmingHall()
  academy();backCampus();edges();academyFlowers();noticeCourt();observationPlot('new');eastWalk()
+ farm();cutBank();westDrive();bicycleLot()
  W.part='教学区花圃'
  for(const x of [-94,94])flowerbed(x,-62,16,1.65,'#d45163',.19)
  for(const x of [-94,79,111])flowerbed(x,-104,7,1.65,'#ef9664',.19)
  for(const z of [-184,-207])flowerbed(87,z,20,1.7,'#d45163',.19)
+ gardenCourts()
  W.seal()
 }
 function chineseRoof(w,d,y,h,lift=1.74){
@@ -593,8 +560,9 @@ function quadrangle(){
   tower(x,courtFront.towerZ,w,d,h,i>0?'东风楼':'',i>0)
   for(let k=0;k<5;k++)tree(i*(68+k*11),-18.692,5.24)
  }
- for(const z of [-184,-207])planter(87,z,44,3.4,1.65,0,false)
- flagIsland()
+ planter(87,-184,44,3.4,1.65,0,false)
+ planter(82,-207,34,3.4,1.65,0,false)
+ flagIsland();forecourt()
  // 校训石朝向门外。
  inscription()
  // 两只猫的鼻尖之间不足一人宽，连续的短边让迎面停下后能直接侧身绕开。
@@ -744,11 +712,10 @@ function academic(x,z,w,d,n,id,name,opt={}){
 function tower(x,z,w,d,h,name,clock=false){
  at(x,z,0,()=>{
   if(clock)W.part='钟楼'
-  wall(0,0,w,d,h,brick,'brick');floorplan(w,d,0,0,'#b0644d');footing(w,d)
-  box(0,1.48,0,w+.29,2.96,d+.29,pearl,'block')
-  box(0,3.21,0,w+.59,.437,d+.59,white)
+  floorplan(w,d,0,0,'#b0644d');footing(w,d)
+  towerHall(w,d,h,clock)
   box(0,h-2.04,0,w+.46,4.2,d+.46,pearl,'cream')
-  for(let j=0;j<4;j++)at(0,0,j*PI/2,()=>{
+  if(clock)for(let j=0;j<4;j++)at(0,0,j*PI/2,()=>{
    let Wd=j%2?d:w,Z=(j%2?w:d)/2
    for(let i of [-1,1])box(i*(Wd/2-.17),h*.5,Z+.008,.462,h-1,.382,white)
    box(0,h-6.42,Z+.035,Wd*.48,8.67,.27,brickDeep,'brick')
@@ -764,16 +731,16 @@ function tower(x,z,w,d,h,name,clock=false){
     box(0,h-6.02,Z+.011,Wd,4.34,.061,brickDeep,'brick')
    }
    for(let y of [h-3.89,h-8.27])box(0,y,Z+.11,Wd+.57,.39,.46,white)
-   let height=h-10.12
+   const skirt=7.975,height=h-10.12-skirt
    if(name&&j===0){
-    sign(name,0,1.06+height*.5,Z+.208,1.51,Math.min(10.27,height-2.51),gold,'',0,'kai',true)
+    sign(name,0,skirt+1.06+height*.5,Z+.208,1.51,Math.min(10.27,height-2.51),gold,'',0,'kai',true)
    }else{
     for(let s of [-1,0,1]){
      let wx=Wd*.105
-     glass(s*wx*1.27,height/2+1.19,Z+.145,wx,height-.66,0,false,false)
-     box(s*wx*1.27+wx*.53,height/2+1.12,Z+.21,.115,height,.146,pearl)
+     glass(s*wx*1.27,skirt+height/2+1.19,Z+.145,wx,height-.66,0,false,false)
+     box(s*wx*1.27+wx*.53,skirt+height/2+1.12,Z+.21,.115,height,.146,pearl)
     }
-    for(let j=0;j<4;j++)box(0,3.3+j*3.82,Z+.245,Wd*.412,.173,.17,pearl)
+    for(let j=0;j<2;j++)box(0,skirt+3.3+j*3.82,Z+.245,Wd*.412,.173,.17,pearl)
    }
    for(let i=-2;i<3;i++)box(i*Wd*.184,h-1.6,Z+.232,.229,2.97,.264,ivory)
    box(0,h-2.1,Z+.259,Wd*.724,1.5,.275,'#384653','glass')
@@ -908,7 +875,11 @@ function flank(){
   let z=R(-181,-2),x=R(145,182)
   // 给仪器旁的台阶和两端平台留出人行宽度，保持其余树木的随机序列。
   if(x<153&&Math.abs(z-eastStepZ)<1.85)z=eastStepZ+(z<eastStepZ?-2.37:2.37)
-  if(x<153||x>159)smallTree(x,z,R(4.7,10),gh(x,z))
+  if(x<153||x>159){
+   if(z> -122&&z< -40&&x>151&&x<164)x=164.7
+   if(z> -101&&z< -92&&x<145)x=146.6
+   smallTree(x,z,R(4.7,10),gh(x,z))
+  }
  }
  for(let x=73;x<119;x+=7.46){
   let z=R(-237,-232)
@@ -923,14 +894,12 @@ function edgeDrive(){
   for(let z=-18;z>=-126;z-=4)if(z!==-42&&z!==-98)line([0,z-.89],[0,z+.89],yellow,.132)
   for(let [z,dir] of [[-42,0],[-98,PI]])at(0,z,dir,()=>{
    for(let i of [-1,1]){
-    line([i*1.29,-1.35],[i*1.29,1.35],yellow)
-    line([-1.336,i*1.35],[1.336,i*1.35],yellow)
-    at(i*2.3,0,i<0?PI:0,()=>{
+    at(i*1.844,0,i<0?PI:0,()=>{
      box(0,y,0,.245,.008,1.69,white,'line')
      face([[-.478,y+.005,-.44],[.478,y+.005,-.44],[0,y+.005,-1.32]],white,'line')
     })
    }
-   for(let [s,k] of [['消防',-.59],['通道',.59]])sign(s,0,y+.023,k,2.17,1.07,yellow,'',0,'sans',false,true)
+   fireLane(0,0,0,y)
   })
   for(let [z,d] of [[-19,0],[-122,PI]])at(0,z,d,()=>{
    line([0,-.04],[3.17,-.04],white,.13)

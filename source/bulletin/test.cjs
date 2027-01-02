@@ -110,6 +110,8 @@ run(async({browser,page,call,ready})=>{
  await tab('credits')
  assert.match(await desk.innerText(),/1141948197/)
  assert.match(await desk.innerText(),/特别致谢/)
+ assert.match(await desk.innerText(),/风云组的小邓、风云组的小叶、风云组的神/)
+ assert.equal(await desk.locator('.nbSurvey img[data-photo]').count(),data.thanks.reduce((n,t)=>n+(t.photos?.length||0),0))
  await act('back')
  assert.equal(await filter.inputValue(),'4.2.3')
  assert.equal(await desk.locator('article input:checked').count(),2)
