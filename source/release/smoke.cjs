@@ -186,7 +186,7 @@ const uri=site+'?still=1&v='+id.revision+'#old/view/archway'
   assert(await q('#issue').isHidden())
   await open('guide')
   await g('#cards article').first().waitFor()
-  assert.equal(await g('#cards article').count(),159)
+  assert.equal(await g('#cards article').count(),160)
   await open('atlas');await a('#edge').waitFor()
   await capture('atlas')
   await open('scene');await capture('offline')

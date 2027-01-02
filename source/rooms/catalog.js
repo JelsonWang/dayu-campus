@@ -26,7 +26,7 @@ function add(code,name,F,count,where,note,opt={}){
    const code0=code+f+pad(n)
    const aux=code==='C'&&(n===0||n===7)
    const loose=!known||uncertain||(code==='C'&&f===6&&!aux)
-   const slot=b.teaching&&!aux&&!(code==='C'&&f===1)?n:code==='C'&&f===1&&!aux?3:null
+   const slot='EH'.includes(code)?n:b.teaching&&!aux&&!(code==='C'&&f===1)?n:code==='C'&&f===1&&!aux?3:null
    const caption=label||(aux?'卫生间':code==='B'&&f===1&&n===3?'穿堂':code==='C'&&f===1?'阅览室':'')
    return {id:code0,b:code,f,n,weight,label:caption,loose,aux,slot}
   })
@@ -39,13 +39,13 @@ add('A','光华楼',5,()=>[1,'s',2,3,4,'s',5],'最西端 · 楼后是篮球场�
 add('B','丽泽楼',5,f=>[f===5?'-':1,2,'s',3,'s',4,f===5?'-':5],'西邻光华楼 · 穿堂北面是老樟树','一层正中是穿堂。五层只编中间三格，与楼下上下对齐，东西端不补房。',{wing:'li',point:'li'})
 add('C','萤竹楼',6,f=>[{n:0,label:'卫',weight:.66},'s',...(f===1?[{n:1,weight:6}]:seq(6)),'s',{n:7,label:'卫',weight:.66}],'西邻丽泽楼 · 东侧走廊通往梅国楼','一层阅览室合编 C101，两端均为女厕。二至六层女厕靠外，男厕靠楼梯。六层分隔请大家补充。',{wing:'ying',point:'ying'})
 add('D','梅国楼',5,()=>[1,'s',2,3,'s',4],'靠东大门 · 西侧与萤竹楼相连','靠金球一端在图的右侧。办公室、教室、储物间都可以填，记不清的空着。',{wing:'mei',point:'mei'})
-add('E','第二实验楼',4,4,'主路南排最西侧 · 隔路对着光华楼','下三层参考考点示意图分段，顶层按外观分段。实验室、仪器室、准备间都可以补。',{point:'lab2'})
+add('E','第二实验楼',4,()=>[1,'s',2,3,'s',4],'主路南排最西侧 · 隔路对着光华楼','两处圆窗对应楼梯。各层分间据航拍门窗推测，欢迎补充仪器室和准备间的位置。',{point:'lab2',wing:'lab2'})
 add('F','图书馆',4,f=>[5,4,'s',f===1?{n:3,label:'通道旁'}:3,'s',2,1],'从南门面向图书馆，左手是水池、右手是小亭','左边是 05、04 两列。首层三道拱门之间可以横穿，楼梯在靠丽泽楼的内侧。请注明房间靠主路或南门。',{point:'library'})
 add('G','综合楼',5,5,'图书馆东侧 · 第一实验楼西侧','站在南侧广场，楼中间的宽长窗作参照。按大致位置填写，一间跨多格时请写出覆盖的编号。',{point:'general'})
-add('H','第一实验楼',4,f=>f===4?['-','-','-',4,5]:seq(5),'主路南排靠东 · 面朝北，右手是升旗台和东大门','西段三层，东段四层。顶层暂分 H404、H405 两区。旧图 H401 至 H403 仍可查，请补充朝向和位置。',{point:'lab1'})
-add('J','食堂楼',5,4,'生活区东侧 · 楼后靠章水','按外观层次和方向分区。可补餐厅、窗口、楼梯、楼上用途，记得前后排时注明“靠河”或“靠教学楼”。',{point:'dining'})
-for(let [code,label,location,n,f] of [['K','中排','与东侧短楼平齐',6,4],['L','南排','靠教学楼，有浅色遮阳板',6,4],['M','沿河排','在中排与章水之间',6,4],['N','东段','靠食堂的短楼',4,4]]){
- add(code,'宿舍 · '+label,f,n,'建桂街生活区 · '+location,code==='M'?'旧图把 M 放在南侧。对照卫星图后改在沿河一侧，四层为估计。请注明就读年份和相邻楼栋。':'航拍先按四层分区。楼名、房间数或层数都可以补充。请勿填写住户姓名。',{point:'dorm'})
+add('H','第一实验楼',4,f=>[...(f===4?['-','-','-']:seq(3)),'s',{n:4,label:'办公室'},{n:5,label:f===1?'打印室':'大教室'}],'主路南排靠东 · 面朝北，右手是升旗台和东大门','一层西侧 H101 至 H103 已打通作食堂，东端为打印室。楼上大教室朝西开门。西段三层，旧图 H401 至 H403 仍可查。',{point:'lab1',wing:'lab1'})
+add('J','食堂楼',4,4,'生活区东侧 · 楼后靠章水','按外观层次和方向分区。可补餐厅、窗口、楼梯、楼上用途，记得前后排时注明“靠河”或“靠教学楼”。',{point:'dining'})
+for(let [code,label,location,n,f] of [['K','中排','与东侧短楼平齐',6,4],['L','南排','靠教学楼，有浅色遮阳板',6,4],['M','沿河排','在中排与章水之间',6,5],['N','东段','靠食堂的短楼',4,4]]){
+ add(code,'宿舍 · '+label,f,n,'建桂街生活区 · '+location,code==='M'?'旧图把 M 放在南侧。对照卫星图后改在沿河一侧，北面航拍可数五层，房间分隔待核。请注明就读年份和相邻楼栋。':'航拍先按四层分区。楼名、房间数或层数都可以补充。请勿填写住户姓名。',{point:'dorm'})
 }
 add('P','校门和附属空间',1,()=>[{n:1,label:'东大门'},{n:2,label:'南大门'},{n:3,label:'球场边'},{n:4,label:'食堂东'},{n:5,label:'车棚边'},{n:6,label:'其他'}],'建桂街 · 按地标找位置','本页按地标分区，不按东西排列。请写靠哪一面、离哪个门或拐角最近。',{point:'east'})
 for(let [code,n,id] of [['XA','萤竹楼 · 南楼','westclass'],['XB','萤竹楼 · 北楼','westclassN'],['XC','丽泽楼 · 南楼','eclass'],['XD','丽泽楼 · 北楼','eclassN'],['XE','梅国楼 · 南楼','emei'],['XF','梅国楼 · 北楼','emeiN']]){
@@ -60,7 +60,7 @@ export const sections=groups.flatMap(([,ids])=>ids.map(id=>list.find(x=>x.code==
 export const roomIndex=new Map(sections.flatMap(b=>b.levels.flatMap(l=>l.cells.filter(c=>c.id).map(c=>[c.id,{...c,building:b}]))))
 // 旧图中的区域继续可检索和回传，不自动套用到修正后的其他位置。
 export const earlier=new Map()
-for(const [b,f,n]of [['H',4,3],['K',5,6],['L',5,6],['N',5,4]]){
+for(const [b,f,n]of [['H',4,3],['J',5,4],['K',5,6],['L',5,6],['N',5,4]]){
  for(let i=1;i<=n;i++){
   const id=b+f+pad(i)
   earlier.set(id,{id,b,f,n:i,label:'旧图位置',legacy:true,loose:true,building:sections.find(v=>v.code===b)})

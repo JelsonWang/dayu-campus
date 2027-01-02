@@ -1,59 +1,11 @@
 import {W,at,box,face,wall,pad,mark,seg,shadow,beam,strip,block} from './world.js'
-import {PI,rng,oldCourt,oldWalls} from './data.js'
+import {trackStage} from './trackStage.js'
+import {PI,rng,gateNorth,oldWalls} from './data.js'
 import {eastFrontage,eastBlock,southBlock} from './eastFrontage.js'
 import {labRemnant} from './wallRelics.js'
 import {riverCourt} from './riversideCourt.js'
 import {car} from './landscape.js'
-import {pitched,glass} from './architecture.js'
 
-// 只还原校内可辨的低矮屋面。卫星图能约束占地和屋脊方向，不能确定层数与室内分隔。
-function wing(x,z,a,w,d,h,roof,front=1,highWindows=false){
- at(x,z,a,()=>{
-  const cream='#e1ddce',base='#a9a89e'
-  wall(0,0,w,d,h,cream,'cream')
-  box(0,.41,0,w+.09,.79,d+.09,base,'stone')
-  mark(0,0,w,d,roof,4,.22)
-  shadow(0,0,w+4,d+4,.62,.131)
-  if(roof==='#8d625a')pitched(w,d,h,.99,roof,.43)
-  else{
-   box(0,h,0,w+.68,.23,d+.65,cream,'cream')
-   box(0,h+.142,0,w+.37,.078,d+.34,roof,'slate')
-   for(const s of [-1,1])box(0,h+.23,s*d/2,w+.46,.227,.16,cream)
-  }
-  for(const s of [-1,1])at(0,0,s===1?0:PI,()=>{
-   const n=Math.max(2,Math.round(w/3.3))
-   for(let j=0;j<n;j++){
-    const u=w*((j+.5)/n-.5)
-    if(j===Math.floor(n/2)&&s===front){
-     box(u,1.298,d/2+.061,1.635,2.563,.11,'#566761','metal')
-     box(u,1.304,d/2+.132,.05,2.592,.05,base)
-     box(u,2.78,d/2+.438,2.37,.168,1.057,cream)
-     pad(u,d/2+.364,2.01,.709,.154,base,'stone')
-    }else{
-     const y=highWindows?2.52:1.94,H=highWindows?.589:1.52
-     glass(u,y,d/2+.025,1.71,H)
-     box(u,y,d/2+.18,.054,H,.066,base)
-     box(u,y+H*.19,d/2+.18,1.72,.059,.066,base)
-    }
-   }
-   box(w*.468,h/2,d/2+.089,.13,h,.128,'#a6aba4','metal')
-  })
- })
-}
-function boundary(points){
- for(let i=1;i<points.length;i++)seg(points[i-1],points[i],l=>{
-  wall(0,0,l,.25,1.792,'#e5dfd0','cream')
-  box(0,.29,0,l,.546,.31,'#a59f94','stone')
-  box(0,1.84,0,l+.04,.131,.39,'#777b78','slate')
-  mark(0,0,l,.38,'#a49788',3.6)
-  const bays=Math.ceil(l/4.7)
-  for(let j=0;j<=bays;j++){
-   const x=l*(j/bays-.5)
-   box(x,1.012,0,.433,2.01,.429,'#dad3c4','cream')
-   box(x,2.074,0,.54,.148,.562,'#747773','slate')
-  }
- })
-}
 function carRow(x,z,spaces,occupied,angle=0){
  at(x,z,angle,()=>{
   const w=2.51*spaces
@@ -63,16 +15,18 @@ function carRow(x,z,spaces,occupied,angle=0){
  })
 }
 // 第二实验楼转向南面可见两片车棚，汽车沿棚脊排开。立柱落在隔位线上。
-// 借用西侧原长脊，碑东一排贴附房前沿。车位按常见车宽和全景估计。
-function coveredParking(x,z,angle,n,occupied){
+// 南门西侧共用一根长脊，两边向外排水。车位数量和后排车辆为推演。
+function coveredParking(x,z,angle,n,occupied,south=false,blueEnd=false,double=false){
  at(x,z,angle,()=>{
-  const w=2.51*n,iron='#596368',sheet='#92a7b4',r=2.68
-  mark(0,0,w,2*r,'#819cb2',3.26)
-  pad(0,0,w,2*r,.103,'#b3aca3','stone')
+  const w=2.51*n,iron='#596368',sheet='#b0a5a0',r=double?5.36:2.68
+  mark(0,0,w,2*r,south?'#873e3d':'#ae8880',3.26)
+  pad(0,0,w,2*r,.103,south?'#727478':'#b3aca3',south?'asphalt':'concrete')
   shadow(0,0,w+.49,2*r+.47,.63,.136)
-  carRow(-w/2,0,n,[])
+  const front=double?-2.68:0
+  carRow(-w/2,front,n,[])
+  if(double)carRow(-w/2,2.68,n,[1,3,4,7,8])
   const finishes=['#d2d5d7','#46535e','#e6e5e0','#babcc0','#52565b']
-  for(const i of occupied)at((i+.5)*2.51-w/2,0,i%4===0?PI:0,()=>{
+  for(const i of occupied)at((i+.5)*2.51-w/2,front,i%4===0?PI:0,()=>{
    const paint=finishes[i%5],dark='#353b40',glass='#394852'
    const rear=i%3 ? .96 : 1.45
    block(0,0,1.84,4.36,1.574)
@@ -100,10 +54,18 @@ function coveredParking(x,z,angle,n,occupied){
    }
    shadow(0,0,2.3,5.24,.88,.129)
   })
+  // 0916、0917：两坡镀锌板沿瓦楞渗出锈色，板缝顺排水方向。
+  const rand=rng(916+n)
   for(const s of [-1,1]){
-   face([[-w/2,3.185,0],[w/2,3.185,0],[w/2,2.831,s*r],[-w/2,2.831,s*r]],sheet,'metal')
-   box(0,2.818,s*r,w,.103,.086,'#6b94a8','metal')
-   for(let i=0;i<9;i++)box(0,3.175-.041*i,s*(i+.5)*r/9,w,.047,.046,'#a8b4b8','metal')
+   for(let j=0;j<n*5;j++){
+    const a=w*(j/(n*5)-.5),b=a+w/(n*5)
+    const c=blueEnd&&j>=(n-1)*5?'#98bfd6':south?(rand()<.45?'#80403e':'#8d4742'):
+     rand()<.33?sheet:rand()<.56?'#995e56':'#b17d74'
+    face([[a,3.185,0],[b,3.185,0],[b,2.831,s*r],[a,2.831,s*r]],c,'metal')
+    beam([a,3.193,0],[a,2.839,s*r],.018,south?'#af7975':'#c8bcb6','metal',5)
+   }
+   box(0,2.818,s*r,w,.103,.086,'#9f8883','metal')
+   box(0,2.972,s*r/2,w,.059,.052,iron,'metal')
    for(let i=0;i<=n;i+=2){
     const u=2.51*i-w/2,v=s*(r-.136)
     wall(u,v,.084,.079,2.82,iron,'metal')
@@ -112,7 +74,7 @@ function coveredParking(x,z,angle,n,occupied){
     beam([u,2.772,v],[u,2.772,0],.031,iron,'metal')
    }
   }
-  for(const s of [-1,1])box(s*w/2,2.695,0,.076,.375,r*1.25,'#326b9c','metal')
+  for(const s of [-1,1])box(s*w/2,2.695,0,.076,.375,r*1.25,'#997b75','metal')
  })
 }
 export function annexes(){
@@ -125,8 +87,7 @@ export function annexes(){
 
  riverCourt()
  W.part='东门 · 临河院墙'
- const [a,b]=oldWalls.bank.slice(-2)
- seg(a,b,w=>{
+ for(let i=1;i<gateNorth.length;i++)seg(gateNorth[i-1],gateNorth[i],w=>{
   wall(0,0,w+.04,.34,2.84,'#b57052','brick')
   box(0,.214,0,w+.07,.32,.391,'#855142','stone')
   box(0,2.736,0,w+.085,.073,.416,'#874a3c')
@@ -135,14 +96,41 @@ export function annexes(){
  })
  eastFrontage()
  // 食堂东门到南侧横路是连续开敞的院子。
- pad(56.66,-74.6,17.63,16.2,.072,'#dbd0b8','paving')
- W.part='南门西侧 · 附房与院墙'
- wing(-70.32,74.55,0,21.36,9.53,3.8,'#8d625a',-1)
- wing(-71.96,84.1,0,16.88,4.5,3.09,'#73797e',-1)
- boundary([[-84.86,84.95],[-80.4,84.95]])
- boundary([[-81,69.46],[-63.8,69.46]])
- boundary([[-58.4,66.53],[-55.73,66.53],[-55.73,85.9]])
-
+ // 5377 地坪有纵横分缝和不同深浅的水泥补块。
+ for(let i=0;i<4;i++)for(let j=0;j<7;j++){
+  const x=47+4.6*i,z=-94.36+4.61*j
+  const shade=['#a4a39d','#b4b3ac','#aba9a2','#aeafa9'][(i+3*j+j*i)%4]
+  // 东北角沿河岸斜墙收口。
+  const [[u,v],[p,q]]=oldWalls.bank.slice(1,3)
+  const bank=t=>v+(t-u)*(q-v)/(p-u)+.18
+  const top=z+.013,bottom=z+4.597,left=x+.012,right=x+4.588
+  const limit=t=>u+(t-v-.18)*(p-u)/(q-v)
+  if(bank(left)>=bottom)continue
+  const edge=Math.min(right,limit(bottom))
+  const pts=[[left,Math.max(top,bank(left))]]
+  if(limit(top)>left&&limit(top)<edge)pts.push([limit(top),top])
+  pts.push([edge,Math.max(top,bank(edge))],[edge,bottom],[left,bottom])
+  face(pts.map(([a,b])=>[a,.083,b]),shade,'concrete')
+ }
+ W.part='南门西侧 · 敞开车棚'
+ // 0193、0921：二实遗墙与门房间是整片水泥坪，靠车道为红顶长棚，贴街另有一道窄棚。
+ face([[-83.97,64.16],[-51.47,64.16],[-51.47,86],[-55.97,92.45],[-70.13,88.16],[-83.97,86.28]]
+  .map(([x,z])=>[x,.096,z]),'#b5b3aa','concrete')
+ coveredParking(-70.38,73.11,0,10,[0,1,3,5,6,7,9],true,false,true)
+ at(-71.77,84.18,-.091,()=>{
+  const w=21.36
+  mark(0,0,w,2.68,'#8d5047',3.24)
+  for(let j=0;j<48;j++){
+   const x=w*(j/48-.5),u=x+w/48
+   face([[x,2.64,-1.34],[u,2.64,-1.34],[u,2.97,1.34],[x,2.97,1.34]],j%3?'#894841':'#98584e','metal')
+   beam([x,2.651,-1.34],[x,2.981,1.34],.014,'#c78d81','metal',5)
+  }
+  for(const s of [-1,1]){
+   const h=s<0?2.605:2.935
+   box(0,h,1.33*s,w,.08,.088,'#8e6e62','metal')
+   for(let i=0;i<=5;i++)wall(w*(i/5-.5),1.26*s,.072,.079,h,'#656662','metal')
+  }
+ })
  W.part='综合楼南面 · 停车场'
  pad(5.32,60.83,82,19.86,.081,'#7e7e80','asphalt',2)
  mark(5.32,60.83,82,19.86,'#c5c5c2',1.35,2)
@@ -150,6 +138,13 @@ export function annexes(){
  carRow(-32.4,63.16,19,[])
  carRow(17.6,58.06,9,[5])
  carRow(17.6,63.16,3,[])
+ // 0182、0188、0925。南门东边的枣红棚跟着墙线转折，东端一小跨是蓝板。
+ W.part='南门东侧 · 沿墙停车棚'
+ face([[-32.69,.087,69.72],[29,.087,70.2],[46,.087,67.6],[46,.087,73.62],[32,.087,75.59],
+  [17,.087,80.96],[4,.087,83.92],[-28.36,.087,92.4],[-32.69,.087,85.92]],'#7e7e80','asphalt')
+ coveredParking(-12.34,85.13,.256,12,[0,1,2,3,4,6,7,9,10,11],true)
+ coveredParking(14.29,78.68,.2,8,[0,2,3,4,5,7],true)
+ coveredParking(34.92,73.04,.227,8,[0,1,2,4,6],true,true)
  W.part='东门北侧 · 河堤停车位'
  at(159.66,-47.26,-.174,()=>{
   pad(0,-2.34,57,12.73,.088,'#bfb9ab','stone',1.1)
@@ -159,47 +154,12 @@ export function annexes(){
  W.part='第二实验楼 · 棚下停车位'
  // 弯道从碑前经过，棚口铺灰色硬地，白边线外留出转身的余地。
  pad(-85.66,60.71,5.93,8.38,.097,'#b3afa6','stone')
- pad(-107.9,63.5,43.51,20.58,.086,'#b1aca2','block')
+ pad(-107.9,63.5,43.51,20.58,.086,'#b1aca2','concrete')
+ pad(-110.62,49.04,43.53,17.68,.093,'#aaa69f','concrete')
+ pad(-111.6,39.07,18.97,2.19,.106,'#c3bfb6','concrete')
  strip([[-89,61],[-89,68],[-87.53,71]],3.34,.091,'#b1aca2','block')
- pad(-73.1,66.71,21.52,5.39,.092,'#bbb7ad','stone')
  coveredParking(-107.83,60.7,.04,14,[0,1,3,4,6,8,9,10,11,12])
- coveredParking(-72.74,66.785,0,8,[0,1,2,3,5,6])
  labRemnant()
- W.part='田径场西侧 · 舞台'
- // 体育场全景：挑檐下有完整白色背墙、两侧音箱和深色台口。沿用校友指认的位置。
- at(-118.24,-191.24,PI/2+.452,()=>{
-  const w=18.5,d=7.64,h=1.39,c='#e9e6da'
-  mark(0,0,19.3,11.44,'#949c9b',4,.22)
-  box(0,h/2,-1.69,w,h,d,'#a59b8f','stone')
-  pad(0,-1.69,w,d,h+.008,'#cdbca6','stone')
-  // 平台封边，跑道侧留整片平地。
-  block(0,-1.69,w,d,h)
-  box(0,h-.07,2.13,w,.14,.09,'#e4dbca','stone')
-  for(const s of [-1,1])wall(s*w/2,-1.69,.17,d,2.21,'#dddcd7')
-  wall(0,-5.42,w,.24,5.95,c)
-  box(0,.76,2.152,w,1.168,.099,'#524944','stone')
-  box(0,1.256,2.19,w,.086,.097,'#a16a52','stone')
-  box(0,4.625,-4.85,11.76,.494,.098,'#902f28')
-  for(const s of [-1,1]){
-   wall(s*8.67,-1.93,1.14,6.81,5.79,c)
-   box(s*7.87,2.68,.88,.499,.872,.377,'#343434','metal')
-   box(s*8.69,3.31,1.504,1.164,.126,.188,'#b1a79d','stone')
-  }
-  for(let i=-2;i<=2;i++){
-   const x=i*4.48
-   for(const z of [-5.14,1.52]){
-    if(z===1.52&&Math.abs(i)<2)continue
-    wall(x,z,.28,.3,5.71,c)
-    beam([x,4.72,z],[x,5.674,z+1.208],.074,'#767d7c','metal')
-   }
-   box(x,5.704,-.09,.18,.231,11.23,c,'metal')
-  }
-  for(let z of [-5.26,-2.24,1.56,4.93])box(0,5.807,z,w+.7,.252,.193,c,'metal')
-  box(0,6.025,-.13,w+1.04,.18,11.58,'#b4c1c5','metal')
-  box(0,5.85,5.638,w+1.1,.807,.126,'#d7d1c6','stone')
-  box(0,5.471,5.656,w+1.19,.104,.252,'#a49b90','stone')
-  for(let i=-23;i<=23;i++)box(i*.416,6.122,-.13,.043,.039,11.5,c,'metal')
-  shadow(0,0,22,14,.724,.128)
- },-oldCourt.drop)
+ trackStage()
  W.rand=saved
 }

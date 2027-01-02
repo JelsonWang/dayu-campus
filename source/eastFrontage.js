@@ -4,8 +4,30 @@ import {car,tree} from './landscape.js'
 import {pitched} from './architecture.js'
 
 // 沿老校区原边界砌实墙。保留校门、河堤、古城墙和场内运动围网各自的构造。
-export function campusWall(points){
+export function campusWall(points,style='brick'){
  for(let i=1;i<points.length;i++)seg(points[i-1],points[i],l=>{
+  if(style==='plaster'){
+   // 二实西侧及球台旁的淡色抹灰实墙。压顶和深色墙脚随外缘每个折点转向。
+   const height=2.31,n=Math.ceil(l/4.83)
+   wall(0,0,l+.094,.311,height+1,'#d2d0c7','cream',-1)
+   box(0,-.25,0,l+.108,1.405,.357,'#858683','stone')
+   box(0,height+.017,0,l+.147,.13,.434,'#a29f98','stone')
+   for(let j=0;j<n;j++){
+    const u=l*(j/n-.5)
+    box(u,.641,0,.378,3.251,.392,'#c6c4b9','cream')
+    box(u,height+.105,0,.461,.111,.479,'#94928d','stone')
+   }
+   mark(0,0,l,.391,'#b7b4ac',4)
+   return
+  }
+  if(style==='track'){
+   // 北弯与舞台后均为浅色实墙，墙脚延伸至低坪。
+   wall(0,0,l+.09,.31,2.54,'#d9d8cf','cream',-1)
+   box(0,1.56,0,l+.13,.09,.39,'#93958d','stone')
+   box(0,-.69,0,l+.12,.54,.34,'#919286','stone')
+   mark(0,0,l,.36,'#a7a69b',4)
+   return
+  }
   const h=2.48
   wall(0,0,l+.07,.342,h+1,'#bb7863','brick',-1)
   box(0,.065,0,l+.085,.519,.388,'#835c53','stone')
@@ -133,8 +155,8 @@ export function eastBlock(){
   }
   // 屋顶局部可见轻型遮棚，西侧略高于女儿墙。
   for(const s of [-1,1])for(let i=0;i<3;i++)box(-17.84+i*3,top+.777,s*4.31,.067,1.54,.067,'#646464','metal')
-  box(-14.88,top+1.594,0,6.83,.101,9.637,'#8eb3c5','metal')
-  for(let j=0;j<18;j++)box(-18.13+j*.384,top+1.653,0,.049,.04,9.621,'#bfd1d5','metal')
+  box(-14.88,top+1.594,0,6.83,.101,9.637,'#edece7','metal')
+  for(let j=0;j<18;j++)box(-18.13+j*.384,top+1.653,0,.049,.04,9.621,'#fffefa','metal')
  })
 }
 

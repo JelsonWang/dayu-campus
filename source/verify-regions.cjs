@@ -69,12 +69,12 @@ run(async({page,call,shot,ready})=>{
       })
       assert.deepEqual(place,['library',1,'F204','团委学生会'])
       assert(current.draw>0&&current.loaded>0&&current.loaded<current.total&&current.ground)
-    }else if(a==='lab1'){
+    }else if(a==='lab1'||a==='lab2'){
       const place=await page.evaluate(()=>{
        const {inspectFloor,w,foot}=art.session(),p=inspectFloor(w,foot.x,foot.z,foot.level)
        return [p?.b.id,p?.f,p?.r?.kind]
       })
-      assert.deepEqual(place,['lab1',2,undefined])
+      assert.deepEqual(place,[a,2,'L'])
       assert(current.draw>0&&current.loaded>0&&current.loaded<current.total&&current.ground)
     }else assert(current.active>0&&current.active<current.possible)
     room++

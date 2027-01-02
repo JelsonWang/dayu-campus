@@ -1,3 +1,4 @@
+import {squareBed} from './treeBeds.js'
 import {wallFoot} from './academyRoad.js'
 import {clearStairs} from './newPlan.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone} from './world.js'
@@ -167,7 +168,7 @@ export function groundBase(c){
  mountains(cx,cz,modern)
  if(modern)forest();else{oppositeBank();distantPagoda()}
 }
-export function tree(x,z,h=8,style='regular',dy=0) {
+export function tree(x,z,h=8,style='regular',dy=0,paintBase=false) {
  const young=style==='sapling',historic=style==='old',pop=young||style==='pop'
  const camphor=style==='camphor',banyan=style==='banyan',elaeocarpus=style==='elaeocarpus'
  const broad=camphor||banyan
@@ -180,19 +181,43 @@ export function tree(x,z,h=8,style='regular',dy=0) {
  W.trees.push([X,Z,c]);let trunk=choose(bark),r=h*(historic?.055:broad?.034:pop?.016:.024)
  at(x,z,R(0,TAU),()=>{
   let lean=R(-.26,.4)*(young?.21:1)
-  beam([0,.05,0],[lean,tr+.35,0],r,trunk,'bark',historic?16:8,r*.62)
-  cyl(0,.39,0,r*1.36,.7,trunk,'bark',r)
-  if(W.data.id==='old'&&Z>6&&Z<15&&X<120){
-   cyl(0,.44,0,r*1.38,.72,'#e7e5d9','bark',r*1.04)
-   beam([lean*.09,.73,0],[lean*.26,1.536,0],r*1.064,'#e7e5d9','bark',12,r*.98)
+  const white=paintBase||W.data.id==='old'&&Z>6&&Z<15&&X<120
+  const foot=white?'#e7e5d9':trunk
+  // 刷白段和树身共用一条轴线。根颈逐段收窄，不再把白漆套在倾斜的棕色主干上。
+  const axis=y=>[lean*(y-.05)/(tr+.3),y,0],sides=historic?16:10
+  if(white){
+   beam(axis(.04),axis(.476),r*1.39,foot,'bark',sides,r*1.04)
+   beam(axis(.45),axis(1.535),r*1.06,foot,'bark',sides,r*.95)
+   beam(axis(1.523),axis(tr+.35),r*.948,trunk,'bark',sides,r*.62)
+  }else{
+   beam(axis(.05),axis(tr+.35),r,trunk,'bark',historic?16:8,r*.62)
+   cyl(0,.39,0,r*1.36,.7,trunk,'bark',r)
   }
   block(0,0,r*1.92,r*1.92,h*.55)
   shadow(0,0,c*3.1,c*2.8,.67,.16)
   shadow(0,0,r*7+1.2,r*7+1.2,.94,.17)
-  let n=historic?12:broad?10:pop?5:7
+  // 0930 田径场南弯保留修枝后的低矮树形和零星新叶。
+  if(style==='pruned'){
+   for(let i=0;i<5;i++){
+    const a=i*TAU/5,dx=Math.cos(a)*h*.173,dz=Math.sin(a)*h*.173
+    const foot=[lean*.67,tr*.68,0],fork=[lean+dx*.76,tr+R(.04,.16)*h,dz*.76]
+    beam(foot,fork,r*.57,trunk,'bark',7,r*.39)
+    for(let j of [-1,1]){
+     const tip=[lean+dx-j*dz*.37,h*R(.73,.99),dz+j*dx*.37]
+     beam(fork,tip,r*.36,trunk,'bark',7,r*.18)
+     if(i%2===0||j>0)ell(...tip,h*.081,h*.062,h*.078,choose(['#759042','#618040']),'hedge','bush',a)
+    }
+   }
+   return
+  }
+  const n=historic?12:broad?10:pop?5:7
   if(historic)for(let i=0;i<8;i++){
-   let a=i*TAU/8
-   beam([0,R(.7,1.5),0],[Math.cos(a)*R(1.4,2.9),.15,Math.sin(a)*R(1.4,2.9)],r*.56,trunk,'bark',9,r*.15)
+   // 根系只在池土上略露出一段。树穴最窄侧半宽 1.37 米。
+   const a=i*TAU/8+R(-.19,.19),reach=R(.89,1.21),bend=R(-.13,.13)
+   const root=(t,h,k=0)=>[reach*t*Math.cos(a+k),h,reach*t*Math.sin(a+k)]
+   const joint=root(.68,.202,bend)
+   beam(root(.37,.313),joint,.133,trunk,'bark',8,.085)
+   beam(joint,root(1,.135),.086,trunk,'bark',7,.026)
   }
   let mode=choose([0,1,2])
   let cc=choose(shades)
@@ -254,8 +279,14 @@ export function hedge(x,z,w,d,h=.68,dy=0,blocking=false) {
  if(w*d<50)shadow(x,z,w*1.16+1,d*1.16+1,.7,dy+.165)
 }
 export function planter(x,z,w,d,r=.65,dy=0,shrubs=true) {
- pad(x,z,w+.38,d+.38,.165+dy,'#e1d9c3','stone',r+.12)
- pad(x,z,w,d,.19+dy,choose(['#9bb95b','#87b15d','#abc968']),'grass',r)
+ const soil=choose(['#9bb95b','#87b15d','#abc968'])
+ if(W.data.id==='old'){
+  // 大道树穴只露低缘，草面保留原高度，根颈仍在池内。
+  squareBed(x,z,w+.38,d+.38,.103+dy,.244+dy,{radius:r+.12,width:.19,rim:'#d5d0bf',soil,mat:'grass',recess:.054})
+ }else{
+  pad(x,z,w+.38,d+.38,.165+dy,'#e1d9c3','stone',r+.12)
+  pad(x,z,w,d,.19+dy,soil,'grass',r)
+ }
  mark(x,z,w,d,verge,3,r)
  if(shrubs){
   let n=Math.floor((w+d)/3)

@@ -1,11 +1,12 @@
+import {roundBed,squareBed} from './treeBeds.js'
 import {W,at,pos,loc,box,block,wall,beam,item,ell,cyl,face,curb,sign,shadow,pad,strip,zone,mark} from './world.js'
 import {PI,rng} from './data.js'
 import {riverBins} from './riverBins.js'
 
 // 梅国楼后窗能看到树杈之间的食堂。车棚里的一株先穿过棚顶，在檐口上方才开始斜生。
-export function spreadingCamphor(x,z,h,lean=0,seed=6,throughRoof=false){
+export function spreadingCamphor(x,z,h,lean=0,seed=6,throughRoof=false,fullCrown=false){
  const rand=rng(722605+seed),bark='#625043',lime='#dddacd',green=['#56763f','#455e39','#688248','#547842','#627f4a']
- W.trees.push([...pos(x,z),h*.367])
+ W.trees.push([...pos(x,z),h*(fullCrown?.426:.367)])
  at(x,z,0,()=>{
   const base=throughRoof?.154:.358
   const root=[0,base,0],joint=[lean*.08,throughRoof?3.24:h*.167,-.18]
@@ -13,15 +14,42 @@ export function spreadingCamphor(x,z,h,lean=0,seed=6,throughRoof=false){
   const r=h*.029
   block(0,0,2*r,2*r,base+2.9)
   shadow(0,0,.94*h,.72*h,.61,.157)
-  beam(root,joint,r,bark,'bark',11,r*.773)
-  beam(root,[joint[0]*.395,1.241,-.068],r*1.126,lime,'bark',11,r*.941)
-  for(let j=0;j<7;j++){
-   const a=j*2.4
-   beam([0,base+.589,0],[r*1.45*Math.sin(a),base-.051,r*1.45*Math.cos(a)],r*.5,lime,'bark',7,.077)
+  if(fullCrown){
+   const paint=[joint[0]*.325,1.386,joint[2]*.325]
+   beam(root,[0,.634,-.015],r*1.27,lime,'bark',14,r*1.06)
+   beam([0,.59,-.015],paint,r*1.064,lime,'bark',14,r*.952)
+   beam([paint[0],1.372,paint[2]],joint,r*.946,bark,'bark',14,r*.784)
+  }else{
+   beam(root,joint,r,bark,'bark',11,r*.773)
+   beam(root,[joint[0]*.395,1.241,-.068],r*1.126,lime,'bark',11,r*.941)
+   for(let j=0;j<7;j++){
+    const a=j*2.4
+    beam([0,base+.589,0],[r*1.45*Math.sin(a),base-.051,r*1.45*Math.cos(a)],r*.5,lime,'bark',7,.077)
+   }
   }
   beam(joint,elbow,r*.78,bark,'bark',10,r*.63)
   beam(elbow,fork,r*.64,bark,'bark',9,r*.459)
   beam(fork,tip,r*.46,bark,'bark',8,r*.314)
+  // 0114 至 0117。只复原公厕前两株的老树冠，保留低处分叉和各自的倾向。
+  // 上层相接，下方朝车棚伸展。北侧枝叶抬到瓦檐以上。
+  if(fullCrown){
+   const random=rng(seed+11417)
+   for(let i=0;i<11;i++){
+    const a=2.4*i+random()*.46,low=i<5,reach=h*(low?.276:.176)
+    const start=low?elbow:fork,dx=Math.cos(a)*reach,dz=Math.sin(a)*reach
+    const u=start[0]+dx,v=start[2]+dz+1.12
+    const y=h*((low?.551:.75)+random()*.105)+Math.max(0,-v)*.63
+    const knee=[start[0]+dx*.58,start[1]+(y-start[1])*.34,start[2]+(v-start[2])*.63]
+    beam(start,knee,r*.362,bark,'bark',8,r*.226)
+    beam(knee,[u,y,v],r*.236,bark,'bark',7,r*.071)
+    const k=h*(.137+random()*.056)
+    ell(u,y,v,k*1.11,k*.811,k*.974,green[(i+2)%5],'canopy','crown'+i%3,a)
+    for(let side of [-1,1]){
+     const p=[u+side*.61*k*Math.sin(a),y+k*(.18+random()*.32),v+side*.67*k*Math.cos(a)]
+     item('leaves','leaves',green[(i+side+5)%5],loc(...p),[k*1.37,k*1.065,k*1.309],a+side)
+    }
+   }
+  }
   for(let j=0;j<13;j++){
    const start=j<3?elbow:j<8?fork:tip
    const a=j*2.398+rand()*.6,d=(j<8?.22:.106)*h*(throughRoof?.69:1)
@@ -112,18 +140,18 @@ export function riverCourt(){
   sign('公共厕所',0,3.461,f+.213,4.162,.795,'#d8b16b')
   strip([[-9.6,f+1.513],[-4.088,f+1.513],[-4.088,f+2.37],[1.87,f+2.37],[1.87,f+1.513],[9.65,f+1.513]],.089,.133,'#f6efdc','line')
  })
- pad(72.22,-64.415,27.645,12.68,.097,'#90948e','asphalt',2.16)
+ // 0114、0116。双樟共用浅色圆池，四周铺方格透水砖。池高按照片估算。
+ const paving=.097,top=paving+.42
+ pad(72.22,-64.415,27.645,12.68,paving,'#ffffff','gridPaver',2.16)
  const [u,v,R]=twinBed
- cyl(u,.201,v,R,.269,'#b3a58e','stone',R,48)
- cyl(u,.339,v,R+.035,.089,'#e3d7c2','stone',R+.039,48)
- cyl(u,.371,v,R-.213,.064,'#80624a','stone',R-.213,48)
- curb(u,v,R,.397)
+ roundBed(u,v,R,paving,top,{width:.235,segments:48,rim:'#e2dfd4',wall:'#afa99e',soil:'#a36b4e',recess:.087})
+ curb(u,v,R,top)
  mark(u,v,2*R,2*R,'#948865',3,R)
- spreadingCamphor(u-1.339,v+.561,15.066,-3.851,227)
- spreadingCamphor(u+.854,v-.688,18.82,1.028,11)
+ // 树心沿用现场树池。高冠按校友记忆估计，斜生的西株与直立的东株分开。
+ spreadingCamphor(u-1.339,v+.561,18.6,-3.851,227,false,true)
+ spreadingCamphor(u+.854,v-.688,21.4,1.028,11,false,true)
  spreadingCamphor(84.712,-68.065,15.098,.717,46)
- pad(84.712,-68.065,2.81,2.917,.277,'#c2bbb0','stone',.17)
- pad(84.712,-68.065,2.537,2.632,.358,'#735748','stone')
- block(84.712,-68.065,2.737,2.819,.381)
+ squareBed(84.712,-68.065,2.81,2.917,paving,.423,{radius:.17,soil:'#735748'})
+ block(84.712,-68.065,2.81,2.917,.423)
  riverBins()
 }

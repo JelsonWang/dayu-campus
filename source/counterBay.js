@@ -1,8 +1,11 @@
 import {box,cyl,ell,beam,wall,block,at} from './world.js'
+import {diningHalfDoor as door,diningBayWidth as width} from './dimensions.js'
 import {PI} from './data.js'
 const tile='#f6f3e8',steel='#b9c1bd',rim='#dce0d8',iron='#596865'
-// 以朝西的售卖窗为原点，号牌沿北到南排列。原外墙仍是后厨的背墙。
+// 以卷帘门中心为原点，局部横轴正向为南。
 export const counterX=42.7, counterDepth=46.82-counterX
+export const northBays=[-door-3*width,-door-2*width,-door-width,-door]
+export const southBays=[door,door+width,door+2*width]
 function frame(x,z,width,low,top,n,open=false){
  box(x,low,z,width,.06,.11,rim,'metal')
  box(x,top,z,width,.055,.099,rim,'metal')
@@ -17,7 +20,7 @@ function frame(x,z,width,low,top,n,open=false){
 }
 function passageWall(side){
  const depth=counterDepth
- at(side*1.055,-depth*.5,-side*PI/2,()=>{
+ at(side*door,-depth*.5,-side*PI/2,()=>{
   const a=.986,b=2.466
   wall(0,0,depth,.17,a,tile,'cream')
   box(0,(4.30+b)*.5,0,depth,4.3-b,.18,tile,'cream')
@@ -28,7 +31,7 @@ function passageWall(side){
 }
 export function counterShell(){
  const z=-counterDepth
- for(const [l,r] of [[-15.49,-1.055],[1.055,14.756]]){
+ for(const [l,r] of [[northBays[0],-door],[door,southBays[2]]]){
   const x=(l+r)*.5,w=r-l
   wall(x,z,w,.34,4.35,tile)
  }
@@ -37,10 +40,6 @@ export function counterShell(){
  box(0,3.793,z*.5,2.13,.97,counterDepth,tile,'cream')
  box(0,3.28,z*.5,.268,.058,1.24,'#ebefe3','metal')
  box(0,3.242,z*.5,.22,.032,1.18,'#fff8db','light')
- for(const off of [0,1]){
-  const a=off?8.565:-10.555
-  wall(a,-counterDepth*.5,.145,counterDepth,4.28,tile)
- }
 }
 function steamer(x,y,z,count){
  cyl(x,y+.084,z,.272,.168,steel,'metal',.245,16)
@@ -81,7 +80,7 @@ export function serviceWindow(left,right,i){
  box(u,1.062,-.146,w,.077,.927,'#a4b0ac','metal')
  box(u,.928,-.454,w-.074,.242,.475,'#d1d7cf','metal')
  box(u,.223,.141,w,.143,.04,iron,'metal')
- frame(u,0,w-.044,1.108,2.314,4,true)
+ frame(u,0,w-.044,1.108,2.314,Math.ceil(w/1.01),true)
  if(i!==0&&i!==3){
   box(left,1.02,back*.5,.088,1.723,counterDepth-.12,tile,'cream')
   box(left,1.89,back*.5,.105,.045,counterDepth-.12,steel,'metal')
@@ -92,9 +91,11 @@ export function serviceWindow(left,right,i){
  const work=back+.638
  box(u,.612,work,w-.263,.932,.812,'#98a2a1','metal')
  box(u,1.053,work,w-.194,.074,.88,rim,'metal')
- for(let k=-1;k<2;k++){
-  box(u+k*.307*w,.62,work+.408,w*.289,.742,.037,'#b8c0bb','metal')
-  box(u+k*.307*w,.927,work+.442,.241,.029,.057,'#505b5f','metal')
+ const doors=Math.max(3,Math.round(w/1.15)),pitch=(w-.28)/doors
+ for(let k=0;k<doors;k++){
+  const x=u+(k+.5-doors/2)*pitch
+  box(x,.62,work+.408,pitch-.045,.742,.037,'#b8c0bb','metal')
+  box(x,.927,work+.442,.241,.029,.057,'#505b5f','metal')
  }
  box(u-w*.161,2.597,work+.071,w*.532,.275,.936,steel,'metal')
  box(u-w*.161,2.442,work+.447,w*.525,.046,.144,'#fff5d9','light')

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>综合楼 · 分层推测 | 建桂街校区</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#193d39;--shade:#536c67;--edge:#cdd8cd;--brick:#994726;--cream:#f6f5ed}
+body{margin:0 auto;padding:36px 5vw 24px;max-width:1440px;color:var(--ink);background:var(--cream);font:16px/1.68 "Microsoft YaHei",sans-serif}
+a{color:inherit;text-underline-offset:4px}header,nav,.line,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header,footer{font-size:13px;color:var(--shade)}header{border-bottom:1px solid var(--edge);padding-bottom:12px;letter-spacing:.1em}
+h1,h2,p{margin:0}h1{font:700 clamp(28px,4vw,43px)/1.25 SimSun,serif;margin:20px 0 8px}
+h2{font:700 20px/1.4 SimSun,serif}p{color:var(--shade)}nav{margin:22px 0 12px}
+button{background:transparent;border:1px solid #b9c9bd;border-radius:6px;color:var(--ink);cursor:pointer;font:inherit;padding:6px 16px}
+button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}button:focus-visible,a:focus-visible{outline:3px solid #e49962;outline-offset:3px}
+#floors{display:flex;gap:7px}.tools{font-size:14px}input{accent-color:var(--brick);width:17px;height:17px;vertical-align:middle}
+figure{margin:0;border:1px solid var(--edge);background:#fffef9;border-radius:9px;overflow:hidden}
+.line{padding:14px 22px 0;gap:6px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.legend span:before{display:inline-block;width:24px;border-top:3px solid;vertical-align:middle;margin-right:7px;content:''}
+.legend .glass:before{border-color:#399394;border-width:5px}.legend .guess:before{border-top:2px dashed var(--brick)}
+#plot{overflow:auto;scrollbar-color:#93aca2 transparent}
+svg{width:100%;display:block;min-width:670px;font:500 17px "Microsoft YaHei",sans-serif;fill:var(--ink)}
+#plot.big svg{width:150%;min-width:1000px}svg .hint{fill:var(--brick)}svg .light{fill:#50726e;font-size:15px}
+figure p{padding:11px 22px 14px;background:#eff3ed;font-size:15px}b{color:var(--brick)}
+aside{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin:25px 0}aside section{border-top:1px solid var(--edge);padding-top:13px}
+aside p{font-size:15px;margin:7px 0}footer{border-top:1px solid var(--edge);padding-top:14px}
+@media(max-width:760px){body{padding:18px 4vw}aside{grid-template-columns:1fr;gap:9px}#floors{width:100%}#floors button{padding:5px;flex:1}header{letter-spacing:0}nav{gap:12px}.tools{width:100%}.line{padding:12px 10px}figure p{padding:12px}.legend{gap:9px;font-size:12px}}
+</style></head>
+<body>
+<header><span>大余中学　/　建桂街校区　/　G</span><span>航拍判读　·　待校友核实</span></header>
+<h1>综合楼的楼梯和走廊可能在哪儿？</h1>
+<p>按外窗和屋顶推测五层平面。切换楼层，或关掉虚线推测，只看外墙上能辨认的开口。</p>
+<nav aria-label="楼层与图层"><div id="floors"></div><div class="tools"><label><input type="checkbox" id="show" checked> 显示室内推测</label><button id="zoom" aria-pressed="false">放大图面</button></div></nav>
+<figure>
+<div class="line"><h2 id="title"></h2><div class="legend"><span>外墙轮廓</span><span class="glass">窗带</span><span class="guess">推测分隔</span></div></div>
+<div id="plot" tabindex="0" aria-label="分层平面图，窄屏可左右滑动"></div>
+<p id="note" aria-live="polite"></p>
+</figure>
+<aside>
+<section><h2>北面　/　0250、0252</h2><p>正中五组窗，两侧各有一列较窄的竖窗。北面照片朝南拍，照片右侧对应图上的西翼。西翼一至四层少窗，暂不细分。</p></section>
+<section><h2>西面　/　0143</h2><p>两段宽窗之间有一扇窄窗，位置适合东西走廊采光。图上暂留约 2.4 米宽，实际宽度和通长范围待核。</p></section>
+<section><h2>南面　/　0853、0854</h2><p>正门位于窗带中段。上下贯通的玻璃带与北侧窄窗近乎对齐，两侧都可能有楼梯。首层领通知书的回忆沿用 G103，科室和门位还未确认。</p></section>
+</aside>
+<footer><span>基于 JelsonWang 发起的 <a href="https://github.com/DayuCampus/dayu-campus">DayuCampus/dayu-campus</a>　·　HankQuan669 航拍补充　·　模型 CC BY 4.0</span><a href="老校区·快速检查.html#old/view/generalnorth">去漫游看北立面 ↗</a></footer>
+<script>
+const {width,depth,H,floors}=/*HALL*/
+const el=id=>document.getElementById(id)
+const show=el('show'),plot=el('plot'),zoom=el('zoom'),scale=18,w=scale*width,d=scale*depth
+let floor=1
+for(let i=1;i<=floors;i++){
+ const btn=document.createElement('button')
+ btn.textContent=i+' F'
+ btn.onclick=()=>{floor=i;draw()}
+ el('floors').append(btn)
+}
+show.onchange=draw
+zoom.onclick=()=>{zoom.setAttribute('aria-pressed',plot.classList.toggle('big'));center()}
+function center(){plot.scrollLeft=(plot.scrollWidth-plot.clientWidth)/2}
+function draw(){
+ const first=floor===1,top=floor===floors,mid=w/2,road=d/2,half=1.2*scale
+ const a=mid-9.83*scale,b=mid+9.83*scale,t=1.84*scale
+ const brick='#a44a25',dark='#193d39',teal='#398788',edge='#94aaa5'
+ for(const [i,btn] of [...el('floors').children].entries())btn.setAttribute('aria-pressed',i+1===floor)
+ el('title').textContent='第'+('一二三四五'[floor-1])+'层　·　模型标高 +'+((floor-1)*H).toFixed(2)+' m'
+ let out=''
+ const line=(x,y,u,v,c=dark,s=2,dash='')=>{out+='<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+s+'" stroke-dasharray="'+dash+'"/>'}
+ const rect=(x,y,u,v,c)=>{out+='<rect x="'+x+'" y="'+y+'" width="'+u+'" height="'+v+'" fill="'+c+'"/>'}
+ const text=(x,y,label,cls='')=>{out+='<text x="'+x+'" y="'+y+'" text-anchor="middle" class="'+cls+'">'+label+'</text>'}
+ const guess=(x,y,u,v)=>line(x,y,u,v,brick,1.9,'7 5')
+ rect(0,0,w,d,'#f3f1e7')
+ if(show.checked){
+  rect(0,road-half,w,2*half,'#d6e8e1')
+  if(first)rect(mid-5*scale,road+half,10*scale,d-road-half,'#d6e8e1')
+  if(top)rect(a+t,0,b-a-2*t,road-half,'#f2ddbd')
+  for(const y of [road-half,road+half]){
+   if(first&&y>road){guess(0,y,mid-90,y);guess(mid+90,y,w,y)}
+   else guess(0,y,w,y)
+  }
+  for(const x of [a,b]){
+   rect(x-t,0,2*t,road-half,'#f5dfc7')
+   for(const u of [x-t,x+t]){
+    guess(u,0,u,road-half);guess(u,road+half,u,d)
+   }
+   for(let i=0;i<=9;i++)line(x-21,22+7*i,x+21,22+7*i,brick,1.3)
+   line(x,22,x,85,brick,1.7)
+   text(x,116,'梯间？','hint')
+  }
+  if(first)for(const x of [mid-90,mid+90])guess(x,road+half,x,d)
+  text(mid,road+6,'←　东西走廊　→')
+  text(mid,road/2,top?'挑高空间？':'中段 · 五组外窗','hint')
+  text(mid,road*1.58,first?'入口门厅':'南侧房间','hint')
+  for(const x of [a/2-16,w-a/2+16]){
+   text(x,road*.49,x<mid&&!top?'西翼 · 少窗区':x<mid?'西翼 · 高窗':'东翼 · 三组外窗','hint')
+   text(x,road*1.58,'分间待核','hint')
+  }
+ }
+ for(const y of [0,d])line(0,y,w,y,dark,5)
+ for(const x of [0,w]){
+  line(x,0,x,d,dark,5)
+  for(const k of top?[0]:[-1,0,1]){
+   const y=road+k*5.703*scale,span=(k?5.445:2.019)*scale/2
+   line(x,y-span,x,y+span,teal,8)
+  }
+ }
+ const windowAt=(x,y,length)=>line(x-length*scale/2,y,x+length*scale/2,y,teal,8)
+ for(let i=-2;i<=2;i++)windowAt(mid+i*3.2*scale,0,2.843)
+ for(const sign of [-1,1]){
+  if(sign>0||top)for(let i=0;i<3;i++)windowAt(mid+sign*(13.924+4.355*i)*scale,0,3.579)
+  for(const y of [0,d]){
+   const x=mid+sign*(y?9.514:9.833)*scale,v=y?21:-21
+   rect(x-t,Math.min(y,y+v),t*2,21,'#e7e6dc')
+   for(const u of [x-t,x+t])line(u,y,u,y+v,dark,3)
+   line(x-t,y+v,x+t,y+v,dark,4)
+   windowAt(x,y+v,y?1.216:1.974)
+  }
+ }
+ for(let i=-17;i<=17;i++)if((!first||Math.abs(i)>4)&&Math.abs(Math.abs(i*1.446)-9.514)>1.72)windowAt(mid+i*1.446*scale,d,1.24)
+ if(first){line(mid-79,d,mid+79,d,'#fffef9',7);text(mid,d+22,'↑　南门　↑')}
+ text(mid,-20,'北　·　怀朴大道','light')
+ text(mid,d+47,'南　·　停车坪','light')
+ line(0,-49,w,-49,edge,1)
+ for(const x of [0,w])line(x,-55,x,-43,edge,1)
+ rect(mid-52,-63,104,23,'#fffef9')
+ text(mid,-43,width.toFixed(2)+' m','light')
+ out+='<g transform="translate(-35,'+road+') rotate(-90)">'
+ text(0,0,depth.toFixed(2)+' m','light')
+ out+='</g>'
+ text(w+32,18,'北')
+ line(w+32,31,w+32,83)
+ out+='<path fill="#193d39" d="M'+(w+32)+' 24l9 24 -9 -6 -9 6z"/>'
+ for(let i=0;i<5;i++)rect(18*i,d+31,18,6,i%2?edge:dark)
+ text(116,d+39,'5 m','light')
+ plot.innerHTML='<svg viewBox="-63 -73 '+(w+126)+' '+(d+137)+'" role="img" aria-label="综合楼第'+floor+'层平面，北在上，西在左">'+out+'</svg>'
+ el('note').innerHTML=show.checked?'<b>推测　</b>'+(first?'由南面中央入口进门厅，再向两翼分流。两侧楼梯也可能靠南，图中暂放在有窄窗的北侧。':top?'西翼北侧有高窗，屋顶中段抬高。中间可能为较大开间，无法从外观判断净高和用途。':'本层暂用二至四层共用方案。外立面窗带连续，内部分隔和门数未知，图上留作整块。'):'<b>影像依据　</b>外廓尺寸沿用模型。窗带按航拍和模型概括，未按窗扇逐一测绘。'
+}
+draw()
+center()
+</script></body></html>

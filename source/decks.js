@@ -1,11 +1,12 @@
 // 教学楼的分间和楼层。数组从西到东，层号由下至上。数字只表示 2024 年春季的考场号。
+import {labPose} from './labPlan.js'
 import {roofPlan} from './yingRoofPlan.js'
 // O 办公室，B 备用教室，P 穿堂，R 阅览室，C 未编号教室，X 未标明用途，- 为屋面退台。
 import {homeroom} from './rooms/homerooms.js'
 import {diningPose} from './diningPlan.js'
 import {libraryPose} from './libraryPlan.js'
 import {D} from './data.js'
-import {dimensions,scienceII,eastBridge,southBlock,liPorch,terrace,oldHalls,labCourt} from './dimensions.js'
+import {dimensions,scienceII,eastBridge,southBlock,liPorch,terrace} from './dimensions.js'
 const rows={
  guang:[['X','B','B','B','O'],[70,71,72,73,74],[69,68,67,66,65],[60,61,62,63,64],[59,58,57,56,55]],
  li:[[54,53,'P',52,51],[48,49,'O',50,'O'],[47,46,'O',45,44],[39,40,41,42,43],['-',38,37,36,'-']],
@@ -33,24 +34,6 @@ export function corridorZ(b,f,x){
 export const CN='一二三四五六七八九'
 export const floorLabel=f=>CN[f]+'层'
 export const homeY=.173
-// 第一实验楼只开放梯井、梯下穿廊和南向外廊。两侧仍按体量表示，保留原有 H 区标注。
-export function labWing(){
- const {lab1w:a,lab1e:e}=oldHalls
- const {z,depth:d,H}=a,left=labCourt.west,right=90.52
- const x=82.18,F=z+d/2,front=F-2.14
- // 站在北侧花坛看，第一跑贴左手的东墙。西半跨是走到南门的通道。
- const s={x,w:4.36,l:80,r:84.36,index:0,key:'s',kind:'S',dir:1,rear:true,label:'楼梯',short:'楼梯'}
- const b={id:'lab1',name:'第一实验楼',group:'lab1',lab:true,x,z,d,H,n:e.floors,width:right-left,
-  left,right,N:z-d/2,F,front,hall:(front+F)/2,B:z+1.55,T:z-2.41,steps:12,stairs:[s],y:f=>homeY+labCourt.rise+f*H}
- // 平台下的杂物间向北开一扇小铁门，进深按门洞和平台估计。
- s.store={front:b.N+1.12,left:x+.018,right:s.r-.114}
- const section=(l,r,label,kind='X')=>({l,r,x:(l+r)/2,w:r-l,kind,label,short:label})
- b.levels=Array.from({length:b.n},(_,f)=>({
-  f,y:b.y(f),left:f<a.floors?left:s.l,right,rooms:[],
-  cells:[section(left,s.l,'西段',f<a.floors?'X':'-'),s,section(s.r,right,'东段')]
- }))
- return b
-}
 export function wing(id,name,x,z,width,keys,modern=false){
  let config=modern?southBlock:dimensions[id]
  let {depth:d,H,corridor,stair,run,steps,outer}=config
@@ -162,6 +145,7 @@ export const newBlocks=[
 ]
 export const allWings={old:oldBlocks,new:newBlocks}
 export function roomPose(b,f,r){
+ if(b.lab)return labPose(b,f,r)
  if(b.dining)return diningPose(b,f,r)
  if(b.interior)return libraryPose(b,f,r)
  let through=r.kind==='P',reading=r.kind==='R',x=r.x+(through?0:reading?2.58:r.round?3.43:r.axis*(r.w/2-1.03)),z=through?b.hall:r.cz
@@ -170,7 +154,12 @@ export function roomPose(b,f,r){
   x:r.x,z:r.cz,h:b.y(f)+2,vx:x,vz:z,tx:r.boardX,tz:z,fy:b.y(f),pitch:(through?-1:reading?-4:-3)*D,block:b.id,f,slot:r.index}
 }
 export function hallPose(b,f,x=b.x,dir=1){
+ if(b.corridorEnd)x=Math.min(x,b.corridorEnd-.83)
  if(b.dining)return diningPose(b,f,null,x)
+ if(b.tower){
+  const s=b.stairs.find(s=>Math.abs(s.x-x)<.01)
+  if(s)x=b.x+s.dir*(b.tower.inner+b.tower.start)/2
+ }
  const entry=b.lobby&&!f&&b.stairs.find(s=>Math.abs(x-s.x)<.01)?.entry
  if(entry)x=entry.approach
  const z=entry?b.lobby.aisle:corridorZ(b,f,x)

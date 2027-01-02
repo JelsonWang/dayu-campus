@@ -3,7 +3,7 @@ import {steps} from './architecture.js'
 import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal,newTrack,newGoal} from './data.js'
+import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtWash,washFlights,courtEast,sportsFlag,trackSite,oldGoal,newTrack,newGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -30,7 +30,24 @@ export function oldCourts(){
   lineMark(outline(t+tread/2,y).map(([x,,z])=>[x,z]),tread,j%2?'#aea99b':'#d5cfc1',3)
  }
  const [ne,se,sw]=outline(run,low),nw=[west+run,low,north]
- face([[west,.035,north],[west,.035,south],sw,nw],'#a7a395','stone')
+ // 把两段石坡替换为短梯，避免在踏步上再叠一层斜面。
+ let start=north
+ const stop=south-run
+ for(const center of washFlights){
+  const span=courtWash.landing,a=center-span/2,b=center+span/2
+  face([[west,.035,start],[west,.035,a],[west+run,low,a],[west+run,low,start]],'#a7a395','stone')
+  for(let j=0;j<steps;j++){
+   const x=west+tread*(j+.5),y=.035-j*rise
+   box(x,y-rise/2,center,tread,rise,span,'#c0bfb9','stone')
+   box(x+tread/2-.035,y+.006,center,.065,.011,span,'#f1ede3','trim')
+   for(const z of [a,b]){
+    face([[x-tread/2,y,z],[x+tread/2,y,z],[x+tread/2,y-rise,z]],'#aca99f','stone')
+   }
+   mark(x,center,tread,span,j%2?'#c9c6be':'#a7a49a',3)
+  }
+  start=b
+ }
+ face([[west,.035,start],[west,.035,south],sw,[west+run,low,start]],'#a7a395','stone')
  face([nw,sw,se,ne],'#9aac9c','worn')
  face([[east,.001,north],[east,.001,south],[courtEast(south),.001,south]],'#a7b97c','grass')
  at(0,0,0,()=>{
@@ -270,20 +287,80 @@ function markGoal({spot,z,half,brace}){
  mark(0,z+brace/2,half*2,brace,'#365f51',3.21)
 }
 
+// 以老校区门线为基准。两年俯拍均可见十六道深浅草带，北弯另有三道同心圆。
+function oldPitch(){
+ const {z,half,bar,brace,post,spot}=oldGoal
+ const width=53,halfWidth=width/2,ink='#e5ead8'
+ const stroke=points=>courtLine(points,.113,.131,ink)
+ for(let i=0;i<16;i++){
+  const v=(i-7.5)*z/8,c=i%2?'#6da67e':'#508c69'
+  face([[-29,.104,v-z/16],[29,.104,v-z/16],[29,.104,v+z/16],[-29,.104,v+z/16]],c,'grass')
+ }
+ rectLine(0,0,width,2*z,.122,.131)
+ stroke([[-halfWidth,0],[halfWidth,0]])
+ stroke(arc(0,0,5.65,0,TAU,52))
+ cyl(0,.135,0,.17,.012,ink,'line',.17,12)
+ for(const r of [1.35,2.35,3.4])stroke(arc(6.8,-44,r,0,TAU,36))
+ mark(0,0,width,z*2,'#73a881',3.14)
+ const outline=points=>lineMark(points,.32,'#eef3da',3.19)
+ outline([[-halfWidth,-z],[halfWidth,-z],[halfWidth,z],[-halfWidth,z],[-halfWidth,-z]])
+ outline([[-halfWidth,0],[halfWidth,0]])
+ outline(arc(0,0,5.65,0,TAU,36))
+ // 0096 俯拍有两对训练小门，0046 近拍可见斜撑。它们不作为点球目标。
+ for(const s of [-1,1])for(const v of [-16,16])at(s*halfWidth,v,s*PI/2,()=>{
+  for(const i of [-1,1]){
+   box(i*1.53,.897,0,.068,1.59,.068,ink,'metal')
+   beam([i*1.53,1.69,0],[i*1.53,.14,1.16],.027,ink,'metal')
+   box(i*1.53,.143,.58,.053,.059,1.16,ink,'metal')
+   block(i*1.53,0,.07,.07,1.7)
+  }
+  box(0,1.69,0,3.13,.068,.068,ink,'metal')
+  box(0,.142,1.16,3.12,.062,.065,ink,'metal')
+  face([[-1.53,1.69,0],[1.53,1.69,0],[1.53,.14,1.16],[-1.53,.14,1.16]],ink,'cyclone',[[0,0],[6,0],[6,4],[0,4]])
+  block(0,.58,3.06,1.16,1.7)
+  mark(0,.58,3.06,1.16,'#e5ead8',3.2)
+ })
+ for(const angle of [0,PI])at(0,0,angle,()=>{
+  for(const [x,d] of [[13,10],[6.6,4]]){
+   const points=[[-x,z],[-x,z-d],[x,z-d],[x,z]]
+   stroke(points);outline(points)
+  }
+  const delta=Math.asin((z-10-spot)/5.65)
+  stroke(arc(0,spot,5.65,PI-delta,TAU+delta,26))
+  for(const s of [-1,1]){
+   stroke(arc(s*halfWidth,z,.87,s===1?PI:-PI/2,s===1?1.5*PI:0,8))
+   box(s*half,bar/2+.06,z,2*post,bar-.12,2*post,ink,'metal')
+   block(s*half,z,2*post,2*post,bar)
+   beam([s*half,bar,z],[s*half,.124,z+brace],.041,ink,'metal',6)
+   box(s*half,.14,z+brace/2,.065,.06,brace,ink,'metal')
+  }
+  box(0,bar,z,half*2+.13,.112,.125,ink,'metal')
+  box(0,.14,z+brace,2*half,.06,.065,ink,'metal')
+  for(let i=1;i<25;i++){
+   const x=half*(i/12.5-1)
+   beam([x,bar,z],[x,.14,z+brace],.012,ink,'trim',4)
+  }
+  for(let j=1;j<12;j++)box(0,bar-(bar-.14)*j/12,z+brace*j/12,half*2,.022,.022,ink,'trim')
+  block(0,z+brace,half*2,.07,bar)
+  markGoal(oldGoal)
+  cyl(0,.13,spot,.148,.018,ink,'line',.148,24)
+ })
+}
+
 export function stadium(x,z,angle,modern){
  at(x,z,angle,()=>{
-  W.part='田径场与看台'
+  W.part=modern?'田径场与看台':'田径场与球门'
   let n=modern?8:6,r=modern?newTrack.r:trackSite.r,L=modern?newTrack.L:trackSite.L,w=modern?newTrack.width:45,d=modern?newTrack.length:83,wide=r+n*1.195+(modern?1.7:.94)
   let outer=wide*2
   pad(0,0,outer+5,L+outer+6,.04,'#b1b4a3','stone',wide+1)
-  pad(0,0,outer,L+outer,.07,'#c2594b','sport',wide)
-  mark(0,0,outer,L+outer,'#d66f5d',3,wide)
+  pad(0,0,outer,L+outer,.07,modern?'#c2594b':'#9b4640',modern?'sport':'worn',wide)
+  mark(0,0,outer,L+outer,modern?'#d66f5d':'#ad5045',3,wide)
   if(modern){
    mark(0,0,w+.78,d,'#90b878',3.1)
    fieldEnds(d/2)
   }else{
-   pad(0,0,2*r-.6,L+2*r-.6,.093,'#71a955','grass',r-.3)
-   mark(0,0,2*r,L+2*r,'#90b878',3.1,r)
+   pad(0,0,2*r-.6,L+2*r-.6,.093,'#4f916f','grass',r-.3)
+   mark(0,0,2*r,L+2*r,'#619f77',3.1,r)
   }
   let nStrip=modern?18:0
   for(let i=0;i<nStrip;i++)pad(0,-d/2+(i+.5)*d/nStrip,w+.78,d/nStrip+.007,.113,i%2?'#50844a':'#94bf42','grass')
@@ -331,31 +408,30 @@ export function stadium(x,z,angle,modern){
   })
   goals()
   }else{
-    // 河岸一侧的直道外伸。原航拍中场内为连续草地，南弯处有红色扇面。
-    pad(r+3.525,5,7.26,L+70,.062,'#b55045','sport')
-    for(let i=0;i<=6;i++)for(let sign of [-1,1])pad(r+1.195*i,sign*(L/2+14)+5,.071,28,.096,'#ebc5b6','line')
-    pad(-r-3.7,-7,7.39,97,.057,'#a94647','sport')
-    for(let i=0;i<=6;i++)pad(-r-1.195*i,-L/2-9.2,.071,18.4,.096,'#ebc4ac','line')
-    for(let i=0;i<38;i++){
-     let a=i*PI/38,b=(i+1)*PI/38
-     face([[0,.108,L/2],[r*Math.cos(a),.108,L/2+r*Math.sin(a)],[r*Math.cos(b),.108,L/2+r*Math.sin(b)]],'#b24c49','sport')
+    // 河岸直道比西侧多两道。按 0426、0748 俯拍校准两头伸出弯道的长度。
+    pad(r+4.78,8,9.56,L+54,.062,'#9b4640','worn')
+    mark(r+4.78,8,9.56,L+54,'#ad5045',3)
+    for(let i=0;i<=8;i++){
+     const x=r+1.195*i
+     if(i>6)pad(x,8,.065,L+54,.087,'#dcad9d','line')
+     else for(const s of [-1,1]){
+      const len=s<0?19:35
+      pad(x,s*(L+len)/2,.065,len,.087,'#dcad9d','line')
+     }
     }
-    face([[-r,.115,L/2],[0,.115,L/2+4.01],[r,.115,L/2]],'#71a955','grass')
-    const {z:line,half,bar,brace,post,spot}=oldGoal
-    for(let f of [-1,1]){
-     box(f*half,1.293,line,post*2,2.41,.113,'#909184')
-     block(f*half,line,.12,.12,2.52)
-     beam([f*half,bar,line],[f*half,.124,line+brace],.041,'#93928a','metal',6)
-    }
-    box(0,bar,line,half*2+.13,.112,.125,'#93948e')
-    markGoal(oldGoal)
-    cyl(0,.098,spot,.148,.009,white,'line',.148,24)
-    pad(19.77,54.61,29.738,26.227,.045,'#d1c2ae','paving')
-    for(let a=0;a<30;a++)for(let b=0;b<26;b++)if((a+b)%2===0){
-       let x=5.373+a*.976,z=42.161+b*.981
-       if(Math.hypot(x,z-L/2)<wide+.317||x>=r-.381)continue
-       pad(x,z,.957,.95,.058,'#d59788','paving')
-    }
+    pad(-r-5.46,0,10.92,L+23,.058,'#98433f','worn')
+    mark(-r-5.46,0,10.92,L+23,'#ad5045',3)
+    for(let i=0;i<=6;i++)for(const s of [-1,1])pad(-r-1.195*i,s*(L/2+5.75),.065,11.5,.087,'#dcad9d','line')
+    // 南弯红区与草皮交界向中间内收，留出球门后的整块绿色。
+    const tip=arc(0,L/2,r,.56,PI-.56,34)
+    face([[0,.105,L/2+9.9],...tip.map(([u,v])=>[u,.105,v])],'#a34941','worn')
+    oldPitch()
+    // 0874、0897：浅灰坪沿南弯包到台身，东边齐直道，末端接白框沙坑。
+    face([[-25,55],[-2,42],[30,42],[30,64.55],[7,70.5],[-23,71.6]].map(([u,v])=>[u,.049,v]),'#cdc9bf','concrete')
+    pad(34.38,70.1,9.56,11.1,.061,'#dedbd0','concrete')
+    pad(34.38,70.1,8.29,9.82,.076,'#b2a385','ground')
+    mark(34.38,70.1,9.56,11.1,'#d2cbb8',3)
+    for(const u of [29.92,38.84])pad(u,70.1,.04,11,.081,'#99968e','stone')
     for(let i=0;i<16;i++)for(let s of [-1,1]){
      let x=s*(r+8.33),z=-L/2+i*3.88
      box(x,.092,z,.175,.103,3.845,'#babcab','stone')

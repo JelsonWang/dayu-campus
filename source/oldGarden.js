@@ -1,14 +1,15 @@
+import {roundBed,squareBed} from './treeBeds.js'
 import {pingPong} from './tableTennis.js'
 import {fortStairs,eastFacade} from './fortStair.js'
 import {exerciseYard} from './exerciseYard.js'
-import {frontWells} from './guangFront.js'
+import {frontWells,westGrove} from './guangFront.js'
 import {meiStone} from './art/meiStone.js'
 import {gardenCarving,hewnStone} from './art/stoneCarving.js'
 import {tallMagnolia,magnolia,avenueFlowers} from './flowerBeds.js'
-import {W,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,pad,shadow,wall,zone,medallion} from './world.js'
-import {TAU,PI,D,rng,oldCourt} from './data.js'
+import {W,polyMark,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,medallion} from './world.js'
+import {TAU,PI,D,rng,oldCourt,courtWash,courtBanyan,courtRowX,ground,trackSite} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './landscape.js'
-import {pavilion,brickHouse,schoolAxis,dimensions,diningFront,dormStreet} from './dimensions.js'
+import {pavilion,brickHouse,schoolAxis,dimensions,diningFront,dormStreet,yardLawn} from './dimensions.js'
 import {fortressWall} from './historicWall.js'
 import {repeat} from './interior.js'
 import {inscription} from './art/inscription.js'
@@ -53,13 +54,32 @@ function ancient(x,z,lean,h,thick=.78,well=true,wide=false){
  }
  ell(trunk[0],h*.81,trunk[2],h*.317,h*.203,h*.302,'#638b39','canopy','crown2')
  W.trees.push([x,z,wide?13.25:h*.498])
- if(well){
- cyl(x,.213,z,2.236,.325,'#caa589','stone',2.285,42)
- cyl(x,.374,z,2.081,.064,'#85865b','grass',2.065,42)
+ if(wide){
+  const {side,base,rise}=courtBanyan,top=base+rise
+  squareBed(x,z,side,side,base,top,{width:.264,radius:.075,rim:'#d0c6b5',wall:'#948778',soil:'#786045',recess:.075})
+  // 分块压顶和白灰根颈。气根沿着树干收进方坛，不伸到路面。
+  for(const s of [-1,1])for(const t of [-1,0,1]){
+   const a=s*(side/2-.132),b=t*side/4
+   box(x+a,top+.001,z+b,.258,.003,.013,'#968a7e')
+   box(x+b,top+.001,z+a,.013,.003,.258,'#968a7e')
+  }
+  for(let i=0;i<8;i++){
+   const a=i*TAU/8+.11,u=Math.cos(a),v=Math.sin(a)
+   const p=(d,t,k)=>[x+d*u-t*v+lean*k*.2,k,z+d*v+t*u]
+   const root=p(1.13+.09*Math.cos(i*2.47),.17,1.56)
+   beam(p(1.52+.22*Math.cos(i*4.1),0,top-.13),root,.192,paint,'bark',8,.088)
+   beam(root,p(1.08,-.08,3.67),.079,color,'bark',8,.116)
+   beam(p(1.08,-.08,3.67),p(.71,.24,5.6),.117,color,'bark',8,.174)
+  }
+  block(x,z,side,side,top)
+  mark(x,z,side,side,'#c9bfae',3)
+  mark(x,z,side-.53,side-.53,'#8b7658',3.1)
+ }else if(well){
+  roundBed(x,z,2.28,.116,.476,{width:.21,segments:42,rim:'#caa589',wall:'#ad896e',soil:'#85865b',mat:'grass'})
  }
  curb(x+lean*.22,z+.073,thick*1.29,4.87)
  shadow(x,z,wide?24:8.55,wide?23:7.463,.893,.379)
- mark(x,z,4.348,4.348,'#8caa6b',3,2.15)
+ if(!wide)mark(x,z,4.348,4.348,'#8caa6b',3,2.15)
 }
 function rock(x,z,w,h,d,txt='',a=0){
  at(x,z,a,()=>{
@@ -87,8 +107,7 @@ export function eastGarden(){
  W.part='梅国楼东 · 红字景石和树丛'
  meiStone()
  // 楼端花带衔接景石矮座，石右保留食堂路口的视线。窄高树冠的树种未确认。
- pad(128.47,-16.16,1.92,9.28,.364,'#b4a998','stone')
- pad(128.47,-16.16,1.74,9.1,.38,'#655943','stone')
+ squareBed(128.47,-16.16,1.92,9.28,.115,.427,{width:.11,rim:'#b4a998',soil:'#655943'})
  block(128.47,-16.16,1.89,9.18,.52)
  for(let i=0;i<15;i++){
   const z=-11.96-i*.596
@@ -115,49 +134,84 @@ export function eastGarden(){
 }
 export function shadeCourt(){
  W.part='丽泽楼北 · 香樟庭院'
- pad(-38,-30.46,53.2,17.681,.117,'#d9cfbe','paving',1.24)
- for(let [x,w] of [[-55.424,17.52],[-28.57,19.963]]){
-   pad(x,-30.513,w+.441,14.698,.141,'#bbb5a3','stone',1.49)
-   box(x,.087,-30.513,w,.149,14.235,'#ece8db','pebble')
+ // 0233、0235：北边两个圆角接宿舍横路，白线在中轴两侧各自转弯。
+ const start=dormStreet.z+dormStreet.width/2
+ for(const [l,r] of [[-75.75,-45.6],[-38.4,-7.22]]){
+  const outline=rounded((l+r)/2,(start-21.64)/2,r-l,-21.64-start,1.34)
+  face(outline.map(([x,z])=>[x,.145,z]),'#d6d0be','pebble')
+  pad((l+r)/2,-32.31,r-l-.54,20.08,.152,'#819359','grass',1.2)
+  mark((l+r)/2,-32.31,r-l-.54,20.08,'#94a96f',2.2,1.2)
+  const corners=[...arc(l+1.34,start+1.34,1.34,PI,PI*1.5,7),...arc(r-1.34,start+1.34,1.34,-PI/2,0,7)]
+  strip(corners,.116,.179,'#faf7e8','line')
+  for(const x of [l+1.67,r-1.67]){
+   pad(x,start-.18,.81,.34,.143,'#555754','metal')
+   for(let j=-3;j<=3;j++)pad(x+j*.099,start-.18,.039,.29,.155,'#333634','metal')
+  }
  }
  // 从院门一直铺到北穿堂。只有白边线在横向车道处断开。
  const end=dimensions.li.z-dimensions.li.depth/2,width=7.2
  pad(schoolAxis,(end+diningFront)/2,width,end-diningFront,.169,'#797c7a','asphalt')
  lineMark([[schoolAxis,diningFront],[schoolAxis,end]],width,'#fcfbef',2.4)
- const start=dormStreet.z+dormStreet.width/2
  for(const side of [-1,1]){
-  pad(schoolAxis+side*(width/2-.19),(start+end)/2,.109,end-start,.177,'#f5f2e6','line')
-  // 树荫下的卵石步道止于白线外侧。
-  pad(schoolAxis+side*8.08,(start-39)/2,8.95,-39-start,.114,'#e1dac7','pebble')
+  const z=start+1.34
+  pad(schoolAxis+side*width/2,(z+end)/2,.116,end-z,.18,'#f5f2e6','line')
  }
  ancient(-34.956,-28.69,.914,16.5,.768)
  ancient(-54.36,-29.14,-1.154,17.638,.822)
  zone('tree',-34.94,-27.9,25.66,11.224,14.17)
- for(let [x,z] of [[-23.65,-26.16],[-49.193,-36.317],[-59.12,-36.39],[-35.51,-36.166],[-65.86,-28.4]]){
-   cyl(x,.197,z,1.466,.264,'#bc9b82','stone',1.528,18)
-   cyl(x,.344,z,1.375,.06,'#849e62','grass',1.349,18)
+ for(let [x,z] of [[-23.65,-23.24],[-49.193,-36.317],[-59.12,-36.39],[-35.51,-36.166],[-65.86,-28.4]]){
+   roundBed(x,z,1.52,.136,.413,{width:.16,rim:'#bc9b82',soil:'#849e62',mat:'grass',segments:24})
    tree(x,z,R(5.7,10.6))
    if(x===-49.193)planeTreePlaque(x,z)
  }
- // 宿舍门口转向丽泽楼，两边树下留有绿篱，西侧是架空的金属花架。
+ // 0239 东草坪内侧的白色平顶小屋。用途、进深与背面的开口尚待确认。
+ const x=-27.35,z=-28.94,w=3.28,d=9.64
+ box(x,1.81,z,w,3.34,d,'#ebeae3','cream')
+ box(x,3.49,z,w+.12,.109,d+.12,'#83827b','tar')
  for(const s of [-1,1]){
-  const x=schoolAxis+s*7.91
-  pad(x,-44.73,7.94,9.12,.154,'#89a354','grass',.48)
-  for(let j=-3;j<=3;j++)ell(x+j*.53,.564,-47.58,.598,.578,.856,'#698337','hedge','bush')
+  box(x+s*(w-.12)/2,3.68,z,.14,.39,d,'#d9d8ce','cream')
+  box(x,3.68,z+s*(d-.12)/2,w-.24,.39,.14,'#d9d8ce','cream')
  }
- at(schoolAxis-6.97,-52.38,0,()=>{
-  const metal='#939689'
-  for(const s of [-1,1]){
-   for(const t of [-1,1]){
-    const x=s*2.36,z=t*1.22
-    box(x,1.656,z,.059,3.103,.059,metal,'metal')
-    block(x,z,.076,.076,3.207)
-    beam([x,2.61,z],[x-s*.59,3.162,z],.024,metal,'metal')
-   }
-   box(0,3.17,s*1.22,4.78,.078,.061,metal,'metal')
-  }
-  for(let j=-7;j<=7;j++)box(j*.347,3.237,0,.046,.059,2.84,metal,'metal')
- })
+ block(x,z,w,d,3.88)
+ mark(x,z,w,d,'#ded9ca',4)
+ // 东侧方穴在卵石地上错开，西侧连池留有一段斜切的步道。
+ const saved=W.rand
+ W.rand=rng(233239)
+ for(const [x,z,h] of [[-9.1,-50.9,6.1],[-11.63,-48.84,5.3],[-13.84,-52.05,5.9],[-17.59,-53.63,6.4],[-23.9,-53.89,8],[-29.56,-53.72,6.3],[-32.18,-49.43,6.1]]){
+  squareBed(x,z,1.43,1.43,.13,.238,{rim:'#c3b295',soil:'#876f50',recess:.046})
+  tree(x,z,h,'sapling')
+ }
+ for(const [x,z] of [[-10.45,-25.1],[-15.32,-23.94],[-20.38,-23.98],[-10.41,-31.4],[-10.36,-37.3],[-11.52,-42.4],[-15.8,-44.14],[-16.3,-47]]){
+  const r=z< -43?1.21:2.17
+  cyl(x,1.04,z,.106,1.86,bark,'bark')
+  block(x,z,.286,.286,1.86)
+  ell(x,r+.95,z,r,r*.95,r,'#597835','hedge','bush')
+  ell(x+.23,r+1.27,z,r*.9,r*.88,r*.91,'#6a903f','hedge','bush')
+ }
+ // 0230 俯视与宿舍楼 1 全景交叉核对。靠路一条短池，后排绕着方台折回，树下留出走道。
+ const beds=[
+  rounded(-65.05,-53.43,9.54,1.88,.41),
+  rounded(-54.7,-53.43,9.88,1.88,.5),
+  [...arc(-64.13,-51.39,5.46,0,PI/2,10),[-64.13,-47.91],[-61.69,-47.91],[-61.69,-51.39]],
+  rounded(-68.47,-48.68,4.44,5.48,.69)
+ ]
+ for(const [j,path] of beds.entries()){
+  if(j===2){
+   // 内凹处不能用扇形填充。两条直边围出方台的缺口。
+   const corner=path.at(-2)
+   face([corner,path.at(-1),...path.slice(0,-2)].map(([x,z])=>[x,.172,z]),'#91865d','grass')
+  }else face(path.map(([x,z])=>[x,.171,z]),'#837954','grass')
+  strip([...path,path[0]],.209,.294,'#dddace','stone')
+ }
+ box(-63.53,.42,-49.63,1.051,.547,.972,'#d7d3c7','stone')
+ block(-63.53,-49.63,1.051,.972,.69)
+ for(const [u,v] of [[-61.23,-48.51],[-66.74,-53.48],[-68.15,-47.48]])tree(u,v,6.85,'sapling')
+ for(const u of [-65.59,-57.31])cycad(u,-40.79,1.12)
+ for(const k of [-1,1]){
+  const u=schoolAxis+k*5.74
+  for(let j=0;j<9;j++)ell(u+.33*k*(j%2),.62,-39.8+j*1.79,1.36,.66,1.17,j%3?'#577534':'#718b44','hedge','bush')
+ }
+ W.rand=saved
  hedge(-30.95,-37.31,13.319,1.442,.58)
  hedge(-55.943,-37.62,12.632,1.031,.611)
 }
@@ -297,8 +351,7 @@ function libraryStones(){
   at(.12,2.62,.34,()=>hewnStone(.94,.41,.68,'',1))
  })
  W.part='图书馆北 · 景石'
- pad(-73.97,7.01,2.16,1.77,.221,'#cc9972','stone',.18)
- pad(-73.97,7.01,1.97,1.57,.235,'#748749','grass',.16)
+ squareBed(-73.97,7.01,2.16,1.77,.136,.278,{width:.108,radius:.18,rim:'#cc9972',soil:'#748749',mat:'grass'})
  for(let i=0;i<12;i++){
   const a=i*2.4
   ell(-73.97+Math.cos(a)*.53,.357,7.01+Math.sin(a)*.347,.316,.19,.25,chooseLeaf(i/12),'hedge','bush',a)
@@ -313,8 +366,8 @@ function libraryStones(){
  rock(-25.39,16.15,1.621,.939,.855)
 }
 // 3652、3654：南门廊右手有双球灯，灯杆两侧悬有红边宣传牌。
-function libraryLamp(){
- at(-35.51,45.78,0,()=>{
+function libraryLamp(x=-35.51,z=45.78,avenue=false){
+ at(x,z,0,()=>{
   const metal='#9c9c8a'
   cyl(0,1.97,0,.058,3.87,metal,'metal',.047,9)
   for(const s of [-1,1]){
@@ -329,6 +382,7 @@ function libraryLamp(){
    box(s*.351,2.41,.027,.57,1.142,.012,'#e9ebe1')
    for(let j=0;j<7;j++)box(s*.351,2.86-j*.115,.038,j?.39:.46,.032,.012,j?'#8d9893':'#ae5d51')
   }
+  if(avenue)W.flares.push([[x,3.995,z],8.4])
   block(0,0,.13,.13,4)
  })
 }
@@ -357,8 +411,7 @@ function northBeds(){
  const rand=rng(3434)
  for(const s of [-1,1]){
   const x=schoolAxis+s*8.4,z=10.4
-  pad(x,z,6,5.58,.266,'#cab89f','stone',1.51)
-  pad(x,z,5.67,5.25,.279,'#776448','stone',1.35)
+  squareBed(x,z,6,5.58,.128,.344,{radius:1.51,rim:'#cab89f',soil:'#776448'})
   mark(x,z,5.85,5.39,'#64834b',3,1.45)
   block(x,z,5.34,4.88,.78)
   for(let i=-4;i<=4;i++)for(let j=-3;j<=3;j++){
@@ -370,6 +423,125 @@ function northBeds(){
  }
 }
 const chooseLeaf=t=>t<.27?'#486c32':t<.67?'#587e39':'#6c913c'
+// 0297、0815、0831：两条砖径从南侧弯道旁穿过草坪，向北汇到假山池。
+function westLawn(){
+ const lawn=[[-75.6,41.2],[-62.46,41.2],[-60.85,47.29],[-62.05,52.7],[-61.36,58.33],[-71.6,58.33],...arc(-71.6,54,4.33,PI/2,PI,10).slice(1)]
+ face(lawn.map(([x,z])=>[x,.129,z]),'#81a554','grass')
+ polyMark(lawn,'#98b875',2.58)
+ strip([...lawn,lawn[0]],.24,.143,'#b38568','block')
+ const paths=[
+  [[-71.6,58.3],[-71.34,55.67],[-70.6,53.19],[-69.31,50.12],[-69.13,48.68],[-69.36,47.25],[-70.4,45.19],[-71.86,43.47],[-72.31,41.32]],
+  [[-63.65,58.3],[-63.78,55.16],[-63.69,52.44],[-63.01,49.44],[-62.18,47.74],[-60.41,46.7],[-57.32,46.51],[-54.77,47.69]]
+ ]
+ paths.push([[-69.36,47.25],[-67.53,45.26],[-65.31,45.11],[-62.18,47.74]])
+ for(const [i,path] of paths.entries()){
+  strip(path,1.58,.15+i*.004,'#aa7157','block')
+  strip(path,1.21,.158+i*.004,'#dac3a7','paving')
+  lineMark(path,1.39,'#d8b197',2.67)
+ }
+ strip([...arc(-71.6,54,4.55,PI,PI/2,12),[-48.17,58.55]],.115,.165,'#f5efe3','line')
+ strip([[-52.6,61.4],[-49.8,61.4],...arc(-49.8,66.4,5,-PI/2,0,12).slice(1)],.113,.156,'#dfbb76','line')
+}
+// 0139、0141、0824。用斑马线两端和馆角比对，树荫下的砖径按可见段接续。
+function libraryEastGarden(){
+ const saved=W.rand,part=W.part
+ W.rand=rng(139824)
+ W.part='图书馆东 · 林间砖径'
+ const rim='#d4d1c4',brick='#bc7759'
+ function lawn(x,z,w,d,r){
+  pad(x,z,w,d,.128,'#74934c','grass',r)
+  mark(x,z,w,d,'#91ad71',2.48,r)
+ }
+ function well(x,z,side,soil){
+  squareBed(x,z,side,side,.119,.301,{rim,width:.14,soil})
+  mark(x,z,side,side,soil,3.33,.085)
+ }
+ lawn(-24.12,14.27,29.24,17.54,.85)
+ lawn(-14.04,32.95,9.08,30.7,1.18)
+ lawn(-16.61,44.11,14.22,8.38,1.09)
+ // 两只白边方池露红土。靠横道的细树在圆池里，池与路沿相切。
+ for(const x of [-19.17,-26.36])well(x,7.03,1.98,'#b86d4d')
+ const fork=[-15.51,13.89],turn=[-23.62,7.74]
+ const paths=[
+  [[-9.46,10.47],[-12.52,12.61],fork,[-17.07,15.94],[-18.97,19.33],[-20.85,20.84],[-23.13,21.16],[-25.17,19.42]],
+  [fork,[-17.98,12.84],[-20.06,11.49],[-22.07,9.62],turn,[-23.68,5.39]],
+  [turn,[-23.47,10.13],[-23.14,12.23],[-23.67,14.96]]
+ ]
+ for(const [i,path] of paths.entries()){
+  strip(path,1.29,.151+.004*i,brick,'block')
+  lineMark(path,1.29,'#d89f76',3.32)
+ }
+ for(const [x,z,w,h,d] of [[-15.71,6.75,.76,.46,.59],[-16.44,10.21,1.19,.94,.92],[-17.65,15.21,.88,.56,.56],[-12.82,17.04,.83,.48,.61]]){
+  at(x,z,R(-1,1),()=>hewnStone(w,h,d,'',h>.6?1:0))
+ }
+ // 0140 的两只红土池以西，双球灯紧邻低石。旧全景中的临时展板不复设。
+ libraryLamp(-29.43,6.59,true)
+ at(-28.52,6.62,-.34,()=>hewnStone(.91,.433,.67,'',1))
+ at(-22.39,6.37,.18,()=>hewnStone(1.28,.49,.64,'',2))
+ // 林间分岔南侧有一排低伏粗石，石隙被矮灌木覆盖。
+ at(-20.26,15.05,-.46,()=>hewnStone(2.47,.731,1.014,'',1))
+ for(const [x,z] of [[-20.96,14.61],[-21.31,14.92],[-19.22,15.4],[-18.83,15.69],[-29.64,8.45],[-30.33,8.54],[-31.02,8.53],[-31.61,8.82]]){
+  ell(x,.402,z,.613,.374,.503,chooseLeaf(R()),'hedge','bush',x)
+ }
+ const tx=-10.71,tz=15.26
+ tree(tx,tz,7.2,'sapling')
+ roundBed(tx,tz,1.16,.128,.3,{rim,width:.13,soil:'#856446',segments:24})
+ mark(tx,tz,2.32,2.32,'#ad956e',3.2,1.16)
+ cyl(tx,.72,tz,.191,1.12,'#e3dfcc','bark',.148,10)
+ // 两侧树冠沿南北路延伸。让主干避开砖径、图书馆转角和综合楼西窗。
+ for(const [x,z,h,style='camphor'] of [
+  [-19.88,16.53,9.3],[-14.8,21.28,10.2],[-12.36,27.18,11.5],[-14.24,34.7,12.1],
+  [-11.49,41.78,9.5],[-13.55,46.28,7.16,'elaeocarpus'],
+  [3.03,47.09,7.31,'elaeocarpus']
+ ])tree(x,z,h,style)
+ // 南侧白边绕过灯杆和转角，留出亭前往东的横向车道。
+ const west=[[-9.5,11.18],[-9.5,47.22],...arc(-10.58,47.22,1.08,0,PI/2,8).slice(1),[-14.04,48.3]]
+ const east=[[11.08,5.5],...arc(2.59,6.91,1.41,-PI/2,-PI,8),[1.18,18.38],[-.77,21.21],[-.77,38.49],[1.18,41.4],...arc(2.69,46.79,1.51,PI,PI/2,9),[10,48.3]]
+ for(const pts of [west,east])strip(pts,.126,.15,'#f2efe3','line')
+ for(const x of [-10.46,2.33])libraryLamp(x,47.14)
+ const bend=[[-9.57,18.28],[-11.62,18.28],...arc(-11.62,19.54,1.26,-PI/2,-PI,7).slice(1),[-12.88,23.21]]
+ strip(bend,.179,.233,rim,'stone')
+ for(let j=0;j<7;j++){
+  const z=19.34+j*.82
+  ell(-11.42,.54,z,1.16,.61,.91,chooseLeaf(R()),'hedge','bush',j)
+ }
+ block(-11.42,21.8,2.11,5.51,1.05)
+ W.part='综合楼西北角'
+ // 0141 至 0143。方池在横道外分作两段，中间的空隙通到林下。
+ pad(6.4,12.74,10.41,14.52,.119,'#91694e','pebble',1.42)
+ mark(6.4,12.74,10.41,14.52,'#b89979',2.5,1.42)
+ for(const [x,z,h,style='elaeocarpus'] of [
+  [2.33,9.46,7.3],[2.52,14.79,7.9],[2.87,17.06,6.3,'sapling'],
+  [6.08,6.74,7.8],[8.25,6.78,6.86,'sapling']
+ ]){
+  tree(x,z,h,style)
+  well(x,z,1.94,'#856344')
+ }
+ // 照片只露出浅青色板墙和锈蚀的浅色薄顶，未据此假定用途或门位。
+ const x=3.44,z=19.27
+ box(x,1.44,z,3.12,2.7,2.39,'#74a3a1','metal')
+ for(const s of [-1,1]){
+  box(x+s*1.571,1.44,z,.066,2.71,2.43,'#719997','metal')
+  for(const t of [-1,1])box(x+s*1.56,1.44,z+t*1.2,.09,2.71,.082,rim,'metal')
+ }
+ box(x,2.826,z,3.42,.118,2.66,'#d3c4a4','metal')
+ for(let i=-8;i<=8;i++){
+  const u=x+i*.193,d=R(.49,2.25)
+  box(u,2.899,z,.033,.039,2.64,'#ded1b5','metal')
+  box(u+.088,2.89,z+R(-.17,.17),.154,.021,d,i%3?'#b66a43':'#c58b68','metal')
+ }
+ block(x,z,3.16,2.42,2.9)
+ mark(x,z,3.42,2.66,'#aa9276',4)
+ pad(.226,29.85,1.98,17.29,.122,'#846b4e','grass')
+ mark(.226,29.85,1.98,17.29,'#91ad71',2.5)
+ for(let j=0;j<7;j++){
+  const v=22.16+j*2.48,h=R(.51,.78)
+  ell(.137,h*.81,v,.706,h,.779,chooseLeaf(R()),'hedge','bush',j)
+  block(.137,v,1.21,1.39,h*1.8)
+ }
+ W.rand=saved
+ W.part=part
+}
 export function libraryGarden(){
  libraryStones()
  W.part='图书馆庭院'
@@ -429,22 +601,24 @@ export function libraryGarden(){
  for(const [u,v,r,h] of [[-29.64,48.43,1.44,.68],[-28.02,47.14,1.16,.78],[-25.81,45.89,1.42,1.1],[-23.82,45.32,1.46,.86],[-21.51,45.38,1.63,1.23],[-19.82,48.99,1.38,.81],[-18.55,49.62,1.34,.63]]){
   ell(u,.16+h*.53,v,r,h*.7,r*.79,'#5f813d','hedge','bush')
  }
- for(let u of [-57.332,-26.824]){
+ for(let u of [-57.332,-30.81]){
    flowerbed(u,10.72,6.85,1.116)
    hedge(u,11.69,6.68,.834,.693)
  }
- rock(-16.2,47.8,3.129,2.843,1.472,'立德树人',-.867)
+ // 石身落在砖台上，最下方的「人」不可沉入台座。
+ at(0,0,0,()=>rock(-16.2,47.8,3.129,2.843,1.472,'立德树人',-.867),.622)
+ at(-16.2,47.8,-.867,()=>block(0,0,3.725,2.112,.736))
  box(-16.2,.388,47.8,3.725,.695,2.112,'#9a6554','block',-.867)
  // 图书馆门前的卵石空地、石桌和相邻的樟树树池。
- pad(-56.94,58.32,18.7,11.01,.131,'#aea08f','pebble',2.26)
+ pad(-54.87,55.62,13.67,5.74,.131,'#b68b6d','pebble',.61)
+ westLawn()
  ancient(-59.54,52.12,-1.024,13.4,.576,false)
  ancient(-56.97,51.84,.71,14.5,.528,false)
  ancient(-52.26,54.19,.914,15.34,.63,false)
  for(let [u,v,r] of [[-58.24,51.43,3.48],[-52.256,54.188,2.163]]){
-  cyl(u,.292,v,r,.41,'#aaa59b','stone',r,36)
-  cyl(u,.501,v,r+.037,.089,'#cbc9bd','stone',r+.06,36)
-  cyl(u,.552,v,r-.163,.047,'#899461','grass',r-.163,36)
-  curb(u,v,r-.06,.53)
+  const top=.131+.43
+  roundBed(u,v,r,.131,top,{segments:40,width:.214,rim:'#cbc9bd',soil:'#996b51'})
+  curb(u,v,r,top)
  }
  // 石桌只在西边老樟树下。小亭和平面图前留作通道。
  {
@@ -486,26 +660,57 @@ function brickFacade(width,openings){
  box((start+width/2)/2,6.12,0,width/2-start,.52,.43,brick,'agedBrick')
  for(let i=1;i<width-1;i+=2.613)box(i-width/2,5.096,.219,.171,.162,.018,'#383e3a')
 }
+// 0914、0924、0930：跑道到老墙之间是疏林地，格架沿绿篱布置。
+function bendGarden(){
+ W.part='田径场南弯 · 藤架与疏林'
+ const height=(x,z)=>ground(x,z,'old')
+ at(-30,-141,-.49,()=>{
+  const steel='#bfc7c1'
+  for(let i=-8;i<=8;i++){
+   box(i,2.69,0,.048,.051,4.09,steel,'metal')
+   if(i%4===0)for(const z of [-2,2]){
+    box(i,1.307,z,.087,2.73,.087,'#738873','metal')
+    block(i,z,.119,.119,2.72,-.1)
+   }
+  }
+  for(let i=-2;i<=2;i++)box(0,2.647,i,16.12,.058,.064,steel,'metal')
+ },height(-30,-141))
+ const rand=rng(924)
+ for(let i=-12;i<=12;i++){
+  const x=-29+i*1.14,z=-133+i*.59
+  for(let j=0;j<3;j++){
+   const v=z+j*1.31
+   ell(x,height(x,v)+.49,v,1.27,.72+rand()*.37,1.11,j===0?'#657b3d':'#536934','hedge','bush',rand())
+  }
+ }
+ for(const [x,z] of [[-44,-143],[-38,-150],[-26,-149],[-18,-143],[-14,-134],[-9,-143],[-5,-128],[1,-136],[7,-126],[10,-134],[15,-120]]){
+  const y=height(x,z)
+  tree(x,z,5.5+rand()*2.6,'pruned')
+  ell(x,y+.031,z,2.04,.126,1.45,'#a77958','ground','rock2',rand()*3)
+  ell(x+1.9,y+.16,z-.42,.56,.37,.48,'#918b7e','stone','rock2',rand()*3)
+ }
+ // 0878 河堤脚的一排树，以及其后的窄竹篱。沿跑道轴线排，逐点取地面。
+ const {x,z,angle}=trackSite
+ at(x,z,angle,()=>{
+  for(let v=-48;v<=60;v+=6)tree(42.8,v,5.9+rand()*1.39,'elaeocarpus')
+  for(let v=-52;v<=68;v+=1.7){
+   const [u,t]=pos(45.7,v),h=1.61+rand()*.8
+   ell(45.7,height(u,t)+h*.75,v,1.17,h,1.64,rand()<.46?'#748842':'#849a4d','hedge','bush',rand())
+  }
+ })
+}
 export function trackCorner(){
  fortressWall()
+ const state=W.rand
+ W.rand=rng(6191)
+ tree(-73.6,-139.6,10.6,'camphor')
+ tree(-69.8,-137.3,8.7,'camphor')
+ bendGarden()
+ W.rand=state
  W.part='水城古城墙 · 烽火台'
  const {x,z,angle,width:w,depth:d}=brickHouse
  at(x,z,angle,()=>{
-  // 台顶的树木与草丛避开梯口，独立取种。
-  const original=W.rand
-  W.rand=rng(6191)
-  at(0,0,0,()=>{
-   ell(-.4,-.08,-4.82,3.04,.316,2.47,'#717354','grass','rock2')
-   tree(-.47,-4.62,8.31,'camphor')
-   tree(-1.8,3.44,4.78)
-   for(let i=0;i<17;i++){
-    const u=R(-3.24,3.24),v=R(-6.61,6.61)
-    const z=v>-2.68&&v<1.62&&u>-2.7?(i%2?R(-4.32,-2.76):R(1.68,3.13)):v
-    ell(u,.045,z,R(.48,1.01),R(.091,.61),.82,i%2?'#728148':'#5b713e','hedge','bush')
-   }
-   ell(-2.21,.065,-.67,.8,.249,.712,'#6e7a43','hedge','bush')
-  },7.445)
-  W.rand=original
+  // 0897、0900 从上面能看到整个平顶，树冠来自台东的院墙边。
   const cut=1.18
   pad(0,0,w-.14,d-.14,.025,'#91897a','stone',cut)
   for(let side=0;side<4;side++)at(0,0,side*PI/2,()=>{
@@ -546,48 +751,64 @@ function tableTennis(){
  for(let i=0;i<22;i++)for(let j=0;j<6;j++)if((i+j)%2===0)pad(-130.641+i*1.338,-137.638+j*1.291,1.335,1.289,.123,'#e9dfcb','paving')
  exerciseYard()
  pad(-115.55,-137.7,32.1,22.46,.054,'#e1d5c4','paving')
- pad(-118.84,-158,24.41,32,.079,'#c2bdaa','stone',3)
- for(let row=0;row<5;row++)for(let col=0;col<5;col++){
-  if(col>4-row*.52)continue
-  const x=-127+4.42*col,z=-146.3-row*5.98
-  pingPong(x,z)
+ // 0032 斜拍，靠器械的两排各六张，向舞台依次收为五张和三张。
+ pad(-116.1,-156.3,29.6,28.6,.079,'#bdb9b2','concrete')
+ mark(-116.1,-156.3,29.6,28.6,'#b9b5ac',3)
+ for(const [row,count] of [6,6,5,3].entries()){
+  const z=-145.8-row*6.55
+  for(let col=0;col<count;col++){
+   const x=-127+4.25*col
+   pingPong(x,z)
+   mark(x,z,1.525,2.74,'#507bb0',3.3)
+  }
  }
 }
 export function sidelines(){
- // 校友圈出的独立大樟，树冠横跨球场边道。按卫星图约 26 米冠幅推演树干与分枝。
- W.part='篮球场东侧 · 大樟树'
- ancient(-73.32,-54.95,-.47,21.4,1.17,true,true)
+ // 从台阶向宿舍院墙望去，方坛在横路南边，树冠横跨路口。
+ W.part='篮球场东侧 · 大榕树'
+ ancient(courtBanyan.x,courtBanyan.z,-.47,21.4,1.17,true,true)
  W.part='篮球场东侧树列'
- for(const z of [-63.4,-72.1,-80.8,-89.2,-98.1,-106.6,-114.7]){
-  tree(-82.699,z,z< -91?6.9:11.65,z< -91?'elaeocarpus':'camphor')
-  planter(-82.699,z,2.237,2.47,.511)
+ for(const z of [-60.1,-72.1,-80.8,-89.2,-98.1,-106.6,-114.7]){
+  const x=courtRowX(z)
+  tree(x,z,z< -85?5.1:11.65,z< -85?'elaeocarpus':'camphor')
+  planter(x,z,2.237,2.47,.511)
  }
- for(let [x,z] of [[-150.37,-107.264],[-151.21,-81.351],[-119.957,-26.03]])bench(x,z,PI)
- // 航拍 00′54″ 至 00′56″，球场西侧长条形浅红色附房，前沿有低矮花池。
- W.part='篮球场西附房'
- at(-153.2,-48.348,PI/2,()=>{
-  const w=27.619,c='#d99b90'
-  floorWest()
-  function floorWest(){
-   wall(0,0,w,5.279,3.226,c,'cream')
-   mark(0,0,w,5.279,'#c68d80',4,.114)
-   box(0,3.295,0,w+.281,.232,5.653,'#e4b4a8','cream')
-   box(0,3.439,0,w-.315,.067,5.063,'#b6aca7','stone')
-   box(0,3.805,.297,w-6.1,.713,1.371,'#ba9b8b','cream')
-   box(0,4.263,.291,w-5.884,.224,1.693,'#ddd7ce','stone')
-   for(let s of [-1,1]){
-    wall(s*11.836,3.396,3.047,1.885,3.071,c,'cream')
-    box(s*11.836,3.162,3.563,3.501,.229,2.036,'#f3d2bd')
-    box(s*11.836,1.344,4.361,1.518,2.647,.074,'#744e45','wood')
-    box(s*11.836,1.379,4.42,.056,2.681,.044,'#bda998')
-   }
-   for(let i=-5;i<=5;i++){
-    box(i*1.681,2.218,2.672,1.145,.565,.084,'#624e47','glass')
-    box(i*1.681,2.211,2.754,.038,.566,.045,'#dca497')
-   }
-   wall(0,3.635,19.612,1.711,.312,'#bf8670')
-   hedge(0,3.615,19.312,1.397,.828,.19)
+ for(let [x,z] of [[-150.37,-107.264],[-151.21,-81.351]])bench(x,z,PI)
+ // 校友指认用途。0794、0796 露出粉墙转角和两端的浅色台阶，树下的门窗分格按原模型推算。
+ W.part='篮球场西侧 · 公厕'
+ const {x,z,width:w,depth:d,offset,landing}=courtWash
+ at(x,z,PI/2,()=>{
+  const c='#d6998b',f=d/2,toe=oldCourt.west-x
+  wall(0,0,w,d,3.21,c,'cream')
+  mark(0,0,w,d,'#c68d80',4,.114)
+  box(0,.26,0,w+.062,.52,d+.087,'#837973','stone')
+  box(0,3.295,0,w+.34,.232,d+.45,'#e1b6a5','cream')
+  box(0,3.439,0,w-.215,.067,d-.21,'#91867f','stone')
+  box(0,3.742,.297,w-6.1,.59,1.371,'#bf998b','cream')
+  box(0,4.084,.291,w-5.884,.155,1.693,'#dfd7ce','stone')
+  for(const side of [-1,1]){
+   const u=side*offset
+   pad(u,(f+toe)/2,landing,toe-f,.057,'#b6b6b0','concrete')
+   mark(u,(f+toe)/2,landing,toe-f,'#bebdb6',3)
+   // 两端各有一段折墙。门往里收，外面可走至檐下，不推断隔间方向。
+   wall(u+side*1.93,f+1.34,.207,2.71,2.78,c,'cream')
+   wall(u+side*.952,f+2.611,2.15,.187,2.78,c,'cream')
+   box(u,2.914,f+1.38,4.35,.213,3.07,'#e7c5b7','cream')
+   box(u+side*.74,1.214,f+.072,1.421,2.373,.126,'#414e4e','metal')
+   for(let j=-4;j<=4;j++)box(u+side*.74+j*.146,1.203,f+.153,.035,2.3,.06,'#697575','metal')
+   box(u-side*.62,1.869,f+.028,.416,.393,.062,'#485d5b')
+   sign('公厕',u-side*.62,1.866,f+.066,.335,.169,'#f2ede0','',0,'sans')
+   cyl(u+side*2.23,1.627,f+.083,.063,3.24,'#ad9e94','metal')
   }
+  for(let i=-4;i<=4;i++){
+   const u=i*1.756
+   box(u,2.232,f+.043,1.32,.647,.093,'#4c5858','glass')
+   for(const t of [-.65,0,.65])box(u+t,2.231,f+.102,.039,.676,.064,'#ccd1c7','metal')
+   for(const y of [1.916,2.55])box(u,y,f+.12,1.39,.061,.101,'#dedcd5','stone')
+  }
+  wall(0,f+1.079,16.32,1.53,.34,'#c69a87')
+  hedge(0,f+1.079,16.09,1.294,.77,.19)
+  pad(0,(f+toe)/2,16.58,toe-f,.028,'#877760','ground')
  })
 }
 
@@ -607,10 +828,9 @@ export function labGarden(){
   block(x,z,1.61*h,h*1.283,h)
  }
  // 篮球场东侧浓密的老树与阶梯。
- for(let [x,z,h] of [[-84.427,-42.865,13.928],[-87.389,-24.374,14.812],[-83.963,-34.261,14.557],[-83.675,-50.427,11.623],[-147.147,-27.104,11.97]]){
+ for(let [x,z,h] of [[courtRowX(-42.865),-42.865,13.928],[courtRowX(-34.261),-34.261,14.557],[courtRowX(-51.4),-51.4,11.623],[-147.147,-27.104,11.97]]){
   tree(x,z,h)
-  cyl(x,.197,z,.962,.191,'#bbb3a2','stone',1.04,14)
-  cyl(x,.304,z,.911,.042,'#889457','grass',.911,14)
+  roundBed(x,z,1.04,.111,.363,{width:.13,rim:'#bbb3a2',soil:'#889457',mat:'grass',segments:20})
  }
 }
 
@@ -619,20 +839,19 @@ export function labGarden(){
 export function canopyGroups(){
  W.part='道路与绿化'
  const camphors=[
-  // 西直道外两条绿带之间是浅色便道。白色格架下和乒乓台上不布树。
-  [-150,-234,10],[-145,-224,11],[-140,-214,12],[-135,-205,10],
-  [-131,-198,10],[-110,-181,11],[-107,-173,13],[-102,-164,12],
+  // 舞台北侧三排方池按俯拍定位，见 trackStage。
+  [-110,-181,11],[-107,-173,13],[-102,-164,12],
   [-101,-153,13],[-102,-144,12],[-100,-136,11],[-117,-137,11],
   [-128,-138,12],[-133,-148,11],[-131,-157,10],[-141,-132,13],
   [-72,-143,12],[-68.4,-139.8,12],[-71.6,-134.2,14],[-57,-131,11],[-64,-129,12],
-  // 球场西缘在中段向西突出，南侧树丛贴着附房向内回折。
+  // 球场西缘在中段向西突出，南侧树丛贴着公厕向内回折。
   [-150,-124,13],[-151,-115,13],[-152,-105,14],[-154,-96,13],[-155,-86,11],
-  [-157,-76,14],[-158,-67,13],[-154,-60,11],[-156,-50,14],[-155,-41,12],
-  [-154,-32,12],[-154,-22,12],[-153,-12,13],[-151,-6.8,13],[-149,8,13],[-144,18,12],
+  [-157,-76,14],[-158,-67,13],[-151.48,-55.47,13],[-151.68,-48.41,15],[-151.46,-41.72,14],
+  [-152.88,-32,12],[-154,-22,12],[-153,-12,13],[-151,-6.8,13],[-149,8,13],[-144,18,12],
   // 丽泽楼后两团树冠之间保留通向宿舍的纵向小路与东西向横道。
-  [-57,-49,12],[-51,-44,13],[-71,-35,12],[-62,-38,11],
-  [-33,-53,12],[-26,-52,11],[-18,-53,11],[-32,-44,14],[-23,-45,11],
-  [-15,-82.9,12],[-19,-110,12],[-13.2,-105.8,11],
+  [-51,-42,11],[-71,-35,12],[-62,-35,9],
+  [-33,-46,12],[-29,-41,11],[-22,-42,13],[-18.8,-39.72,9],
+  [-19,-110,12],[-13.2,-105.8,11],
   // 食堂东侧附房外树荫沿弯道向东门延伸。棚顶留孔的树归车棚模块管理。
   [59,-65.8,9.8],[88.6,-64,12],[95,-68,14],[97,-64,12],
   [105,-58,13],[112,-68,14],[114,-56,14],[122,-59,15],[129,-62,12],
@@ -640,25 +859,29 @@ export function canopyGroups(){
   [138.7,-34.95,12],[146.2,-32.9,13],[154.5,-29.6,12],[162.9,-27.7,13],[173,-26,13],[180,-23,11],
   // 第二实验楼前是开敞硬地，综合楼前的白线区域不补树。
   [-144,28,12],[-138,38,12],[-134,47,12],[-136,58,12],
-  [-73,29,13],[-73,42,14],[-73,53,12],[-67,46,12],[-65,54,11],
+  [-73,29,13],[-73,42,10.5],[-74,52,8.4],
   [-31,47,12],[-16,42,12],[3,44,11],[13,43,10],[36,43,10],[45,46,12],
-  [51,57,13],[60,51,12],[69,40,14],[79,35,14],[87,41,13],[97,46,12],
+  [51,57,13],[59.4,53.5,12],[71.9,48.6,14],[87.7,45.9,14],[95.6,28.5,10],[106.4,36.3,11],
   [108,19,14],[120,20,13],[136.83,22.35,10.4],[133,27,14],[136,36.7,13],[145,43,12],
   [145,4.9,10],[159,.46,8.65],[173,1.75,7.29]
  ]
- // 宿舍门前几株大树在院墙外，保留水泥树池和中间出入口。
- for(const [x,z,h] of [[-60,-53,14],[-52,-53,13]]){
-  tree(x,z,h,'camphor')
-  cyl(x,.21,z,1.58,.31,'#d3cfc2','stone',1.58,20)
-  cyl(x,.38,z,1.35,.053,'#7b745b','stone',1.35,20)
-  curb(x,z,1.56,.403)
+ // 靠球场的树冠来自西角大樟。临中轴的一株在全景里可见低处分叉与气根。
+ {
+  const x=-50.1,z=-50.61
+  tree(x,z,12.5,'banyan')
+  for(let j=0;j<6;j++){
+   const a=j*TAU/6,u=Math.cos(a),v=Math.sin(a)
+   beam([x+u*.37,.31,z+v*.37],[x+u*.72,2.64,z+v*.72],.167,'#635442','bark',7,.112)
+   beam([x+u*.72,2.64,z+v*.72],[x+u*2.19,4.61,z+v*2.19],.112,'#635442','bark',7,.068)
+  }
+  roundBed(x,z,1.58,.115,.462,{width:.206,soil:'#7b745b'})
+  curb(x,z,1.58,.462)
  }
- const banyans=[[-138,-141,11],[-75.4,-74,9],[-48,-51,9],[-16,-48,9],
-  [117,-31,11],[92,-63,10],[-29,43,11],[82,48,11],[151,33,9],
-  [73,61,11.7],[86,58,12.3],[101,53,12.8],[116,50,11.8]]
+ const banyans=[[-138,-141,11],[-75.4,-74,9],[-16,-48,9],
+  [117,-31,11],[92,-63,10],[-29,43,11],[99.8,43.4,11],[151,33,9],
+  [73,60.1,11.7],[86,57,12.3],[98,54.2,12.8],[109.4,51.5,11.8]]
  const elaeocarpus=[
-  // 直道西沿和河堤步道内侧的窄冠树列，按分段影像断开。
-  [-142,-241,7],[-139,-235,7],[-136,-229,7],[-133,-223,8],[-130,-217,8],[-127,-211,8],
+  // 河堤步道内侧的窄冠树列。
   [-66,-298.5,8],[-63,-295,8],[-60,-289,7],[-57,-283,8],[-54,-277,8],[-52,-272,13],
   [-49,-267,8],[-45,-259,8],[-41,-251,8],[-37,-243,8],[-33,-235,8],
   [-29,-227,7],[-25,-219,8],[-21,-211,8],[-17,-203,8],[-13,-195,8],
@@ -666,20 +889,21 @@ export function canopyGroups(){
   [11,-147,8],[15,-139,8],[20,-131,8],[25,-123,8],[31,-116,8],[39,-109,8],
   [46,-101,8],[55,-92,9],[64,-86,8],[80,-86.5,9],[91,-83,8],[109,-77,8],
   [123,-73,8],[136,-68,8],[149,-63,8],[163,-59,8],[176,-56,8],
-  [-133,43,8],[-87,43,8],[-16,-39,7],[-16,-32,7],
-  [52,67,8],[63,65,8]
+  [-133,43,8],[-87,43,8],[-14,-40,7],[-9.26,-35,7],
+  [56.3,62,8],[63,62.4,8]
  ]
  const avenue=[
   [-141,10.5,13],[-132,10.2,11],[-122,9.6,12],[-112,10.2,11],[-103,9.4,12],[-93.2,10.8,13],
-  [-70,10,13],[-62,11,14],[-53,11.8,13],[-34,10.5,13],[-25,11.6,14],[-16,10,13],
-  [5,11,11.95],[13,10.5,10.52],[23,10,11.431],[33,11,11.62],[44,10,11.74],[53,9,12],
+  [-70,10,13],[-62,11,14],[-53,11.8,13],[-34,10.5,13],[-26,12.4,12.8],[-12.16,7.63,8.8],
+  [6.39,9.98,8.9],[13,10.5,10.52],[23,10,11.431],[33,11,11.62],[44,10,11.74],[53,9,12],
   [63,9.4,13],[72,9,12],[...tallMagnolia,19],[92,9.1,13],[103,9.8,13],[113,9.3,11]
  ]
  for(const [x,z,h] of avenue){
-  const large=x===5
+  const large=x===6.39
   // 第一实验楼步道口留住树干，只把树池西边退到步道外。
-  if(x===113)planter(x+.32,z,3.26,3.56,.32,0,false)
-  else planter(x,z,large?6:3.9,large?4.67:3.56,.32,0,false)
+  if(x===-12.16)planter(x,z,2.41,2.68,1.2,0,false)
+  else if(x===113)planter(x+.32,z,3.26,3.56,.32,0,false)
+  else planter(x,z,large?3.6:3.9,large?2.74:3.56,.32,0,false)
   if(x===tallMagnolia[0])magnolia(x,z)
   else tree(x,z,h,large?'old':'camphor')
  }
@@ -688,34 +912,43 @@ export function canopyGroups(){
  // 光华楼对面的行道树在硬地上有分开的浅灰石池，池间保留步道。
  for(const [x,z] of W.trees){
   if(x< -143||x> -85||z<8||z>12)continue
-  pad(x,z,3.53,3.16,.321,'#c4c2b4','stone',.16)
-  pad(x,z,3.18,2.81,.335,'#8a7c5e','stone',.08)
-  block(x,z,3.48,3.1,.321)
+  squareBed(x,z,3.53,3.16,.112,.392,{width:.17,radius:.19,rim:'#c4c2b4',soil:'#8a7c5e'})
+  block(x,z,3.53,3.16,.392)
  }
  for(const [x,z,h] of camphors)tree(x,z,h,'camphor')
- // 宿舍楼 2 向食堂回望，树根在圆池里，树旁立牌。池心沿用院内樟树的坐标。
- const yardTree=W.trees.find(([x,z])=>Math.hypot(x+15,z+82.9)<.1)
+ westGrove()
+ // 外圈浅色铺砖与草坪齐地，只有中央树池挡路。
+ // 0864 院心樟树拍摄时已经修枝，仅此处按校友记忆恢复高冠。
+ const gardenState=W.rand
+ W.rand=rng(864)
+ tree(yardLawn.x,yardLawn.z,16.4,'camphor',0,true)
+ W.rand=gardenState
+ const yardTree=W.trees.find(([x,z])=>Math.hypot(x-yardLawn.x,z-yardLawn.z)<.1)
  if(yardTree){
-  const [x,z]=yardTree
-  cyl(x,.208,z,1.63,.291,'#b0aba0','stone',1.63,32)
-  cyl(x,.368,z,1.68,.097,'#dbd6c7','stone',1.68,32)
-  cyl(x,.418,z,1.52,.021,'#849461','grass',1.52,32)
+  const [x,z]=yardTree,{r}=yardLawn
+  cyl(x,.11,z,r,.052,'#c6c2b8','paving',r,72)
+  cyl(x,.14,z,r-1.24,.026,'#73924f','grass',r-1.24,72)
+  for(let k=0;k<72;k++)at(x,z,k*TAU/72,()=>box(0,.14,r-.61,.024,.008,1.216,'#9a978f','stone'))
+  mark(x,z,2*r,2*r,'#cecabf',3,r)
+  mark(x,z,2*r-2.48,2*r-2.48,'#8fa668',3.1,r-1.24)
+  const top=.153+.38
+  roundBed(x,z,1.68,.153,top,{soil:'#849461',mat:'grass',width:.16})
   const ring=arc(x,z,2.29,0,TAU,48)
-  strip(ring,.103,.119,'#f5f2e6','line',false)
+  strip(ring,.103,.162,'#f5f2e6','line',false)
   at(x+1.12,z+.5,-.74,()=>{
    box(0,.779,0,.059,.841,.059,'#8a5733')
    box(0,1.19,0,.491,.287,.051,'#834e31')
    box(0,1.19,.031,.424,.231,.018,'#c2a26e')
   })
-  cyl(x,.832,z,.579,.843,'#d1cfc0','bark',.477,16)
   box(x,1.718,z+.441,.241,.363,.051,'#578572')
   for(let i=0;i<4;i++)box(x,1.808-i*.057,z+.471,.166,.018,.016,'#f0ead4')
-  curb(x,z,1.62,.406)
+  curb(x,z,1.68,top)
   mark(x,z,3.32,3.32,'#939563',3,1.66)
  }
  for(const [x,z,h] of banyans)tree(x,z,h,'banyan')
  for(const [x,z,h] of elaeocarpus)tree(x,z,h,'elaeocarpus')
  avenueFlowers()
+ libraryEastGarden()
 }
 
 function avenueSign(title,x,z,angle,lines){

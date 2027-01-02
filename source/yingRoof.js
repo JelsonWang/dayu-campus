@@ -1,6 +1,21 @@
 // 保留旧楼的平屋顶与低女儿墙，只有东端梯井挖空，屋面和楼梯间共用一道落地门洞。
 import {box,beam,at,sign} from './world.js'
 const tile='#efeee8',trim='#dcdbd2',paint='#537066',steel='#b6bebe'
+// 0828、0146：东梯通屋面，西侧主屋面只有低分隔墙和靠南的管道架。
+export function roofEdge(b){
+ const {left,right,N,F}=b,{top:y,split:x,partitionEnd:end}=b.roof
+ box(x,y+.36,(end+N)/2,.204,.72,end-N,'#b0ada4','stone')
+ box(x,y+.739,(end+N)/2,.236,.044,end-N,'#909087','stone')
+ for(const u of [left,right])box(u,y+.481,b.z,.214,.97,b.d,'#b8b5ad','cream')
+ box(b.x,y+.492,N,b.width,1.002,.239,'#b9b7b0','cream')
+ for(const u of [left+.52,left+3.14,left+6.87,...Array.from({length:10},(_,i)=>left+10+i*4.17)]){
+  box(u,y+.054,b.z,.033,.02,b.d-.14,'#666863','tar')
+ }
+ for(const v of [F-.33,F-.83]){
+  box((left+3+x)/2,y+.661,v,x-left-3,.063,.079,'#b3b6b4','metal')
+  for(let a=left+3;a<x;a+=4.1)box(a,y+.326,v,.055,.654,.069,steel,'metal')
+ }
+}
 export function roofHouse(b){
  const {s,top:y,door,front,width,height}=b.roof
  const {l,r,x,w}=s

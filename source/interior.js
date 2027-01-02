@@ -75,7 +75,21 @@ function boardAndLight(b,r,variant,seed){
  box(L+1.05,.993,.12,.073,.151,1.57,'#a67448','wood')
  box(L+1.576,.59,.12,.022,.485,1.19,'#b08056','wood')
  box(L+.183,1.734,0,.143,1.75,5.71,'#80714a','wood')
- for(let i=0;i<4;i++){
+ // 《教室一、二》可见中央屏和两侧推拉绿板，具体班号不明。
+ // 仅在原本显示校名的那组教室示意开屏，整面板书仍在原来的 .308 米平面上。
+ if(b.id==='ying'&&r.kind==='C'&&variant===2){
+  const panel=2.13
+  box(L+.261,1.74,0,.028,1.596,5.545,'#38675c','board')
+  box(L+.277,1.78,0,.019,1.349,panel+.106,'#262b2d','metal')
+  box(L+.289,1.79,0,.011,1.198,panel,'#26353b')
+  box(L+.29,1.149,0,.012,.061,panel+.08,'#999c96','metal')
+  box(L+.298,1.15,-.83,.007,.016,.02,'#a1cf81','light')
+  for(const k of [-1,1]){
+   box(L+.28,1.74,k*1.961,.044,1.568,1.606,'#315e51','board')
+   box(L+.288,1.74,k*1.147,.03,1.601,.044,'#ab966d','metal')
+   box(L+.287,1.74+k*.8,0,.028,.036,5.615,'#c4ab7d','metal')
+  }
+ }else for(let i=0;i<4;i++){
    box(L+.264,1.74,(i-1.5)*1.391,.05,1.596,1.369,i%2?'#26504a':'#285249','board')
    if(i<3)box(L+.30,1.74,(i-1)*1.391,.035,1.61,.025,'#bfad82','metal')
  }
@@ -207,8 +221,9 @@ export function classroom(b,r,f){
   sign('静能生慧勤能补拙'[j],L+.223,y+2.777,z+(3.5-j)*.428+.319*Math.sign(3.5-j),.213,.21,'#f6dfa5','',PI/2,'kai')
  }
  if(variant===2){
-   sign('大 余 中 学',L+.307,y+1.884,z,2.337,.379,'#e8eee0','',PI/2)
-   sign('怀 朴 寻 道     守 正 出 新',L+.307,y+1.387,z,2.713,.204,'#e3dfa8','',PI/2,'kai')
+   const screen=b.id==='ying'
+   sign('大 余 中 学',L+.307,y+(screen?1.93:1.884),z,screen?1.612:2.337,screen?.282:.379,'#e8eee0','',PI/2)
+   sign('怀 朴 寻 道     守 正 出 新',L+.307,y+(screen?1.528:1.387),z,screen?1.834:2.713,screen?.136:.204,'#e3dfa8','',PI/2,'kai')
  }else if(variant!==3){
    const lines=variant===0?[
     ['语 文','背诵课文','整理笔记','预习新课'],['数 学','函数与导数','完成练习','订正错题'],['英 语','单词听写','阅读训练','周练一份'],['物 理','复习电场','整理实验','习题三、四']
@@ -287,7 +302,10 @@ export function stacks(b,r,f){
  const mid=desk/2+.157
  // 阅览室六跨共用一套实例。将桌、架和碰撞一起向室内退，给东梯间的墙体留出厚度。
  const x=Math.min(r.x,r.r-.21-shelfWidth/2-shelf),z=r.cz,y=b.y(f)
- repeat(b.id+'-阅览桌',x,y,z,()=>{
+ // 阅览室全景可见窗边高架、中央低柜及吊装线槽，六跨之间留通道。
+ const low=r.index===2||r.index===3
+ const levels=low?2:6,top=.14+.42*levels
+ repeat(b.id+'-'+levels+'层-阅览桌',x,y,z,()=>{
    const random=rng(485)
    for(let j of [-1,1]){
     const d=j*row
@@ -305,13 +323,38 @@ export function stacks(b,r,f){
     for(let i=0;i<5;i++)box(-2.3+i*1.145,.83,d+random()*.43,.329,.077,.26,pages[i])
    }
    const u=shelf
-   box(u,1.15,0,.45,2.299,shelfLength-.132,'#c8a377','wood')
-   for(let k=0;k<5;k++){
+   box(u,top/2,0,.29,top,shelfLength-.132,'#d3b586','wood')
+   box(u,top+.027,0,.825,.054,shelfLength,'#e3cca3','wood')
+   for(let k=0;k<levels;k++){
     box(u,.14+.42*k,0,.8,.073,shelfLength,'#e4c99a','wood')
-    for(let s of [-1,1])for(let i=0;i<38;i++)box(u+s*.29,.33+k*.42,(i-18.5)*shelfLength/38,.209,.219+random()*.127,.125,pages[Math.floor(random()*pages.length)])
+    for(let s of [-1,1])for(let i=0;i<56;i++){
+      if((i+3*k)%19===0||low&&i%14>9)continue
+      const v=(i-27.5)*shelfLength/56,h=.233+random()*.095
+      box(u+s*.266,.178+k*.42+h/2,v,.202,h,.087,pages[Math.floor(random()*pages.length)])
+      if(i%3===1)box(u+s*.371,.249+k*.42,v,.012,.038,.076,'#f2efe2')
+    }
     for(let z of [-2.54,-1.27,0,1.27,2.54])box(u,.339+.42*k,z,.811,.429,.066,'#c18e61','wood')
    }
+   if(low){
+    cyl(u,top+.189,0,.132,.264,'#676457','stone',.094,10)
+    for(let i=0;i<7;i++){
+     const a=i*TAU/7
+     beam([u,top+.282,0],[u+.19*Math.cos(a),top+.58,.19*Math.sin(a)],.011,'#576b39','flat',5)
+     ell(u+.19*Math.cos(a),top+.57,.19*Math.sin(a),.126,.048,.069,'#617e47','hedge','ball',a)
+    }
+   }
  })
+ const lightY=y+b.H-.49
+ for(const s of [-1,1]){
+  box(r.x,lightY,s*.14+z,r.w,.111,.041,'#42494a','metal')
+  for(const k of [-1,1]){
+   cyl(r.x+k*r.w*.34,lightY+.152,s*.14+z,.012,.315,'#606467','metal',.012,6)
+   cyl(r.x+k*r.w*.27,lightY-.035,s*1.04+z,.086,.138,'#f4f0e9','metal')
+   cyl(r.x+k*r.w*.27,lightY-.109,s*1.04+z,.071,.014,'#fffef3','tube')
+  }
+  box(r.x,lightY+.02,z+s*1.04,r.w,.047,.054,'#d6d2c7','metal')
+ }
+ box(r.x,lightY+.017,z,r.w,.04,.271,'#6f7471','metal')
  for(let j of [-1,1])barrier(b,f,x,z+j*row,2*mid+desk+.012,2.598)
  barrier(b,f,x+shelf,z,shelfWidth,shelfLength)
 }

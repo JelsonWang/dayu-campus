@@ -23,7 +23,7 @@ SVG 画布 1120 × 1584，文字可编辑。PNG 为 1680 × 2376 像素，已排
 - places 和 places.csv 包含两校区 43 个常用地点。x、z 标示地点中心，vx、vz 是站位，tx、tz 是看向的位置。pitch 是俯仰角，单位为弧度。地图上的两位数只对应当张图的索引。跨文件关联使用校区和地点 id。
 - buildings、levels、rooms 与 rooms.csv 包含 13 栋楼的 292 条房间记录。floor、index 从 1 起算，unit 为模型房号，kind 为房间类型码，open 表示模型是否开放，cx、cz 为中心，width 为开间，boardX 为黑板所在的 X 坐标。具体年份的班级分布可参考[房间标注](https://dayucampus.github.io/dayu-campus/rooms.html)。
 - plan 按 layer 从小到大绘制。带 pts 的记录若有 w，就按宽度 w 画折线，否则画多边形。矩形用中心 x=[X,Z]、宽 w、深 d、圆角 round 绘制，在屏幕坐标中旋转 −r 弧度。paint 为原始颜色。trees 中每项为 [X,Z,树冠尺寸参数]。covers 是井盖中心和铺装顶高，物品每次进入页面时另行分配。
-- viewpoints 对应 159 处取景。walk 或竖屏 portrait 为 [X,Z,水平转角,俯仰角,视场角]。level 为站位地面高度，常规眼高 1.685 米。air 为 [相机 X,相机 Z,水平转角,俯仰角,眼高基准面的高度,视场角]，pivot 为环绕中心高度。wall 为真时改用 [目标 X,目标 Z,水平转角,俯视角,距离,视场角]，窄屏适配见 rampartGuide.js。转角和俯仰角用弧度，视场角用度。room 为 [楼栋,楼层,房间序号,走廊 X,朝向]，尾项可省。poi 引用地点。party、night、dusk 分别标记活动、夜间和黄昏取景。
+- viewpoints 对应 160 处取景。walk 或竖屏 portrait 为 [X,Z,水平转角,俯仰角,视场角]。level 为站位地面高度，常规眼高 1.685 米。air 为 [相机 X,相机 Z,水平转角,俯仰角,眼高基准面的高度,视场角]，pivot 为环绕中心高度。wall 为真时改用 [目标 X,目标 Z,水平转角,俯视角,距离,视场角]，窄屏适配见 rampartGuide.js。转角和俯仰角用弧度，视场角用度。room 为 [楼栋,楼层,房间序号,走廊 X,朝向]，尾项可省。poi 引用地点。party、night、dusk 分别标记活动、夜间和黄昏取景。
 - daylight.json 采用 dayu.light.1。keys 为分时配色，samples 包含每座校园一年中第 80、172、266、355 日每个整点的光影。minute、rise、set 以当日零点起的分钟数表示。sun 是太阳方向，direction 是主光源方向。颜色为十六进制 RGB。漫游以设备当地钟表时间驱动校园的季节光照，日照时长按大余纬度近似计算。
 - daylight.json 的 palettes 列出八种霞光的高空、地平线、受光云边与阳光色值，seasons 保存四个代表日的叶色系数。zones 按校区给出 23 处灯光分区的中心、半径及 0 到 1 之间的相对亮度。图面颜色与漫游共用 nightZones.js 的预设，数值仅描述游戏里的灯光。
 - 两份 CSV 采用 UTF-8，带字节顺序标记。用表格软件打开时，房号列可以按文本读入。

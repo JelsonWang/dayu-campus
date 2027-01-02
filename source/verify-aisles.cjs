@@ -5,6 +5,8 @@ run(async({page,call,shot})=>{
   const {buildings,w,route3}=art.session()
   const b=buildings.find(k=>k.id==='ying'),rooms=b.levels[0].rooms.filter(r=>r.kind==='R')
   if(rooms.length!==6)throw Error('C101 六个开间')
+  const heights=w.batches['box:wood'].filter(([,s])=>Math.abs(s[0]-.825)<.001&&Math.abs(s[2]-5.18)<.001).map(([p])=>p[1]-b.y(0))
+  if(!heights.some(h=>Math.abs(h-1.007)<.005)||!heights.some(h=>Math.abs(h-2.687)<.005))throw Error('阅览室中间矮柜与两侧高架高度')
   const walk=path=>{
    art.view(...path[0].slice(0,2),0)
    const {moveBy,foot}=art.session()
@@ -67,7 +69,7 @@ run(async({page,call,shot})=>{
    if(here?.r!==r)throw Error('窗边未纳入阅览室')
    if(art.session().inspectFloor(w,r.x,b.hall,b.y(1))?.r)throw Error('二层走廊封闭')
   }
-  for(let x=b.terrace.right;x<b.stairs[1].l;x+=.11){
+  for(let x=b.left+.17;x<b.stairs[1].l;x+=.11){
    if(x>b.stairs[0].l&&x<b.stairs[0].r)continue
    if(Math.abs(Math.abs(x-b.x)-2.149)>.86&&w.walk(x,b.F,.21))throw Error('窗墙有缺口 '+x)
   }
@@ -89,8 +91,10 @@ run(async({page,call,shot})=>{
     walk(path)
    }
   }
-  // 打饭区两桌之间 57 cm 的空隙和教室课桌间的三条纵向过道。
+  // 食堂西区接桌、东侧蓝凳间的通道和教室课桌间的三条纵向过道。
   walk([[7.56,-75],[7.56,-64]])
+  walk([[13.43,-76.6],[13.43,-63.78]])
+  walk([[28.625,-69.34],[41.94,-69.34]])
   const a=buildings.find(k=>k.id==='guang').levels[0].rooms[0]
   for(const offset of [-2.094,0,2.094])walk([[a.x-2.3,a.cz+offset],[a.x+2.55,a.cz+offset]])
   return [rooms[1].x-2.9,rooms[1].cz+3.86]

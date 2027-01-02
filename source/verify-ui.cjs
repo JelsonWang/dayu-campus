@@ -89,7 +89,7 @@ async function browserTest(){
   }
   let keys=await page.locator('#list button').evaluateAll(a=>a.map(b=>[b.dataset.key,b.childNodes[1].textContent]))
   assert.equal(keys.length,id==='old'?27:19)
-  if(id==='new')for(const k of ['pool','farm'])assert(keys.some(([key])=>key===k),k)
+  if(id==='new')for(const key of ['pool','farm'])assert.equal(keys.filter(([k])=>k===key).length,1)
   assert.equal(keys.filter(([key])=>key==='inkstone').length,id==='old'?1:0)
   for(let [key,name] of keys){
     await press('m');await visible('#atlas')

@@ -15,22 +15,41 @@ run(async({page,call,click,shot,wait})=>{
   await page.waitForSelector('#travel[hidden]',{state:'attached',timeout:70000})
   await wait(150)
  }
- const sidewalk=async(x,z,angle,finish)=>{
+ const sidewalk=async(x,z,angle,finish,base=0)=>{
   await call('view',x,z,angle,-.22)
-  assert.equal((await pose()).level,0)
+  assert.equal((await pose()).level,base)
   await go('w',finish)
-  assert.equal((await pose()).level,.3)
+  assert.equal((await pose()).level,0)
  }
  const entry=await pose()
  assert(Math.abs(entry.x-82.75)<.01&&Math.abs(entry.z-28.62)<.01)
- assert(Math.abs(entry.level-.611)<.001)
+ assert(Math.abs(entry.level-.311)<.001)
  await shot('lab-doorway')
+ // 保留原有一实地点编号。检查桌面和窄屏俯瞰的点选、卡片、进入落点。
+ await call('fly',14,-45,.43,.77,414)
+ for(const [width,height] of [[390,844],[1024,670]]){
+  await page.setViewportSize({width,height})
+  await call('still')
+  await page.locator('.pin[data-id="lab1"]').waitFor({state:'visible',timeout:6000})
+ }
+ await page.locator('.pin[data-id="lab1"]').click()
+ assert.equal(await page.locator('#cardName').textContent(),'第一实验楼')
+ await click('go')
+ await page.waitForSelector('body.walking')
+ await wait(1200)
+ assert(Math.abs((await pose()).x-78.95)<.02)
+ console.log('PASS 高空俯瞰点选第一实验楼，进入前坪')
  await sidewalk(53.13,30,-Math.PI/2,()=>art.session().foot.x>55.4)
  await go('s',()=>art.session().foot.x<53.6)
  assert.equal((await pose()).level,0)
+ await call('view',52.5,70.43,-Math.PI/2+.171,-.22)
+ await go('w',()=>art.session().foot.x>62.6)
+ assert.equal((await pose()).level,0)
+ await go('s',()=>art.session().foot.x<53.86)
+ assert.equal((await pose()).level,0)
  await sidewalk(114,31,Math.PI/2,()=>art.session().foot.x<110.3)
- await sidewalk(90,53.3,0,()=>art.session().foot.z<47.2)
- console.log('PASS 从西、东、南三面直接跨上前坪，西侧台沿贴齐楼角')
+ await sidewalk(90,61.1,0,()=>art.session().foot.z<57.6)
+ console.log('PASS 西南角双向平走，西、东、南三侧与前坪接平')
  // 从主干道走进两侧铺砖之间的小路，中途不能踩上台基或被花坛卡住。
  await call('view',109.64,5.21,-Math.PI+Math.atan(3.21/27.75),-.24)
  await go('w',()=>art.session().foot.z>21)
@@ -55,7 +74,7 @@ run(async({page,call,click,shot,wait})=>{
  await call('view',81.12,27.91,0,-.04)
  await go('ArrowUp',()=>art.session().foot.z<20.4)
  assert.match(await loc(),/第一实验楼 · 一层 · 梯下穿廊/)
- assert(Math.abs((await pose()).level-.473)<.01)
+ assert(Math.abs((await pose()).level-.173)<.01)
  await shot('lab-passage')
  await go('w',()=>art.session().foot.z<11.5)
  await call('look',Math.PI)
@@ -64,7 +83,7 @@ run(async({page,call,click,shot,wait})=>{
  // 贴着西端门洞从小路进入，检查门洞和外墙的实际通行边界。
  await call('view',53,24.8,-Math.PI/2,0)
  await go('w',()=>art.session().foot.x>55.55)
- assert(Math.abs((await pose()).level-.473)<.01)
+ assert(Math.abs((await pose()).level-.173)<.01)
  await shot('lab-west-bars')
  await go('s',()=>art.session().foot.x<53.3)
  const limits=await page.evaluate(()=>{
@@ -84,7 +103,7 @@ run(async({page,call,click,shot,wait})=>{
    for(let x=l;x<r;x+=.08)if(pass(x,b.F-.17))return false
    return true
   }
-  return [across,[1,2].map(f=>pass(b.left+.02,b.hall,f)),free(53,b.right-.31,b.hall),
+  return [across,[1,2].map(f=>pass(b.left+.02,b.hall,f)),free(53,b.right-.36,b.hall),
    closed(b.left,77.1),closed(87.3,b.right),pass(82.84,b.F)]
  })
  assert.deepEqual(limits,[[false,true,true,false],[false,false],true,true,true,true])
@@ -102,7 +121,7 @@ run(async({page,call,click,shot,wait})=>{
  await arrive()
  const top=await pose()
  assert.equal(top.loc,'第一实验楼 · 四层 · 走廊')
- assert(Math.abs(top.level-11.993)<.01)
+ assert(Math.abs(top.level-11.693)<.01)
  assert(await page.locator('#upOne').isDisabled())
  await shot('lab-top')
  await click('downOne')
@@ -120,12 +139,12 @@ run(async({page,call,click,shot,wait})=>{
  for(const f of [2,3,4]){
   await call('jump','lab1',f)
   const [east,h]=await walk(45)
-  assert(east>89.8&&east<90.5)
-  const [west,end]=await walk(-45)
+  assert(east>103&&east<103.65)
+  const [west,end]=await walk(-55)
   assert(f===4?west>80&&west<81:west<55&&west>53)
   assert.equal(h,end)
-  assert(Math.abs(h-(.473+3.84*(f-1)))<.01)
+  assert(Math.abs(h-(.173+3.84*(f-1)))<.01)
  }
  assert.deepEqual(errors,[])
- console.log('PASS 二、三层连通西段，四层只通东段，外廊端墙有效')
+ console.log('PASS 二、三层连通西段，四层只通东段，可从西向宽门进入东端大教室')
 },{width:1024,height:670,hash:'#old/lab1/entry'}).catch(e=>{console.error(e);process.exitCode=1})

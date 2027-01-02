@@ -1,7 +1,7 @@
 import {indoor} from './bounce.js'
 import * as T from 'three'
 import {clamp,rng,TAU,flagCourt} from './data.js'
-const keys=new Set(['cream','worn','block','brick','paving','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','stainless','paint','bark','pebble','board','brass'])
+const keys=new Set(['cream','worn','block','brick','paving','concrete','asphalt','grass','ground','sport','stone','flat','trim','wood','floor','water','glass','lampglass','canopy','hedge','metal','stainless','paint','bark','pebble','board','brass'])
 // 动态人物的衣物、头发和皮肤共用一盏室内补光。只在人物创建时挂接一次，
 // 切校区时沿用同一个强度值，不在材质上保留旧校区的纹理或着色器。
 const actors=new WeakMap()
@@ -82,9 +82,9 @@ export function lightfield(w){
   const nightOnly=tile||['books','blade','galleryTile','yingTile','strips'].includes(k)
   if(!nightOnly&&!keys.has(k))return
   let on=m.onBeforeCompile,prev=m.customProgramCacheKey()
-  const lawn=k==='grass'||k==='canopy'||k==='hedge',ground=['floor','paving','asphalt','grass','stone','sport','ground'].includes(k),window=k==='glass'||k==='lampglass'
+  const lawn=k==='grass'||k==='canopy'||k==='hedge',ground=['floor','paving','concrete','asphalt','grass','stone','sport','ground'].includes(k),window=k==='glass'||k==='lampglass'
   const atGrade=ground&&!['floor','stone'].includes(k)
-  const interior=!lawn&&!['water','sport','asphalt','ground','paving','bark','pebble'].includes(k)
+  const interior=!lawn&&!['water','sport','concrete','asphalt','ground','paving','bark','pebble'].includes(k)
   m.onBeforeCompile=function(shader,r){
     on.call(this,shader,r)
     shader.uniforms.lightfield={value:map};shader.uniforms.deskMap={value:rooms.texture}

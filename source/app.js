@@ -11,6 +11,7 @@ import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './d
 import {use,prepareWorld} from './world.js'
 import {groundBase} from './landscape.js'
 import {oldSite} from './old.js'
+import {diningPassage} from './diningPlan.js'
 import {placementNote} from './rooms/homerooms.js'
 import {newSite} from './new.js'
 import {ceremonyTitle} from './ceremonyPlan.js'
@@ -26,7 +27,7 @@ import {lastLevel,roofPose} from './yingRoofPlan.js'
 import {roleAccess,wrongSide,washSide,washNames,washApproach,stallAt,stallSeat} from './washroomPlan.js'
 import {galleryDestinations,galleryName,officePassage,skyFloor} from './skyway.js'
 import {leafSteps} from './leafSound.js'
-import {route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
+import {stairFlight,route3,inPassage,stepY,floorY,wingAt,inspectFloor,roomRay} from './storey.js'
 import {seatNear,roomPose,hallPose,floorLabel,roomByExam} from './decks.js'
 import {shots,reviewShots} from './viewpoints.js'
 import {pictureOf,resetGallery} from './people/gallery.js'
@@ -49,7 +50,7 @@ import {footballControls} from './football.js'
 import {paperControls} from './paperGame.js'
 import {canFly,flyBy,touchdown,flightCode} from './freeFlight.js'
 import {coverSearch} from './coverSearch.js'
-import {penaltyPose,stadiumField} from './penalty.js'
+import {penaltyPose,schoolField,stadiumField} from './penalty.js'
 import {letterDesk} from './community/desk.js'
 import {pickPrint} from './postcards/rack.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
@@ -621,19 +622,20 @@ async function loadSite(id,opening=null,resume=null,ride=null){
   if(viewer&&!opening&&(admission?.first||resume&&!resumed))jump(points.get(c.id==='old'?'east':'main'),false)
   if(opening&&viewer){
    let [block,f,unit,arrival]=opening.split('/'),b=w.buildings.find(k=>k.id===block)
+   if(b?.dining&&f==='5')f=String(b.n) // 旧版把屋顶计为第五层，旧直达链接落到最高可达层。
    const exam=id==='old'&&block==='exam'?roomByExam(+f):null
    if(exam){arrival=unit;b=exam.b;f=exam.f+1;unit=exam.r.index+1}
    const code=block==='code'&&byCode(f)
    if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
    else if(block==='post')jump(mailboxPose(c.id,f),false)
-   else if(id==='old'&&opening==='track/penalty')jump({...points.get(block),...penaltyPose()},false)
+   else if(id==='old'&&block==='track'&&f==='penalty')jump({...points.get(block),...penaltyPose(schoolField,unit==='north'?-1:1)},false)
    else if(id==='new'&&block==='sports'&&f==='penalty')jump({...points.get(block),...penaltyPose(stadiumField,unit==='north'?-1:1)},false)
-   else if(b?.lab&&f==='entry')jump({...points.get(block),vx:b.x+.57,vz:b.F+2.75,tx:b.x-.24,tz:b.T,pitch:-.042},false)
+   else if(b?.id==='lab1'&&f==='entry')jump({...points.get(block),vx:b.x+.57,vz:b.F+2.75,tx:b.x-.24,tz:b.T,pitch:-.042},false)
    else if(block==='view')positionShot(f,false)
    else if(block==='walk'&&id==='old'&&Object.prototype.hasOwnProperty.call(campusWalks,f))startWalk(f,unit)
    else if(id==='new'&&block==='office'&&+f===skyFloor+1)jump(officePassage(w),false)
    else if(b&&b.levels[+f-1]){
-    let r=b.levels[f-1].cells.find(o=>(o.open||b.modern&&o.kind==='W')&&o.index+1===+unit)
+    let r=b.levels[f-1].cells.find(o=>(o.open||b.modern&&o.kind==='W')&&(o.index+1===+unit||o.slots?.includes(+unit-1)))
     const east=b.id==='ying'&&+f===5&&unit==='east'
     const gallery=galleryDestinations(w,b,f-1).find(p=>p.key===unit)
     const dest=gallery||(r?.kind==='W'?washApproach(w,b,f-1,r):r?roomPose(b,f-1,r):hallPose(b,f-1,east?b.stairs[1].x:b.x))
@@ -1667,7 +1669,7 @@ function syncLevel(){
   return label
  }
  if(!a)return ''
- let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z,foot.level)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
+ let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z,foot.level)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.dining?diningPassage(a.b,a.f,foot.x,foot.z):a.b.interior?'内廊':'走廊')
  const level=f=>f===a.b.n?'屋面':floorLabel(f)
  let name=a.b.name+' · '+level(a.f)+(a.s?'至'+level(a.f+1):'')+(a.roof?'':' · '+room)
  if(el('locationText').textContent!==name)set('locationText',name)
@@ -1682,7 +1684,7 @@ function adjacentLevel(dir){
  if(n<0||n>lastLevel(b))return
  if(n===b.n)return routeTo(null,roofPose(b))
  if(a.roof)s=b.roof.s
- s=s||b.stairs.slice().sort((p,q)=>Math.abs(p.x-foot.x)-Math.abs(q.x-foot.x))[0]
+ s=s||b.stairs.filter(s=>(s.minFloor??0)<=Math.min(f,n)).sort((p,q)=>Math.abs(p.x-foot.x)-Math.abs(q.x-foot.x))[0]
  routeTo(null,hallPose(b,n,s.x,s.x>=b.x?-1:1))
 }
 async function travelTo(site,position){
@@ -1701,7 +1703,7 @@ function findCode(){
  el('levels').close()
  travelTo(code.building.site,()=>{
   const info=cellInfo(w,code)
-  const label=info?.r.kind==='W'?info.b.modern?info.r.label+'入口':(!info.f?'一楼均为女厕':(washNames[w.washStyle]||'卫生间')+'入口'):code.b==='F'?'馆内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
+  const label=info?.r.kind==='W'?info.b.modern?info.r.label+'入口':(!info.f?'一楼均为女厕':(washNames[w.washStyle]||'卫生间')+'入口'):code.b==='F'?'馆内':info?.b.lab?info.r.label+'内':info?info.r.kind==='O'?'办公室内':info.r.open?'教室内':'门口':'附近地标'
   const name=companions?.usage(code.id)
   toast([code.id,code.building.name,name,label].filter(Boolean).join(' · '),3000)
   return arrive(w,code)
@@ -1752,7 +1754,15 @@ function targetCell(){
   let q=hallPose(b,fPick,x,x>b.x?-1:1)
   if(r){
    q.name=b.name+' · '+floorLabel(fPick)+r.label+'口'
-   if(r.entry&&fPick===0){
+   if(b.tower){
+    const path=stairFlight(b,r,Math.min(fPick,b.n-2))
+    const down=fPick===b.n-1
+    ;[q.vx,q.vz]=path[down?8:1]
+    ;[q.tx,q.tz]=path[down?6:3]
+    q.pitch=down?-.32:.24
+   }else if(b.dining&&r===b.stairs[1]){
+    q.vx=q.tx=r.x+(fPick===b.n-1?-1:1)*r.dir*r.w/4
+   }else if(r.entry&&fPick===0){
     q.vx=r.entry.approach;q.tx=r.entry.knee;q.vz=q.tz=b.lobby.aisle;q.pitch=.12
    }else{
     const down=fPick===b.n-1&&!r.roofExit
@@ -1838,7 +1848,7 @@ function buildLevel(){
  }
  const galleryNote=f===skyFloor?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':
   b.id===b.mapId?'一层走廊直通柱廊，沿柱廊向北可到北楼。':'一层走廊通往柱廊，出口旁挂有年级成绩单。穿过校道，正前方是芷宾楼侧门。'
- set('levelNote',extras.length?galleryNote:b.lab?['从南侧雨棚进来，左边上楼，右边从楼梯下穿到北面。','沿外廊可以走到东西两端。实验室暂未开放。','西段到这一层为止。从楼梯口继续向上可到东段四层。','四层仅东段有外廊。从楼梯口向东走。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ set('levelNote',extras.length?galleryNote:b.id==='lab2'?'雨棚正中进楼。从外廊两端转进圆窗梯塔，先往山墙方向上，再折回，实验室分间按航拍门窗推测。':b.lab?['西侧两间已打通作食堂，穿过梯下通道可到北面。东端是打印室。','外廊东端的宽门通往大教室，门旁是办公室。','西段到这一层为止。沿楼梯继续向上可到东段四层。','四层仅东段有外廊，向东依次是办公室和大教室。'][f]:b.dining?['西门通宿舍院。面向南，走右边的楼梯上楼，左边是梯下小间。','从西南梯上来，左转到西侧弧廊。浅绿色卷帘门里就是小卖部。'][f]||'西侧弧廊和东侧外廊由横廊相连。东北梯连通二至四层，前往一楼请走西南梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){
@@ -1850,7 +1860,7 @@ function goUnit(method){
 }
 function walkFromEntry(b,d,flash=true){
    let s=b.stairs.slice().sort((m,n)=>Math.abs(m.x-d.vx)-Math.abs(n.x-d.vx))[0]
-  let x=s.entry||b.interior?b.x:s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
+  let x=s.entry||b.interior||b.id==='lab2'?b.x:s.x+s.dir*1.06,z=b.F+3.8,src=w.safe(x,z,4,.4)
   if(!src)src=[x,b.hall]
   jump({vx:src[0],vz:src[1],tx:x,tz:b.B,pitch:.04,id:'entry_'+b.id,block:b.id,name:b.name+'楼前'},flash)
    routeTo(null,d)
@@ -1950,7 +1960,7 @@ function positionShot(key,flash=true){
   mode='walk'
  }else if(q.room){
   let [block,f,unit,x,dir]=q.room,b=w.buildings.find(o=>o.id===block)
-  let r=b.levels[f-1].rooms.find(o=>o.index+1===unit)
+  let r=b.levels[f-1].rooms.find(o=>o.index+1===unit||o.slots?.includes(unit-1))
   jump(r?roomPose(b,f-1,r):hallPose(b,f-1,x,dir),false)
  }else jump(points.get(q.poi),false)
  refresh()

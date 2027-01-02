@@ -1,25 +1,35 @@
 import {W,at,loc,block,box,ell,cyl,beam,face,sign,seg,mark,pad,shadow,wall,zone} from './world.js'
-import {PI,eastTablet} from './data.js'
+import {PI,eastTablet,parkingGate} from './data.js'
 import {glass} from './architecture.js'
 import {noticeStand} from './bulletin/stand.js'
 import {nameWall} from './gateDetails.js'
 
 // 老校区影集 563uzcws 的正面照、百年校庆相册 4wzeleq9 的门前和塔下照片。
 // 门轴和两条分流线以金球为基准，校庆门架仍沿用同一局部坐标。
+// 0766、0767：网格顺两侧折墙扩到近半幅车道。逐条与梯形边求交。
+function crosshatch(back,front,l,r,L,R,step){
+ const edge=[[l,back],[r,back],[R,front],[L,front]]
+ const paint=(a,b,y,w)=>seg(a,b,len=>box(0,y,0,len,.009,w,'#f1d17b','line'))
+ for(let j=0;j<4;j++)paint(edge[j],edge[(j+1)%4],.137,.116)
+ for(const s of [-1,1]){
+  const t=edge.map(([x,z])=>x+s*(z-back))
+  for(let k=Math.min(...t)+step;k<Math.max(...t);k+=step){
+   const hits=[]
+   for(let j=0;j<4;j++){
+    const i=(j+1)%4
+    if((t[j]>k)===(t[i]>k))continue
+    const f=(k-t[j])/(t[i]-t[j])
+    hits.push(edge[j].map((v,d)=>v+(edge[i][d]-v)*f))
+   }
+   if(hits.length===2)paint(...hits,s>0?.132:.128,.094)
+  }
+ }
+}
 function forecourt(){
  const yellow='#e0b55d',white='#f1ecda'
  pad(0,5.24,31.6,9.68,.111,'#8b8378','asphalt')
- // 将黄色禁停网格裁在门外的矩形内，避开花带和门卫室。
- const left=-15.9,right=15.5,back=4.94,front=9.91
- for(const z of [back,front])box((left+right)/2,.129,z,right-left,.013,.132,yellow,'line')
- for(const x of [left,right])box(x,.129,(back+front)/2,.132,.013,front-back,yellow,'line')
- for(let base=left-(front-back);base<right;base+=2.63){
-  const a=Math.max(left,base),b=Math.min(right,base+front-back)
-  for(const s of [-1,1]){
-   const z=x=>s===1?back+x-base:front-x+base
-   seg([a,z(a)],[b,z(b)],l=>box(0,.127,0,l,.014,.114,yellow,'line'))
-  }
- }
+ crosshatch(2.27,12.29,-10.42,10.15,-12.37,13.79,1.84)
+ at(-parkingGate.z-9,parkingGate.x-190,0,()=>crosshatch(1.18,11.99,-2.59,2.59,-6.94,4.74,2.01))
  // 门内朝城上路的车道箭头及减速带。两边检查棚之间留出人行通路。
  for(const x of [-.44,3.74])box(x,.137,-3.2,.108,.013,7.06,yellow,'line')
  for(let i=0;i<15;i++){
@@ -116,10 +126,10 @@ function innerWall(){
  })
 }
 // 从“校园校训”回望传达室，北侧碑墙分两段，开口可见车棚。
-// 依门卫室、棚檐和树列估计高度和折点。孔洞留空，未辨明的碑文只表示排版。
+// 按校友指认，西段从棚边直达开口。孔洞留空，未辨明的碑文只表示排版。
 function northWall(){
  W.part='东门内 · 车棚前碑墙'
- const runs=[[[151.3,-26.54],[162.6,-19.7]],[[162.6,-19.7],[168.62,-19.48]],[[171.26,-19.48],[186.43,-19.48]]]
+ const runs=[[[151.3,-26.54],[168.62,-19.48]],[[171.26,-19.48],[186.43,-19.48]]]
  for(const [a,b] of runs)seg(a,b,w=>{
   const bays=Math.round(w/5.4),span=w/bays
   wall(0,0,w+.05,.32,1.91,'#92988e','stone')
@@ -127,7 +137,7 @@ function northWall(){
   for(let j=0;j<bays;j++){
    const x=(j+.5)*span-w/2
    box(x,1.102,.166,span-.68,1.057,.052,'#33383a','stone')
-   if(j===bays-1&&a[0]!==162.6)continue
+   if(j===(a[0]===151.3?1:bays-1))continue
    box(x,1.441,.197,.84,.043,.014,'#c6a373')
    for(let row=0;row<4;row++)for(let k=-2;k<=2;k++)
     box(x+k*span*.15,1.278-row*.138,.197,span*(.103+.009*((k+row+2)%4)),.021,.012,'#ab926b')

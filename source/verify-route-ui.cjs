@@ -61,7 +61,7 @@ async function check(still){
    }
    const end=await pose()
    assert.equal(end.x,name==='axis'?-42:52)
-   assert.equal(end.z,name==='axis'?-105.75:-77)
+   assert(Math.abs(end.z-(name==='axis'?-105.75:-69.3434))<.001,'游线终点与门中线一致')
   }
   if(!still){
    // 连续上、下楼，在平台转弯时比较每一步的实际位移和眼睛朝向。

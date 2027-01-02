@@ -39,6 +39,8 @@ run(async({page,call,wait,shot,click})=>{
     need(stepY(w,x,z,top,.22)==null,'leak at '+[x,z])
    }
    need(stepY(w,west.x+1,b.B-.24,b.y(5),.22)==null,'west stair gained a flight')
+   need(stepY(w,b.roof.split,b.z,top,.22)==null,'partition collision')
+   need(stepY(w,b.roof.split,b.F-1.5,top,.22)===top,'partition bypass')
    need(inspectFloor(w,...far).roof,'roof not identified')
   }
   return {up,out,top,x:s.x,side:s.r,turn:b.T-1.14,B:b.B,N:b.N,door,total}

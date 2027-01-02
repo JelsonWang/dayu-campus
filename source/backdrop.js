@@ -1,5 +1,5 @@
 import {W,random as R,choose,at,mark,lineMark,box,ell,cyl,beam,face,seg,strip,pad} from './world.js'
-import {PI,TAU,clamp,ground,mix,rng,smooth} from './data.js'
+import {PI,TAU,clamp,ground,mix,rng,smooth,bendStreet,bendPoint} from './data.js'
 const dark=['#3c6643','#3f7549','#3a704d','#477a49','#40724c','#517a42','#4d824a']
 const leaf=['#4e7d40','#588440','#548548','#648944','#5e914b','#577a35','#70994b','#729b4e']
 const bank=['#66824c','#698947','#6b9055','#6c8b50','#608654','#67864d']
@@ -127,7 +127,8 @@ export function oppositeBank(){
  // 城区街坊沿河台地排布，留出河岸步道。
  const boulevard=[[-230,-661],[-119,-607],[-47,-512],[-16,-470],[10,-410],[43,-357],[84,-278],[119,-229],[153,-192],[206,-148],[245,-124],[305,-99],[361,-89],[447,-73],[522,-82],[590,-84]]
  strip(boulevard,9,.049,'#8b8a83','asphalt')
- strip([[-331,-407],[-195,-317],[-138,-187],[-147,-94]],5.53,.046,'#9c9686','asphalt')
+ // 0797。远景道路到校墙外就接入 oldTown 沿 trackWest 铺的窄巷，不再向南穿过低处的球场。
+ strip([[-331,-407],[-195,-317],[-138,-187]],5.53,.046,'#9c9686','asphalt')
  // 桥两端与临河街区，留开桥头交叉口。
  strip([[-94,-340],[-83,-347]],13.6,.071,'#8a8983','asphalt')
  strip([[6,-404],[34,-422],[59,-471]],11,.083,'#898c86','asphalt')
@@ -168,17 +169,24 @@ export function oppositeBank(){
 function riverBend(){
  // 弯道后方紧邻校墙的连续阳台和过河桥。住宅按整排外观简化。
  const q=rng(48159)
- const road=[[-272,-205],[-183,-273],[-97,-339],[-85,-345.2]]
- strip(road,12.1,.052,'#808681','asphalt')
+ const {x,z,angle,unit,depth,apron,width}=bendStreet
+ const door=-2.6-depth,kerb=door-apron
+ const road=[[-272,-205],bendPoint(-68,kerb-width/2),bendPoint(53,kerb-width/2),[-94,-340]]
+ strip(road,width,.052,'#808681','asphalt')
  for(let n=1;n<road.length;n++)seg(road[n-1],road[n],L=>{
   for(let x=-L/2+3;x<L/2-3;x+=8)box(x,.062,0,3.179,.009,.138,'#f5eac3','flat')
-  for(let k of [-1,1])box(0,.155,k*6.174,L+.1,.148,.461,'#d8d4c8','stone')
+  for(let k of [-1,1])box(0,.155,k*(width/2+.124),L+.1,.148,.461,'#d8d4c8','stone')
  })
- at(-115.8,-287.76,.662,()=>{
+ // 门面到路缘连续铺水泥，靠操场留出窄后院。街道、楼和校墙用同一个旋转中心。
+ at(x,z,angle,()=>{
+  pad(0,door-apron/2,8*unit,apron,.151,'#bebcb2','stone')
+  pad(0,-1.32,8*unit,2.65,.102,'#b2aea4','stone')
+  for(let j=-8;j<=8;j++)box(j*unit/2,.154,door-apron/2,.035,.009,apron,'#96978d','stone')
+  at(0,-2.6-depth/2,0,()=>{
   for(let i=0;i<8;i++){
-    let u=(i-3.5)*12.87,h=i===1||i===6?19.039:18.651,z=4.78
-    box(u,h/2,0,12.848,h,9.52,i%2?'#e0ded5':'#d8d8cf','cream')
-    box(u,h+.183,0,12.862,.363,9.866,'#878987','tar')
+    let u=(i-3.5)*unit,h=i===1||i===6?19.039:18.651,z=depth/2
+    box(u,h/2,0,unit-.022,h,depth,i%2?'#e0ded5':'#d8d8cf','cream')
+    box(u,h+.183,0,unit-.008,.363,depth+.346,'#878987','tar')
     box(u+3.84,h+.967,-.846,4.167,1.578,4.034,'#ddd7c4','ground')
     box(u+3.84,h+1.856,-.846,4.59,.244,4.391,i%3===1?'#6489a7':'#6e7778','slate')
     box(u+3.69,h/2,z+.479,2.673,h+.068,1.112,'#c1c6c2','block')
@@ -199,16 +207,23 @@ function riverBend(){
        if(q()>.265)box(u-4.482,y+.684,z+1.741,1.02,.672,.489,'#999d98')
        if(q()>.475)box(u-.859,y+2.633,z+1.081,3.167,.098,1.75,q()>.5?'#738a98':'#a26b52')
       }
-      box(u,y+1.633,-4.84,10.311,1.785,.126,'#909d99','glass')
+      if(f){
+       for(let j=-1;j<=1;j++)box(u+j*3.91,y+1.633,-z-.064,2.54,1.785,.126,'#89979a','glass')
+      }else{
+       for(const s of [-1,1]){
+        box(u+s*3.04,1.45,-z-.063,5.56,2.62,.124,i%3?'#798e8a':'#867a6d','metal')
+        box(u+s*3.04,2.92,-z-.52,5.97,.16,1.15,'#b0aba0','stone')
+       }
+      }
     }
   }
-  box(0,.819,7.373,103.22,1.69,.416,'#eee9d8','cream')
-  for(let j=-12;j<=12;j++)box(j*4.198,.99,7.554,.46,1.979,.47,'#cfcec8')
+  })
  })
  // 北面临街的下一排屋顶和老城屋脊。
  for(let j=0;j<3;j++)neighborhood(-217-j*11,-279-j*18,.656,10,1,19)
- for(let i=0;i<13;i++){
-  let x=-156+i*4.3,z=-249+(x+156)*(-.777)
-  if(i%4!==0)urbanTree(x,z,2.51+q()*2.399)
+ // 只在马路对侧布树，避免从水泥地或阳台长出来。
+ for(let i=-5;i<=5;i++){
+  const [u,v]=bendPoint(i*9,kerb-width-1.5)
+  urbanTree(u,v,2.51+q()*1.17)
  }
 }

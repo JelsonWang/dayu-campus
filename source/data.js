@@ -1,5 +1,5 @@
 import {roadSection,academyBank,westFoot,wallFoot} from './academyRoad.js'
-import {hillScale,schoolAxis,courtFront,labCourt} from './dimensions.js'
+import {hillScale,schoolAxis,courtFront,diningEastZ} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
 export const eastTablet={x:26.377,z:1.972,width:22.71}
@@ -13,20 +13,32 @@ export function inside(p,x,z) {let ok=false;for(let i=0,j=p.length-1;i<p.length;
 export const parkingGate={x:190.19,z:27.05,span:6.02}
 const {x:px,z:pz,span:pw}=parkingGate
 export const eastReturn=[[190.29,6.24],[193.52,13.25],[px,pz-pw/2],[px,pz+pw/2],[190.15,44.86],[187.97,47.05]]
+// 按北弯球门、河堤和桥头路口配准卫星底图。住宅背面的校墙和门前水泥地平行。
+export const bendStreet={x:-116.94,z:-276.78,angle:.662,unit:12.87,depth:12.5,apron:4.85,width:12.1}
+export function bendPoint(u,v=0){
+ const {x,z,angle}=bendStreet,c=Math.cos(angle),s=Math.sin(angle)
+ return [x+u*c+v*s,z-u*s+v*c]
+}
+// 0866、0869 舞台背后的巷道随校墙转折。末端绕过蓝顶房，接到北侧住宅排头。
+export const trackWest=[[-137.07,-146.45],[-133.1,-156.7],[-131.8,-170.8],[-131.4,-184],[-132.4,-192.1],[-140.3,-210.4],[-150.7,-231.1],[-154.9,-238.8],bendPoint(-52)]
+// 0191、0921：斜墙从门楼正面张向两侧街口，沿街墙直接接在外端。
+export const southPortal={z:86,jamb:9.16,spread:13.74,run:6.78}
+const {z:gateZ,jamb,spread,run}=southPortal
 export const oldWalls={
  river:[[-66.84,-307.43],[-45.18,-262.97],[-12.14,-196.85],[27.93,-129.37],[40.54,-111.81]],
  bank:[[40.54,-111.81],[51.91,-97.61],[71.96,-83.78],[85.08,-75.38],[94.34,-71.49],[108.24,-66.95],[109.2,-61.45],[112.3,-59.4],[128.7,-54.48],[133.92,-49.57],[155.68,-46.39],[170.23,-42.77],[191,-39.91],[191,-20]],
- south:[...eastReturn,[179.74,47.19],[157.37,49.78],[150.64,54.84],[132.23,61.61],[116.9,61.85],[87.49,66.8],[58.8,73.09],[33.19,76.58],[17.44,81.91],[4.88,84.1],[-26.85,86.87],[-28.3,86]],
- west:[[-55.7,86],[-57.76,86.91],[-70.13,88.41],[-94.82,85.1],[-117.36,78.34],[-132.87,58.06],[-139.26,40.88],[-151.22,26.13],[-151.7,21.52],[-161.6,11.1],[-162.32,6.05],[-177.45,-9.29],[-179.6,-13.28],[-178.44,-23.36],[-171.41,-48.05],[-158.34,-92.9],[-155.34,-120.29],[-145.5,-134.47],[-137.07,-146.45],[-130.62,-160.53],[-128.84,-172.65],[-130.41,-183.55],[-134.34,-190.31],[-146.09,-202.02],[-165.77,-222.07],[-167.51,-227.43]],
- // 北弯屋檐向场内投影，墙脚沿跑道外缘收口。
- bend:[[-167.51,-227.43],[-159.79,-233.3],[-148.32,-238.05],[-137.8,-253.6],[-128.8,-264.5],[-115,-276.5],[-93.82,-289.46],[-83.71,-294.62],[-66.84,-307.43]]
+ south:[...eastReturn,[179.74,47.19],[157.37,49.78],[150.64,54.84],[132.23,61.61],[116.9,61.85],[87.49,66.8],[58.8,73.09],[33.19,76.58],[17.44,81.91],[4.88,84.1],[schoolAxis+spread,gateZ+run]],
+ west:[[schoolAxis-spread,gateZ+run],[-62.82,90.76],[-70.13,88.41],[-94.82,85.1],[-117.36,78.34],[-132.87,58.06],[-139.26,40.88],[-151.22,26.13],[-151.7,21.52],[-161.6,11.1],[-162.32,6.05],[-177.45,-9.29],[-179.6,-13.28],[-178.44,-23.36],[-171.41,-48.05],[-158.34,-92.9],[-155.34,-120.29],[-145.5,-134.47],...trackWest],
+ bend:[trackWest.at(-1),bendPoint(51.6),[-66.84,-307.43]]
 }
 // 橙线按金球和道路交叉口配准。东段绕开树下景石，再接东门环路。
 export const diningRoad=[[-4,-57.2],[11,-56.59],[17.75,-56.28],[28,-56.58],[46,-56.42],[58,-56.48],[70,-56.91],[78,-56.8],[88,-54.1],[101,-49.7],[113,-44.91],[120,-42.55],[125,-39.65],[129,-35.8],[134.5,-30.7],[142,-26.92],[149,-22.96],[157,-17.8],[164,-9]]
-export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1),...oldWalls.south,...oldWalls.west,...oldWalls.bend.slice(1,-1)]
+// 0766、0767、0773。东门北墙在棚头外折向碑墙，古城墙仍止于河堤转角。
+export const gateNorth=[oldWalls.bank.at(-2),[191,-26.12],[190.56,-23.45],[187.47,-20.49]]
+export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1,-2),...gateNorth,[191.85,-20.49],[191.85,-14.55],...oldWalls.south,[schoolAxis+jamb,gateZ],[schoolAxis-jamb,gateZ],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 河堤在校墙外。游览范围沿墙顶至下坡口，再接东门外的城上路。
 export const oldWalkEdge=[[-81,-337],[-74.7,-341],[-60.1,-310],[-38.5,-265.9],[-5.55,-200.4],[34.6,-133.1],[46.2,-116.4],[57.3,-102.5],[76.4,-89.9],[90,-81.1],[119,-72.1],[139,-61.7],[156,-56.5],[184,-50.9],[195,-49.6],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,43],[195,44.86],
- ...oldWalls.south.slice(eastReturn.length-2),[-35,86],[-35,101],[-50,101],[-50,86],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
+ ...oldWalls.south.slice(eastReturn.length-2),[schoolAxis+spread,97.83],[-34.42,97.83],[-34.42,101],[-50.54,101],[-50.54,97.83],[schoolAxis-spread,97.83],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 看台北端，长边顺着跑道弯道。尺寸与坡长按卫星图估算。
 export const pingSite={x:-249,z:-129.4,a:1.22,w:20,d:18,ramp:2.6,h:1}
 export function pingHeight(x,z,base){
@@ -46,10 +58,17 @@ const goalLine=newTrack.length/2-2.4
 export const newGoal={z:goalLine,half:3.66,bar:2.59,brace:1.97,post:.0675,spot:goalLine-11}
 // 校友在卫星图上标出的运动区。篮球场东缘四级，烽火台西侧弯道与场地高差同为一米。
 export const oldCourt={west:-148,east:-86.55,corner:-93.35,north:-126.5,south:-32.4,run:1.932,drop:1,steps:4}
+// 0790、0794、0796。西边只有树下两处踏步，其余仍是原来的护坡。
+export const courtWash={x:-156.1,z:-48.348,width:27.62,depth:5.28,offset:10.92,landing:5.18}
+export const washFlights=[-1,1].map(s=>courtWash.z+s*courtWash.offset)
 export function courtEast(z){
  const {north,south,east,corner}=oldCourt
  return mix(east,corner,clamp((z-north)/(south-north),0,1))
 }
+// 0230、0231 大树冠下的树心按校友圈注落在宿舍横路南侧，避让转弯白线。
+export const courtBanyan={x:-79.22,z:-51.45,side:6.6,base:.074,rise:.5}
+// 树列与升旗台顺四级台阶的上沿同向排列，旗台两边各留出通道。
+export const courtRowX=z=>courtEast(z)+2.23
 export const trackRoad=[[-79,-118],[-79.8,-126.6],[-82.45,-130.27],[-85.4,-130.5],[-90.85,-132.26],[-93.15,-134.35],[-93.78,-138.98],[-93.8,-146],[-92.4,-156],[-89.5,-163]]
 const ramp=trackRoad.slice(2,7)
 const trackCos=Math.cos(trackSite.angle),trackSin=Math.sin(trackSite.angle)
@@ -75,7 +94,8 @@ export function courtHeight(x,z){
  if(z>=north&&x< -60){
   const edge=courtEast(z)
   if(x<=west||x>=edge)return 0
-  const side=clamp((x-west)/run,0,1)
+  const fraction=clamp((x-west)/run,0,1)
+  const side=washFlights.some(c=>Math.abs(z-c)<=courtWash.landing/2)?Math.floor(fraction*steps)/steps:fraction
   const tread=Math.floor(Math.min(edge-x,south-z)*steps/run)/steps
   return -drop*Math.min(side,tread)
  }
@@ -84,10 +104,13 @@ export function courtHeight(x,z){
  const radius=Math.hypot(u,Math.max(0,Math.abs(v)-trackSite.L/2))
  const oval=Math.min((46-radius)/5,(v+73)/2.5)
  const straight=Math.min((45-Math.abs(u))/5,(v+65)/5,(76-v)/5,Math.max((53-v)/5,(u+5)/5))
- const stand=Math.min((u+60)/6,(-u-35)/4,(v+34)/10,(29-v)/9)
+ const stand=Math.min((u+66)/5,(-u-35)/4,(v+52)/6,(29-v)/9)
+ // 缓冲坪和沙坑外沿同样落在低区，避免在南端被草坡吞没。
+ const pit=Math.min((u-27)/2.5,(42-u)/2.5,(79-v)/3,(v-60)/3)
+ const apron=Math.min((u+28)/3,(33-u)/3,(75-v)/3,(v-39)/3)
  const lawn=Math.min((x+54)/7,(26-x)/8,(z+185)/8,(.435*x-115-z)/6,(48-u)/6)
  const tables=Math.min((x+138)/6,(-x-88.9)/3.14,(z+195)/11,(-z-121.5)/5)
- let depth=clamp(Math.max(oval,straight,stand,lawn,tables),0,1)
+ let depth=clamp(Math.max(oval,straight,stand,lawn,tables,pit,apron),0,1)
  if(z>north-10&&x<east){
   const edge=clamp(Math.min(x-west,east-x)/run,0,1)
   depth=mix(edge,depth,smooth((north-z)/10))
@@ -113,7 +136,6 @@ function fieldHeight(x,z){
 }
 export function ground(x,z,which) {
  if(which==='old'){
-  if(x>=labCourt.west&&x<113&&z>=labCourt.north&&z<58&&inside(labCourt.outline,x,z))return labCourt.rise
   return courtHeight(x,z)
  }
  const base=stairCut(x,z,campusLevel(x,z))
@@ -168,7 +190,7 @@ const p=place
 // 由场内两座相邻篮球架、宿舍端墙和台阶反推。随球场东缘定位，独立于金球旁的三杆旗台。
 // 沿篮球场东侧台阶向南移 5 米，保留旗台距上缘的退距。
 const courtFlagZ=-65.3
-export const sportsFlag={x:courtEast(courtFlagZ)+2.23,z:courtFlagZ,angle:-Math.atan((oldCourt.east-oldCourt.corner)/(oldCourt.south-oldCourt.north)),side:3.3}
+export const sportsFlag={x:courtRowX(courtFlagZ),z:courtFlagZ,angle:-Math.atan((oldCourt.east-oldCourt.corner)/(oldCourt.south-oldCourt.north)),side:3.3}
 // “校园校训”和“签到处”对看，旗台退到两支路之间的铺地上，正面朝金球路口。
 // 两侧树池从旗杆中心放样，方花坛在面对旗台的右手。距离与高差为全景估算。
 export const flagCourt={x:132.42,z:9.26,angle:-.884,spacing:2.29,width:6.27,depth:3.46}
@@ -193,21 +215,21 @@ export const campuses={
    p('li','丽泽楼',schoolAxis,-15.15,19,schoolAxis,7.8,schoolAxis,-16,19,'三扇圆窗下是拱形穿堂。向北穿过楼体能到生活区，转身向南可以望见图书馆。穿堂两边是通往五层的楼梯。',0),
    p('guang','光华楼',-118,-14,19,-83,1,-118,-14,14,'主干道最西边的教学楼。二层连拱排成一列，四层外廊横向贯通。上楼后从后窗能看到篮球场。',2),
    p('class','光华楼教室',-107,-16,4,-102.958,-16.335,-112,-16.335,-3,'这间房在 2024 年考场图上标作备用考场。木色蓝边课桌、绿门和吊扇参照毕业影像制作。可以从后门出去，转向东梯。',4),
-   p('lab1','第一实验楼',82.19,20.8,14.4,78.95,45.8,82.19,25.2,14,'登上楼前广场，从南面雨棚进来，右边上楼，左边穿过梯下到楼后。北面小铁门通向梯下杂物间，平时锁着。沿铁栅走到一层西端，可以通到综合楼旁。西段三层，东段四层。',3),
+   p('lab1','第一实验楼',82.19,20.8,14.4,78.95,45.8,82.19,25.2,14,'广场上有一座小升旗台，树荫下是健身器材。从南面雨棚进来，左边上楼，右边穿过梯下到楼后。北面小铁门通向梯下杂物间，平时锁着。沿铁栅走到一层西端，可以通到综合楼旁。西段三层，东段四层。',0),
    p('general','综合楼',26.48,30.1,19,13,57,26.48,30.1,14,'在图书馆东侧。长窗带横贯外墙，两道白色竖框之间是红色斜撑，屋顶中央有浅蓝色板面。',2),
    p('library','图书馆',schoolAxis,31.05,20,schoolAxis,71.26,schoolAxis,31.05,16,'从南门看，图书馆门前左边是水池，右边是六角亭。走进拱门，内廊往左是打印室和库房。两侧楼梯靠近丽泽楼，直走就能穿到怀朴大道。',0),
    p('reading','阅览室体验',-27,26.6,4,-26.63,27.86,-24.89,24.21,-4,'原木色书架、浅色桌面和蓝白座椅取自图书馆照片。室内尺度与出入口作了简化。',4),
    p('lab2','第二实验楼',-111.6,30.8,16.6,-111.63,53.9,-111.6,30.8,16.2,'位于图书馆西侧，隔着主干道与光华楼相望。两边楼梯塔上各有一列圆窗。东南弯道的水城古城墙从碑后一直延伸到南侧围墙。',3),
    p('south','南大门',schoolAxis,86,9,schoolAxis,99.7,schoolAxis,85,11,'红瓦屋顶下，两根大圆柱夹着拱门，门上是校名。站在门口向里望，图书馆和丽泽楼的拱门前后相对。',1),
-   p('court','篮球场',-117,-80,3,-102.47,-79.54,-118.6,-20.676,8.1,'篮球场比校道低一米。东侧台阶上有一座铺着棕色大砖的方形升旗台。四级台阶沿场边转弯，一直延伸到光华楼背后。北边是铺着红白砖的肋木、平梯和单双杠。再往前，过了乒乓球台就是田径场。',2),
+   p('court','篮球场',-117,-80,3,-102.47,-79.54,-118.6,-20.676,8.1,'篮球场比校道低一米。东侧台阶上有一座铺着棕色大砖的方形升旗台。四级台阶沿场边转弯，一直延伸到光华楼背后。西侧树下的两道短阶通向公厕。北边是铺着红白砖的肋木、平梯和单双杠。再往前，过了乒乓球台就是田径场。',2),
    p('exercise','篮球场边的器械',-114.3,-135.2,3.6,-104.76,-144,-111.48,-133.8,-1.8,'站在乒乓球台边，面向篮球场。从左往右是矮高相接的肋木、平梯、单杠和高低单杠。再往球场走一步，树下还横着一副双杠。',3),
-   p('track','田径场',-77.9,-216.7,3,-73,-159,-85,-214,1,'绕过烽火台，沿弯道下坡一米就是运动场。跑道顺着章水河湾转向，西侧是舞台。靠城墙的球门前有个足球。',0),
-   p('fort','老城墙与烽火台',-82.85,-142.55,9,-77.044,-126.578,-82.34,-142.30,11.7,'烽火台上长着树，白墙旁的砖阶前立着「禁止攀登」。这段老城墙沿着宿舍后面缓缓伸向河坝。点「看墙线」可以从空中看清两段墙的走向。',0),
-   p('river','章水河畔',-.8,-182,3,-1.01,-182.25,66,-198,-3,'从东门外沿河上坡，沿坝道走到田径场边。老城墙沿河延伸，墙顶同高，另一段从长树的烽火台缓缓接过来。',2),
-   p('dining','食堂',24.5,-79.1,21,24.5,-54.26,24.5,-76.5,13,'从教学楼后穿过单车场，正对南面唯一的入口。西门通往宿舍院。东侧档口中间有条通道，穿过两边的玻璃窗就到院子了。西南角的楼梯通往楼上。',0),
-   p('canteen','食堂一层',28.625,-77,4,28.625,-77,47,-77,3,'一层东侧是挂着彩色招牌的售卖窗口，银灰长桌旁连着蓝色圆凳。南窗外是车棚。',4),
+   p('track','田径场',-77.9,-216.7,3,-73,-159,-85,-214,1,'绕过烽火台，沿弯道下坡一米就是运动场。跑道顺着章水河湾转向，西侧是舞台。条纹草坪南北两端的点球点各有一只足球。',0),
+   p('fort','老城墙与烽火台',-82.85,-142.55,9,-77.044,-126.578,-82.34,-142.30,11.7,'烽火台东侧有树，白墙旁的砖阶前立着「禁止攀登」。这段老城墙沿着宿舍后面缓缓伸向河坝。点「看墙线」可以从空中看清两段墙的走向。',0),
+   p('river','章水河畔',-.8,-182,3,-1.01,-182.25,66,-198,-3,'从东门外沿河上坡，沿坝道走到田径场边。老城墙沿河延伸，墙顶同高，另一段从树旁的烽火台缓缓接过来。',2),
+   p('dining','食堂',24.5,-79.1,17,24.5,-54.26,24.5,-76.5,13,'从教学楼后穿过单车场，正对南面唯一的入口。西门通往宿舍院。东侧档口中间有条通道，穿过两边的玻璃窗就到院子了。从西南角上二楼，弧廊的绿卷帘门里是小卖部。',0),
+   p('canteen','食堂一层',28.625,diningEastZ,4,28.625,diningEastZ,47,diningEastZ,3,'一层东侧是挂着彩色招牌的售卖窗口，银灰长桌旁连着蓝色圆凳。南窗外是车棚。',4),
    p('study','萤竹楼阅览室',36,-16,4,38.107,-16.335,29.108,-16.335,-4,'沿主路进萤竹楼，首层是一整片阅览区。走过相连的长桌，东边的楼梯可以上到六层。',4),
-   p('dorm','学生宿舍',-50,-78,14,-16.64,-55.48,-17.4,-81,5.4,'从教学楼走到河岸，一排排宿舍的红色檐边和浅色遮阳板很醒目。沿河一排按卫星轮廓推定，楼高待核实。',3),
+   p('dorm','学生宿舍',-50,-78,14,-16.64,-55.48,-17.4,-81,5.4,'从教学楼走到河岸，一排排宿舍的灰白檐边和浅色遮阳板很醒目。沿河一排按卫星轮廓推定，楼高待核实。',3),
    p('inkstone','图书馆水写台',-65.89,31.05,1.08,-67.44,30.18,-65.89,30.18,-24,'从图书馆西墙绕过屋角，沿着窗下的字帖走，长长的石台一直折到西梯边。点石板或按 E，蘸清水写几个字，看它慢慢晾干。',3)
   ],
   tour:['east','sculpt','mei','ying','library','south','li','tree','dining','court','track','fort']

@@ -47,7 +47,7 @@ export function readingFront(b){
   for(let i=0;i<bays;i++){
    const l=left+(right-left)*i/bays,r=left+(right-left)*(i+1)/bays
    const a=l+(i===0&&side>0?1.85:.47),c=r-.49
-   solid(l,a);window(a,c,Math.round((c-a)/1.35));solid(c,r)
+   solid(l,a);window(a,c,Math.round((c-a)/1.35),side<0&&i===0);solid(c,r)
    if(i>0)solidPier(l)
   }
   // 两端梯厅通向阅览室的是常锁的木纹铁门，通行只走中间玻璃门。
@@ -67,11 +67,8 @@ export function readingFront(b){
   box(u,y+h/2,z+.153,.316,h,.291,pale,'cream')
   box(u,y+sill/2,z+.156,.326,sill,.312,base,'stone')
  }
- // 西端挑台下留入口，靠梯口一扇窗的竹帘放下。
- const west=b.terrace.right,right=stairs[0].l
- solid(west-.19,west+.18)
- window(west+.18,right-.19,2,true)
- solid(right-.19,right+.19)
+ // 西梯口在挑台正下方，阅览室临梯首跨下放竹帘。
+ solid(stairs[0].r-.16,stairs[0].r+.16)
 }
 
 function lockedPair(width,height){

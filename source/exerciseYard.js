@@ -1,3 +1,4 @@
+import {labCourt} from './dimensions.js'
 import {W,at,mark,block,cyl,ell,box,beam,shadow} from './world.js'
 
 // 站在乒乓球台这边朝南。画面从左到右为东至西，双杠另放在靠球场的一排。
@@ -8,15 +9,20 @@ export const frames=[
  {id:'pair',name:'高低单杠',x:-126.58,z:-135.2},
  {id:'parallel',name:'双杠',x:-117.88,z:-131.86}
 ]
-// 南校墙内侧，卫星图标线限定范围。各架间距按树干和路缘留空。
+// 校友指认器材在广场上沿树荫单排分布。中间的空档对着雨棚。各架种类和间距为估算。
+export const yardAngle=.204
 export const southFrames=[
- {id:'single',name:'单杠',x:76.9,z:62.74},
- {id:'pair',name:'高低单杠',x:82.1,z:61.56},
- {id:'parallel',name:'双杠',x:90.47,z:59.76},
- {id:'parallel',name:'双杠',x:94.39,z:58.94},
- {id:'monkey',name:'天梯',x:104.69,z:56.91},
- {id:'single',name:'单杠',x:111.51,z:55.62}
-]
+ ['single','单杠',59.9],
+ ['pair','高低单杠',64.3],
+ ['parallel','双杠',69.3],
+ ['ladder','高低肋木',74.1],
+ ['parallel','双杠',78.6],
+ ['single','单杠',86.6],
+ ['monkey','天梯',91.3],
+ ['parallel','双杠',96.2],
+ ['pair','高低单杠',100.8],
+ ['monkey','天梯',106.5]
+].map(([id,name,x])=>({id,name,x,z:53.03-(x-82.5)*Math.tan(yardAngle)}))
 const navy='#204ba8',cap='#ffce31',steel='#b0b3ad',sky='#4794b4'
 function post(x,z,h,r=.058,col=navy){
  cyl(x,h*.5,z,r,h,col,'metal',r,12)
@@ -92,10 +98,10 @@ function parallel(){
 }
 export function exerciseYard(south=false){
  const make={ladder,monkey,single:()=>barPosts([.87,-.87],[2.24,2.24]),pair:()=>barPosts([1.78,0,-1.78],[2.415,2.415,1.914]),parallel}
- const [group,place,angle,base]=south?[southFrames,'南墙榕树下',.204,.026]:[frames,'篮球场北',0,.126]
+ const [group,place,angle,base]=south?[southFrames,'一实广场树荫下',yardAngle,labCourt.rise+labCourt.paving]:[frames,'篮球场北',0,.126]
  for(const {x,z,id,name} of group)at(x,z,angle,()=>{
   W.part=place+' · '+name
   make[id]()
-  mark(0,0,id==='monkey'?4.16:id==='parallel'?2.52:id==='single'?1.79:3.22,id==='monkey'?1.15:.54,'#466c90',3.7,.15)
+  mark(0,0,id==='monkey'?4.16:id==='parallel'?2.52:id==='single'?1.79:id==='pair'?3.66:3.22,id==='monkey'?1.15:.54,'#466c90',3.7,.15)
  },base)
 }

@@ -147,7 +147,7 @@ function geom(tag) {
  b.setAttribute('color',new T.Float32BufferAttribute(cv,3))
  return b
 }
-const staticMat=['veil','ground','line','paving','marbleTile','asphalt','sport','paint','floor','terrazzo','grass','water','trim','canopy']
+const staticMat=['concrete','veil','ground','line','paving','marbleTile','asphalt','sport','paint','floor','terrazzo','grass','water','trim','canopy']
 export function surface(w,group) {
  // 离线模型一次性展开全部物件。
  const build=layers(w,group)
