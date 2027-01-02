@@ -18,8 +18,8 @@ function tile(key,number,name,detail){
 }
 function home(site){
  return '<div class="nbCover"><div><small>双校区漫游　 /　 第 '+version+' 期</small>'+
-  '<h2>'+html(updates[0].title)+'</h2><p>今天，校门口贴了什么？</p>'+
-  action('updates','翻开本期　→','nbRed')+'</div><figure><img alt="'+campus[site]+'校门画笺" src="'+gates[site]+'"><figcaption>'+
+  '<h2>'+html(updates[0].title)+'</h2><p>'+html(updates[0].album||'今天，校门口贴了什么？')+'</p>'+
+  action('updates',updates[0].album?'翻开纪念册　→':'翻开本期　→','nbRed')+'</div><figure><img alt="'+campus[site]+'校门画笺" src="'+gates[site]+'"><figcaption>'+
   (site==='O'?'建桂街 · 东大门':'庾岭大道 · 正大门')+'</figcaption></figure></div>'+
   '<div class="nbTiles">'+tile('play','01','第一次回来','认路、合影、寄信，挑一件想做的事')+
   tile('places','02','还差哪一张','两座校园的 '+places.length+' 个采影点，按地点找')+
@@ -45,9 +45,9 @@ function lesson(page){
   action('back','‹  回到漫游玩法','nbRed')+'</article>'
 }
 function recordList(){
- return '<div class="nbRecords"><div class="nbFine nbArchiveNote">点标题翻开当期，点图放大。旧版画面保留了当时的按钮。</div>'+updates.map(({title,version,body,photos},i)=>
-  '<article><details'+(!i?' open':'')+'><summary><small>'+html(version)+'</small><strong>'+html(title)+'</strong></summary>'+
-  figures(photos)+body.split('　').map(t=>'<p>'+html(t)+'</p>').join('')+'</details></article>').join('')+'</div>'
+ return '<div class="nbRecords"><div class="nbFine nbArchiveNote">点标题翻开当期，点图放大。旧版画面保留了当时的按钮。</div>'+updates.map((item,i)=>
+  '<article><details'+(!i?' open':'')+'><summary><small>'+html(item.version)+'</small><strong>'+html(item.title)+'</strong></summary>'+
+  figures.issue(item)+'</details></article>').join('')+'</div>'
 }
 function appreciation({version,title,name,names,text,details,photos}){
  const authors=(names||[name]).map(html).join('、')

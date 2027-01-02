@@ -22,7 +22,8 @@ run(async({page,call,ready,wait})=>{
    let g=resized.getContext('2d')
    g.imageSmoothingQuality='high'
    g.drawImage(cv,0,0,400,225)
-   return [cv.toDataURL('image/jpeg',.928),resized.toDataURL('image/webp',.838),camera().ground&&stepY(w,foot.x,foot.z,foot.level,.305)==null,cv.toDataURL('image/webp',.858)]
+   // 仅压缩菜单里的 400 × 225 小图，给单文件的公告照片留出空间。对照册仍用原尺寸画面。
+   return [cv.toDataURL('image/jpeg',.928),resized.toDataURL('image/webp',.72),camera().ground&&stepY(w,foot.x,foot.z,foot.level,.305)==null,cv.toDataURL('image/webp',.858)]
   })
   fs.writeFileSync('captures/vp_'+id+'.jpg',Buffer.from(jpg[0].split(',')[1],'base64'))
   fs.writeFileSync('captures/vp_'+id+'.webp',Buffer.from(jpg[3].split(',')[1],'base64'))

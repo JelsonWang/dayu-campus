@@ -32,19 +32,28 @@ function compose(ctx,items){
   ctx.font=head
   const titles=lines(ctx,item.title,col-184)
   let y=titles.length*titleStep+17
-  ctx.font=capFont
-  const pictures=item.photos.map(photo=>{
-   const w=Math.round(Math.min(col,photo.w/photo.h*(compact?565:792)))
-   const h=Math.round(w*photo.h/photo.w),top=y
-   const caption=lines(ctx,photo.caption,col-32)
-   y+=h+16+caption.length*capStep+24
-   return {photo,w,h,top,caption}
+  const pictures=[],byline=y
+  if(item.album)y+=capStep+16
+  function place(after){
+   ctx.font=capFont
+   for(const photo of item.photos){
+    if((photo.after||0)!==after)continue
+    const w=Math.round(Math.min(col,photo.w/photo.h*(compact?565:792)))
+    const h=Math.round(w*photo.h/photo.w),top=y
+    const caption=lines(ctx,photo.caption,col-32)
+    y+=h+16+caption.length*capStep+24
+    pictures.push({photo,w,h,top,caption})
+   }
+  }
+  place(0)
+  const paragraphs=item.body.split('　').map((t,i)=>{
+   ctx.font=size+'px '+sans
+   const rows=lines(ctx,t,col-3),top=y
+   y+=rows.length*step+18
+   place(i+1)
+   return {rows,top}
   })
-  ctx.font=size+'px '+sans
-  const paragraphs=item.body.split('　').filter(Boolean).map(t=>lines(ctx,t,col-3))
-  const bodyTop=y
-  y+=paragraphs.reduce((h,p)=>h+p.length*step,0)+(paragraphs.length-1)*18
-  return {item,titles,pictures,paragraphs,bodyTop,height:y+gap}
+  return {item,titles,pictures,paragraphs,byline,height:y+gap-18}
  })
  const total=blocks.reduce((n,b)=>n+b.height,0)
  const columns=[blocks]
@@ -96,7 +105,7 @@ async function paint(ctx,layout,items){
  }
  ctx.save();ctx.translate(right-105,mid);ctx.rotate(-.044)
  ctx.lineWidth=3;ctx.strokeStyle=seal;ctx.strokeRect(-103,-33,206,66);ctx.strokeRect(-97,-27,194,54)
- write(items.length===1?'更 新 留 念':'合 订 · '+items.length+' 期',0,0,'bold 31px '+song,seal,'center')
+ write(items.length===1?(items[0].album?'联 机 留 念':'更 新 留 念'):'合 订 · '+items.length+' 期',0,0,'bold 31px '+song,seal,'center')
  ctx.restore()
  rect(margin,mid+57,span-2*margin,3,green)
  for(const [index,blocks] of columns.entries()){
@@ -106,16 +115,22 @@ async function paint(ctx,layout,items){
    if(y!==top)for(let k=left;k<x+width-margin-6;k+=18)rect(k,y-gap/2,9,2,'#c5bca8')
    write(b.item.version,left,y+28,'bold 38px '+sans,seal)
    b.titles.forEach((t,i)=>write(t,left+178,y+28+i*titleStep,head,green))
+   if(b.item.album){
+    const mid=y+b.byline+capStep/2
+    rect(left,mid,width-2*margin,2,'#d3b076')
+    ctx.font=capFont
+    const label=ctx.measureText(b.item.album).width+46
+    rect(x+(width-label)/2,mid-3,label,8,'#fffdf4')
+    write(b.item.album,x+width/2,mid,capFont,seal,'center')
+   }
    for(const p of b.pictures){
     await drawPhoto(ctx,p,x,y)
     const caption=y+p.top+p.h+16
     rect(left,caption+6,5,p.caption.length*capStep-12,'#b07b4e')
     p.caption.forEach((t,i)=>write(t,left+26,caption+(i+.5)*capStep,capFont,'#70624e'))
    }
-   let row=y+b.bodyTop+step/2
-   for(const p of b.paragraphs){
-    for(const t of p){write(t,left,row,size+'px '+sans,ink);row+=step}
-    row+=18
+   for(const {rows,top} of b.paragraphs){
+    rows.forEach((t,i)=>write(t,left,y+top+(i+.5)*step,size+'px '+sans,ink))
    }
    y+=b.height
   }

@@ -22,7 +22,17 @@ function parse(text){
   assert(group.id==='early'||version.startsWith(group.key+'.'),'版本分组有误 '+version)
   assert(!versions.has(version),'版本重复 '+version)
   versions.add(version)
-  group.items.push({version,title,body,photos:archive[version]?.photos||[],id:version==='初版'?'first':'v'+version})
+  const {photos=[],album}=archive[version]||{}
+  if(album){
+   let last=1
+   for(const p of photos){
+    assert(Number.isInteger(p.after)&&p.after>=last&&p.after<=body.split('　').length,'核对纪念册图文顺序 '+p.key)
+    last=p.after
+   }
+   const frames=photos.filter(p=>p.frame)
+   if(frames.length)assert(frames.length>1&&frames.every(p=>p.after===frames[0].after&&p.w===frames[0].w&&p.h===frames[0].h),'请用同机位相纸 '+version)
+  }
+  group.items.push({version,title,body,photos,album,id:version==='初版'?'first':'v'+version})
  }
  assert(groups.length&&groups.every(group=>group.items.length),'没有更新记录或分组为空')
  return groups
@@ -30,8 +40,8 @@ function parse(text){
 function render(groups){
  const nav=groups.map(({id,key})=>'<a href="#'+id+'">'+key+'</a>').join('')
  const content=groups.map(({id,key,heading,items})=>{
-  const entries=items.map(({id,version,title,body,photos})=>
-   '<article id="'+id+'"><h3><a href="#'+id+'">'+version+'</a><span>'+escape(title)+'</span></h3>'+figures(photos,image)+'<p>'+escape(body).replaceAll('　','</p><p>')+'</p></article>'
+  const entries=items.map(item=>
+   '<article id="'+item.id+'"><h3><a href="#'+item.id+'">'+item.version+'</a><span>'+escape(item.title)+'</span></h3>'+figures.issue(item,image)+'</article>'
   ).join('\n')
   return '<section id="'+id+'"><h2><small>'+key+'</small>'+escape(heading)+'</h2>\n'+entries+'\n</section>'
  }).join('\n')
