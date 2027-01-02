@@ -26,11 +26,14 @@ async function openPicture(page,button,caption){
  await box.waitFor({state:'detached'})
 }
 async function reunion(page,root,touch=false){
- const album=root.locator('article').filter({hasText:'味大烩面'}).locator('.dyAlbum')
+ const issue=root.locator('article').filter({hasText:'味大烩面'})
+ const album=issue.locator('.dyAlbum')
  const photos=data.updates.find(it=>it.version==='5.2.0').photos
  const filter=root.locator('.dyHistoryBar input')
  for(const term of ['影分身','5.2.0']){
   await filter.fill(term)
+  const closed=issue.locator('details:not([open]) summary')
+  if(await closed.count())await closed.click()
   assert(await album.isVisible())
  }
  assert.equal(await album.locator('img').count(),7)
@@ -123,7 +126,10 @@ run(async({browser,page,call,ready})=>{
  await page.mouse.click(540,350)
  await desk.waitFor()
  assert.match(await desk.innerText(),/老校区/)
- await desk.getByRole('button',{name:/翻开纪念册/}).click()
+ const latest=data.updates[0]
+ assert((await desk.innerText()).includes(latest.title))
+ await desk.getByRole('button',{name:latest.album?/翻开纪念册/:/翻开本期/}).click()
+ assert((await desk.locator('article').first().innerText()).includes(latest.title))
  await reunion(page,desk)
  const filter=desk.locator('.dyHistoryBar input')
  await filter.fill('4.2.4')
