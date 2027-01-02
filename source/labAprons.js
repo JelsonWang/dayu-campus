@@ -1,3 +1,4 @@
+import {roundBed,squareBed} from './treeBeds.js'
 import {W,block,cyl,stair,mark,face,polyMark,lineMark,box,pad,shadow} from './world.js'
 import {inside,ground,labApproach,labWestSection} from './data.js'
 import {labCourt,labWalkEdge,labWalkWidth} from './dimensions.js'
@@ -52,28 +53,14 @@ const forecourt=[
 const southTiles=[
  [eastRim(25),eastRim(55.72),[127.15,55.39],[134.01,52.52],[139.42,38.54],[139.42,25]]
 ]
-// 0269、0273：平台西端的褪色黄线和两排可见的白管框分开画。
-// 不给空框加顶布或围挡，框脚参与碰撞，中间留出步行空间。
-function courtFrames(){
+// 现场指认白管框不保留，场地上仍能辨认两组褪色黄线。
+function courtLines(){
  const floor=labCourt.rise+pavement
  W.part='第一实验楼 · 西侧场地'
  for(const z of [32.98,42.67]){
   const ink='#c6ac71'
   for(const x of [60.72,65.29,69.86,74.43])pad(x,z,.056,8.41,floor+.012,ink,'line')
   for(const v of [-4.2,-1.91,0,1.91,4.2])pad(67.575,z+v,13.76,.058,floor+.013,ink,'line')
- }
- const white='#e3e1da',span=2.89,top=floor+2.21
- for(const [x,z,n] of [[55.46,28.02,7],[55.64,32.78,6],[76.6,34.4,1],[92.25,44.83,2]]){
-  for(let i=0;i<=n;i++){
-   const u=x+i*span
-   for(const v of [z,z+2.83]){
-    box(u,(floor+top)/2,v,.047,top-floor,.047,white,'metal')
-    block(u,v,.068,.068,top,floor-.1)
-   }
-   for(const y of [floor+.039,top])box(u,y,z+1.415,.041,.044,2.83,white,'metal')
-  }
-  for(const v of [z,z+2.83])for(const y of [floor+.042,top])
-   box(x+span*n/2,y,v,span*n,.044,.041,white,'metal')
  }
 }
 // 雨棚东侧的白石小方台，东面两步登台。与主路三杆旗台分开建模。
@@ -116,7 +103,7 @@ function smallFlag(){
 export function labAprons(){
  W.part='第一实验楼南侧 · 灰白条砖'
  labPlatform()
- courtFrames()
+ courtLines()
  smallFlag()
  footpath()
  for(const [sections,key,paint,y]of [
@@ -140,18 +127,15 @@ export function labTreeWells(){
   if(!inside(labCourt.outline,x,z)&&![...forecourt,...southTiles].some(p=>inside(p,x,z)))continue
   if(x===120&&z===20){
    // 签到处另一侧的圆池与旗台旁大榕树的方坛分开。
-   cyl(x,.256,z,2.98,.31,'#b7aea1','stone',2.98,36)
-   cyl(x,.41,z,2.78,.044,'#85994f','grass',2.78,36)
+   const top=pavement+.36
+   roundBed(x,z,2.98,pavement,top,{segments:36,width:.2,soil:'#85994f',mat:'grass'})
    mark(x,z,5.96,5.96,'#839953',4,2.98)
-   for(let j=-2;j<=2;j++)block(x,z+j*1.1,2*Math.sqrt(2.94**2-(j*1.1)**2),1.11,.414)
+   for(let j=-2;j<=2;j++)block(x,z+j*1.1,2*Math.sqrt(2.94**2-(j*1.1)**2),1.11,top)
    continue
   }
   const w=x>135?2.18:1.86
-  pad(x,z,w,w,dy+.134,'#84694d','stone')
-  for(let s of [-1,1]){
-   box(x+s*w/2,dy+.143,z,.112,.11,w+.103,'#c0b7aa','stone')
-   box(x,dy+.143,z+s*w/2,w-.113,.11,.107,'#c0b7aa','stone')
-  }
+  // 树穴跟随台地，不把低矮缘石抬成高花坛。
+  squareBed(x,z,w+.11,w+.11,dy+pavement,dy+.198,{rim:'#c0b7aa',width:.11,soil:'#84694d',recess:.064})
   shadow(x,z,w*1.26,w*1.237,.54,dy+.143)
  }
 }

@@ -1,5 +1,5 @@
 // 路面和球场有独立的铺装厚度。只修正显示位置，不改变行走、楼层或起跳高度。
-const surfaces=['concrete','asphalt','ground','paving','marbleTile','sport','floor','terrazzo','grass','stone','labStone','ringTile']
+const surfaces=['concrete','asphalt','ground','paving','marbleTile','sport','floor','terrazzo','grass','stone','labStone','gridPaver','ringTile']
 const cell=n=>Math.floor(n/10)
 const key=(x,z)=>x*4096+z
 

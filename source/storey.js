@@ -1,4 +1,4 @@
-import {diningWing,diningCell,diningStep,diningFlight,inFoodStair} from './diningPlan.js'
+import {diningWing,diningCell,diningStep,diningFlight,inFoodStair,onPorch,porchLeft} from './diningPlan.js'
 import {fortSurface,alongFort,stairRay} from './fortPlan.js'
 import {lastLevel,stairTop,roofWalk} from './yingRoofPlan.js'
 import {wrongSide} from './washroomPlan.js'
@@ -52,7 +52,7 @@ export function stairFlight(b,s,f){
  return [[left,corridorZ(b,f,left),y],[left,a,y],[left,t,h],[left,t-1.14,h],[right,t-1.14,h],[right,t,h],[right,a,up],[right,b.roof&&f===b.n-1?b.roof.door:b.hall,up]]
 }
 export function wingAt(w,x,z,r=0){
- return w.decks?.find(({b})=>x>=b.left-r&&x<=b.right+r&&z>=b.N-r&&
+ return w.decks?.find(({b})=> (x>=b.left-r||b.dining&&onPorch(b,x,z,-r))&&x<=b.right+r&&z>=b.N-r&&
   (z<=b.F+r||onYingBay(b,x,z)||b.lobby&&Math.abs(x-b.x)<=b.lobby.porch.half+r&&z<=b.lobby.porch.front+r||
    b.terrace&&(x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r||onScreenDeck(b,b.n-1,x,z,r))))?.b
 }
@@ -144,7 +144,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
 function levelWalk(w,b,f,x,z,r){
  if(b.roof&&f===b.n)return roofWalk(b,x,z,r)
  let l=w.decks.find(d=>d.b===b).levels[f]
- if(!l||x<l.left||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z,b.y(f)))return false
+ if(!l||x<l.left&&!(b.dining&&f&&onPorch(b,x,z,r+.21))||x>l.right||z>b.F&&!inRoundOffice(b,f,x,z)&&!onTerrace(b,f,x,z)&&!onYingBay(b,x,z)||z<b.N||wrongSide(w,x,z,b.y(f)))return false
  // 从回梯下向横廊转弯时，寻路同样要绕开梯口的扶手端柱。
  if(b.lobby&&f===1&&z>=b.B&&z<b.B+r&&b.stairs.some(s=>Math.abs(x-s.x)<r+.101))return false
  if(b.dining?inFoodStair(b,x,z):z<b.B-.00001&&b.stairs.some(s=>Math.abs(x-s.x)<s.w/2&&!(f===1&&underReturn(b,s,x,z,r))))return false
@@ -195,7 +195,8 @@ export function stepY(w,x,z,y,r=BODY,landing=null){
   if(Math.abs(y-b.y(f))>.31)return null
   if(z>b.B-r-.04&&x>s.l-r&&x<s.r+r){
     if(Math.abs(x-s.x)<r+.09||x<s.l+r+.03||x>s.r-r-.03)return null
-    if(f===0&&x<s.x||f===b.n-1&&x>s.x)return null
+    const first=(x-s.x)*s.dir>0
+    if(f===0&&!first||f===b.n-1&&first)return null
   }
   return (f?levelWalk(w,b,f,x,z,r):w.walk(x,z,r))?b.y(f):null
  }
@@ -235,7 +236,8 @@ function localNav(w,b,f){
  const k=b.group+'/'+f
  if(w.floorGrids.has(k))return w.floorGrids.get(k)
  let group=w.buildings.filter(u=>u.group===b.group&&lastLevel(u)>=f)
- let min=Math.min(...group.map(u=>u.left)),max=Math.max(...group.map(u=>u.right))
+ const left=u=>u.dining&&f?porchLeft(u):u.left
+ let min=Math.min(...group.map(left)),max=Math.max(...group.map(u=>u.right))
  let north=Math.min(...group.map(u=>u.N))
  let south=Math.max(...group.map(t=>f<=1&&t.lobby?t.lobby.porch.front:t.terrace?.front??t.F))
  let flat={
@@ -244,7 +246,7 @@ function localNav(w,b,f){
   walk:(x,z,r)=>{
    if(z<north||z>south+(f===0?1.9:0)||x<min||x>max)return false
    if(f===0)return w.walk(x,z,r)
-   let a=group.find(u=>x>=u.left&&x<=u.right)
+   let a=group.find(u=>x>=left(u)&&x<=u.right)
    return a?levelWalk(w,a,f,x,z,r):onBridge(w,x,z,f,r)
   },
   clear:(a,b,r)=>{

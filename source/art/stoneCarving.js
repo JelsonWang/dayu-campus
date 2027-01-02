@@ -1,4 +1,5 @@
-import {W,at,face,block,shadow,zone,sign} from '../world.js'
+import {W,at,face,block,shadow,zone} from '../world.js'
+import {brushLetter,carvedLine} from './stoneInk.js'
 import {inscription} from './inscription.js'
 import {rng} from '../data.js'
 
@@ -39,13 +40,7 @@ export function hewnStone(w,h,d,text='',variant=0){
   }
   tri([0,h*.43,-d*.424],rear[i],rear[j],pick())
  }
- if(text){
-  const size=Math.min(w*.209,h*.185)
-  for(let i=0;i<text.length;i++){
-   const t=(text.length-1)/2-i
-   sign(text[i],t*size*.107,.094+h*.504+t*size*1.079,front+.007,size,size,'#9c251f','',0,'kai')
-  }
- }
+ if(text&&W.render)carvedLine(text,w,h,d,brushLetter)
  block(0,0,w*.966,d*.971,h+.118)
  shadow(0,0,w*1.762,d*2.116,.77,.199)
 }

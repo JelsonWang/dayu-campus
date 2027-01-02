@@ -2,7 +2,7 @@ import {W,at,box,cyl,face,beam,glassPanel} from './world.js'
 import {PI} from './data.js'
 import {cooling} from './details.js'
 import {diningEastZ,diningPillars} from './dimensions.js'
-import {foodBay,skywell} from './diningPlan.js'
+import {foodBay,skywell,porch,eastNotch,northPlate} from './diningPlan.js'
 
 const wall='#eeeee9',edge='#b2b4ae',trim='#a4b1a9',green='#39715e',roof='#756960'
 // 局部正面朝 +z。白色窗框和上方气窗压在玻璃外侧，外廊的内墙只画封闭的门窗。
@@ -49,12 +49,15 @@ function south(b){
 }
 // 0105，靠梯间的外廊向院内凸出。扇形楼板与弧形栏板共用端点，北段退回柱后。
 function porchEnd(y,cap){
- const radius=2.48,u=2.85,end=11.29,front=radius+.14
+ const {radius,u,end,lip}=porch,front=radius+lip
  const color=cap?roof:'#b9b4a8',high=cap?.77:1.044
  box((u+end)/2,y-.142,front/2,end-u,.284,front,color,'floor')
  box((u+end)/2,y+high/2-.131,front-.076,end-u,high+.262,.182,wall,'cream')
  box((u+end)/2,y+high,front-.075,end-u,.069,.205,edge,'stone')
- const p=(t,h)=>[u-radius*Math.cos(t),y+h,.14+radius*Math.sin(t)]
+ box((u-radius+u)/2,y-.14,lip/2,radius,.28,lip,color,'floor')
+ box(end,y+high/2-.14,front/2,.184,high+.28,front,wall,'cream')
+ box(end,y+high,front/2,.211,.065,front,edge,'stone')
+ const p=(t,h)=>[u-radius*Math.cos(t),y+h,lip+radius*Math.sin(t)]
  for(let i=0;i<12;i++){
   const a=i*PI/24,b=(i+1)*PI/24
   face([[u,y,.14],p(a,0),p(b,0)],color)
@@ -76,17 +79,31 @@ function west(b){
    box((.37-z)/2,y+1.062,.046,z+.37,.064,.249,edge,'stone')
    if(cap)continue
    for(const u of [-12.96,-6.1,.286])box(u,y+1.89,-.113,.372,3.8,.401,wall,'cream')
-   // 门窗贴在已有内墙上，保留西侧纵廊与二层仓库。
+   // 0105 可见底层木门、窄窗和格栅，上层中段退进柱后。
+   const door=(u,d)=>{
+    box(u,y+1.217,d,1.132,2.434,.137,'#493b34','wood')
+    box(u,y+1.168,d+.069,.962,2.32,.052,f===1?'#926239':'#634734','wood')
+    box(u+.324,y+1.053,d+.123,.174,.053,.077,trim,'metal')
+   }
    if(f===1){
-    box(-4.92,y+1.94,-2.29,24.08,3.88,.129,wall,'cream')
-    for(const u of [-13.6,-8.87,-2.124,3.63])panes(u,y+1.974,-2.207,3.6,2.073,4)
-    continue
+    box(-3.945,y+1.94,-2.29,25.91,3.88,.129,wall,'cream')
+    box(-9.64,y+1.347,-2.198,3.26,2.694,.063,'#303834')
+    for(let k=-9;k<=9;k++)box(-9.64+k*.169,y+1.342,-2.139,.032,2.696,.047,'#95988f','metal')
+    for(const v of [.24,1.96,2.688])box(-9.64,y+v,-2.116,3.29,.041,.061,trim,'metal')
+    panes(-6.47,y+1.841,-2.185,.913,1.133,2,'#3e4744')
+    door(-12.53,-2.146)
+    door(-.482,-2.146)
+   }else{
+    box(-7.44,y+1.86,-3.957,7.34,3.72,.156,wall,'cream')
+    for(const u of [-10.96,-7.44,-3.92])box(u,y+1.896,-2.38,.367,3.792,.461,wall,'cream')
+    panes(-15.39,y+1.765,-2.167,1.62,1.413,2,'#48615d')
+    panes(-5.76,y+1.929,-3.814,2.24,1.741,3,'#47645e')
+    door(-13.65,-2.2)
+    door(-9.13,-3.758)
+    door(6.07,-2.2)
    }
-   for(const u of [-14.6,-5.1,3.62]){
-    box(u,y+1.169,-2.155,1.03,2.339,.105,'#594336','wood')
-    box(u,y+1.053,-2.088,.174,.053,.077,trim,'metal')
-   }
-   for(const u of [-15.91,-9.72])panes(u,y+1.739,-2.141,1.3,1.241,2,'#48615d')
+   for(const [l,r,d] of f===1?[[-16.9,-13.1,2.189],[-7.96,-1.04,2.189],[.08,9,2.189]]:[[-16.9,-14.24,2.238],[-13.06,-11.1,2.238],[-3.74,5.47,2.238],[6.67,9,2.238]])
+    box((l+r)/2,y+.098,-d,r-l,.196,.093,'#925f53','stone')
   }
   // 两根圆柱在院子一侧延伸到圆头顶檐。
   for(const u of diningPillars){
@@ -106,7 +123,7 @@ function otherSides(b){
   box(-12.82,1.58,.086,5.18,3.16,.183,'#53816a','metal')
   for(let j=-2;j<=2;j++)box(-12.82+j*1.252,1.58,.191,.046,3.12,.062,'#436559','metal')
   for(const t of [.51,1.83,2.83])box(-12.82,t,.19,5.13,.043,.035,'#48645a','metal')
-  for(const u of [-11.07,-4.87,1.1]){
+  for(const u of [-9.14,-1.18,4.27]){
    panes(u,2.258,.163,1.927,1.381,3,'#4e6661')
    for(let i=-6;i<=6;i++)box(u+i*.143,2.26,.296,.021,1.396,.039,'#808785','metal')
   }
@@ -117,20 +134,34 @@ function otherSides(b){
   }
   for(let f=1;f<b.n;f++){
    const y=b.y(f),h=b.y(f+1)-y
-   box(0,y+.448,0,b.d,1.073,.213,wall,'cream')
-   box(0,y+.983,.005,b.d,.066,.274,edge,'stone')
-   box(0,y+h-.218,0,b.d,.465,.267,wall,'cream')
-   for(const [l,r] of [[-z,-12.15],[-5.31,-3.68],[3.12,4.01],[8.73,z]])
+   const {start:a,end:e,inset:d}=eastNotch
+   const ledge=w=>{
+    box(0,y+.448,0,w,1.073,.213,wall,'cream')
+    box(0,y+.983,.005,w,.066,.274,edge,'stone')
+    box(0,y+h-.218,0,w,.465,.267,wall,'cream')
+   }
+   at((a-z)/2,0,0,()=>ledge(a+z))
+   at((a+e)/2,-d,0,()=>ledge(e-a))
+   at(a,-d/2,PI/2,()=>ledge(d))
+   box(e,y+h/2,-d/2,.249,h,d,wall,'cream')
+   box(a,y+h/2,-d,.283,h,.281,wall,'cream')
+   for(const [l,r] of [[-z,-12.15],[-5.31,-3.68],[3.12,a],[e,z]])
     box((l+r)/2,y+h/2,-.033,r-l,h,.25,wall,'cream')
    if(f===1){
-    for(const [a,e] of [[-12.15,-5.31],[-3.68,3.12],[4.01,8.73]])
-     panes((a+e)/2,y+2.234,.008,e-a,2.489,Math.round(e-a),green)
+    for(const [l,r] of [[-12.15,-5.31],[-3.68,3.12]])panes((l+r)/2,y+2.234,.008,r-l,2.489,Math.round(r-l))
+    at(a,-d/2,PI/2,()=>panes(0,y+2.234,.012,d,2.489,4))
    }else{
-    for(const u of [-8.32,-2.33,5.26])box(u,y+1.23,-2.214,1.302,2.46,.094,'#40514c','metal')
+    for(const [u,v] of [[-10.75,0],[-2.33,0],[6.56,d]]){
+     box(u,y+1.23,-2.214-v,1.302,2.46,.094,'#40514c','metal')
+     box(u,y+1.753,-2.155-v,.939,.774,.046,'#68827c','glass')
+     box(u+.386,y+1.06,-2.112-v,.163,.054,.066,edge,'metal')
+    }
     panes(-14.28,y+1.864,.127,1.27,1.48,2)
    }
+   for(const [l,r,v] of [[-14.67,-10,0],[-3.49,1.3,0],[1.31,e,d]])
+    box((l+r)/2,y+.102,-2.198-v,r-l,.204,.118,'#895d50','stone')
   }
-  for(const u of [-15.88,-4.74,3.54,11.87,14.85]){
+  for(const u of [-15.88,-6.51,3.23,11.94,14.85]){
    cyl(u,top/2,.202,.074,top,'#babdb6','metal',.074,7)
    for(let f=1;f<=b.n;f++)cyl(u,b.y(f)-.317,.202,.096,.097,trim,'metal',.096,7)
   }
@@ -161,14 +192,17 @@ function courtyardRoof(b){
  const x=b.width/2,z=b.d/2,y=b.y(b.n)
  // 俯拍 0965 和河侧 0109。天井位置、进深估算，只还原可见的围壁，不延伸至已开放的二楼。
  const {l,r,n,s}=skywell,w=r-l,d=s-n,mid=(l+r)/2
- for(const [a,e,c,f] of [[-x,x,-z,n],[-x,x,s,z],[-x,l,n,s],[r,x,n,s]]){
+ const plate=(a,e,c,f)=>{
   box((a+e)/2,y-.148,(c+f)/2,e-a,.296,f-c,wall,'cream')
   box((a+e)/2,y+.045,(c+f)/2,e-a,.09,f-c,roof,'floor')
  }
- for(const [u,v,t,q] of [[l,r,n,s],[-x,x,-z,z]]){
-  for(const a of [u,v])box(a,y+.39,(t+q)/2,.217,.881,q-t,wall,'cream')
-  for(const a of [t,q])box((u+v)/2,y+.391,a,v-u,.883,.227,wall,'cream')
- }
+ for(const [a,e,c,f] of [[-x,x,-z,n],[-x,x,s,z],[-x,l,n,s],[r,x,n,s]])
+  northPlate({right:x,z:0},a,e,c,f,plate)
+ const {start:A,end:E,inset:D}=eastNotch
+ for(const [a,c,f] of [[l,n,s],[r,n,s],[-x,-z,z],[x,-z,-E],[x,-A,z],[x-D,-E,-A]])
+  box(a,y+.39,(c+f)/2,.217,.881,f-c,wall,'cream')
+ for(const [u,v,t] of [[l,r,n],[l,r,s],[-x,x,-z],[-x,x,z],[x-D,x,-A],[x-D,x,-E]])
+  box((u+v)/2,y+.391,t,v-u,.883,.227,wall,'cream')
  // 下方是封闭房间。凹槽的四周和底面遮住内部的未开放楼层。
  box(mid,y-3.32,(n+s)/2,w,.154,d,'#403d39','tar')
  for(const a of [l,r])box(a,y-1.707,(n+s)/2,.187,3.441,d,'#b0ada3','cream')

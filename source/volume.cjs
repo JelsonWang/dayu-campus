@@ -130,6 +130,11 @@ for(let id of ['old','new']){
      }
     }
     else check([[l.left+.86,b.hall,l.y],[l.right-.86,b.hall,l.y]],'整条走廊')
+    if(b.dining&&f){
+     const path=[[.63,-71.87],[3.1,-71.87],[3.1,b.hall],[45.72,b.hall],[45.72,-81.5],[42.64,-81.5],[42.64,-89.55]]
+     check(path.map(([x,z])=>[x,z,l.y]),'弧廊与东廊折角')
+     check(route3(w,[.63,-71.87,l.y],[42.64,-89.55,l.y]),'沿弧廊和横廊自动步行')
+    }
     if(f===0)for(const s of b.stairs)if(s.rear||s.entry){
      const x=s.entry?.pass??s.x-s.dir*s.w/4
      for(const k of [-.14,0,.14])check(s.entry?[[x+k,b.N-1.65,l.y],[x+k,b.B-.8,l.y],[b.x,b.B-.8,l.y],[b.x,b.hall,l.y]]:[[x+k,b.N-1.65,l.y],[x+k,b.hall,l.y]],'楼梯后门')

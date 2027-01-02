@@ -77,9 +77,13 @@ export function labWalkEdge(z,fraction=0){
  return backX+(z-backZ)*pathSlope+fraction*labWalkWidth*Math.hypot(1,pathSlope)
 }
 // 宿舍前墙与蓝顶屋的临街面齐平于食堂南面。门前横道和宿舍路口共用边线。
-// 卷帘门以南仅两块连续招牌，包子铺止于南墙。门心及各站位共同由这段宽度反推。
 export const diningFront=oldHalls.dining.z+oldHalls.dining.depth/2
-export const diningEastZ=diningFront-9
+// 东侧五间等宽。北端接九扇打饭窗前墙，南端贴包子铺外墙，第三、四间之间留卷帘门。
+export const diningNorthWall=-91.71
+export const diningHalfDoor=1.055
+const counterNorth=oldHalls.dining.z+78.5+diningNorthWall+.39/2
+export const diningBayWidth=(diningFront-.144-counterNorth-2*diningHalfDoor)/5
+export const diningEastZ=counterNorth+3*diningBayWidth+diningHalfDoor
 export const dormStreet={z:-57.32,width:4.42}
 export const gateHouse={west:-12.62,east:oldHalls.dining.x-oldHalls.dining.width/2,depth:4.53}
 // 0808、0809 院中樟树外是齐地草坪和浅色砖环。树心与院门东柱大致相对。

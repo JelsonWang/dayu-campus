@@ -237,6 +237,23 @@ function makeTile(key,paper,rng){
   grain(29,.012)
   return
  }
+ if(key==='gridPaver'){
+  // 食堂东院。深色孔洞留土，每块水泥砖四孔，2.56 米一组。
+  const a=N/8
+  rect(0,0,N,N,'#665f55')
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+   const x=i*a,y=j*a,v=rnd(135,167)
+   rect(x+1,y+1,a-2,a-2,'rgb('+[v,v-5,v-12].join(',')+')')
+   for(const u of [.25,.75])for(const t of [.25,.75]){
+    const l=x+(u-.157)*a,k=y+(t-.157)*a
+    rect(l,k+1,a*.314,a*.32,'#dfd8c6')
+    rect(l,k,a*.314,a*.31,'#4e473c')
+    rect(l+1,k+3,a*.29,a*.24,pick(['#78634e','#625542','#716552','#626344']))
+   }
+  }
+  grain(39,.022)
+  return
+ }
  if(key==='labStone'){
   // 600 × 300 的浅色麻面砖错半块铺，深灰细带横贯前坪。
   const w=N/8,h=N/16
@@ -411,7 +428,7 @@ export function beginTextures(){
  return backgroundTask
 }
 export function makeMat(key,meshFaces=false,outdoor=null) {
- let metre={concrete:9.48,yingTile:2.4,galleryTile:2.5,labStone:4.8,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,marbleTile:3.1,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
+ let metre={concrete:9.48,yingTile:2.4,galleryTile:2.5,labStone:4.8,gridPaver:2.56,ringTile:1.28,crag:1.095,strips:1.48,pebble:3.34,board:3,brick:2,greyBrick:2.36,agedBrick:3.54,cream:2.4,block:3.4,marbleTile:3.1,paving:3.1,floor:2.5,terrazzo:2.4,slate:4.2,bark:2.9,wood:3.4,grass:5.2,canopy:5.2,hedge:2.5,asphalt:6.1,sport:6.8,stone:3.2,water:18,worn:9.82,tar:7.89}[key]
  let flat=['towerGold','towerWall','towerStone','blade','backboard','veil','clearPane','flat','trim','petal','metal','stainless','unlit','light','tube','coolLight','paint','ground','line','flag','silk','brass'].includes(key)
  let opt={side:meshFaces||key==='leaves'||key==='petal'?T.DoubleSide:T.FrontSide}
  if(!flat)opt.map=tile(key==='galleryTile'?'floor':key)
@@ -434,7 +451,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
  }
  else if(['glass','lampglass','metal','water','brass','clearPane'].includes(key)){
   mat=new T.MeshPhongMaterial({...opt,specular:new T.Color(key==='brass'?0xecd48b:key==='water'?0x6a8795:0x77878e),shininess:key==='water'?36:45})
- }else if(key==='ringTile'||key==='labStone'){
+ }else if(key==='ringTile'||key==='labStone'||key==='gridPaver'){
   mat=new T.MeshPhongMaterial({...opt,bumpMap:opt.map,bumpScale:key==='ringTile'?.018:.009,specular:0x383834,shininess:22})
  }else mat=new T.MeshLambertMaterial(opt)
  mat.vertexColors=true
@@ -497,7 +514,7 @@ export function makeMat(key,meshFaces=false,outdoor=null) {
    }
  }
  // 斜视地面和薄砖缝按屏幕像素的两个梯度过滤，保留各向异性过滤，避免细线在相邻帧间明暗跳动。
- const filter=['concrete','marbleTile','cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','ringTile','yingTile','galleryTile','worn','slate','block','agedBrick','greyBrick','strips','sport','tar'].includes(key)
+ const filter=['concrete','marbleTile','cream','brick','floor','paving','asphalt','stone','terrazzo','labStone','gridPaver','ringTile','yingTile','galleryTile','worn','slate','block','agedBrick','greyBrick','strips','sport','tar'].includes(key)
  if(filter){
   const compile=mat.onBeforeCompile
   mat.onBeforeCompile=function(shader,renderer){

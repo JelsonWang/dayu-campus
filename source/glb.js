@@ -97,7 +97,7 @@ function site(id){
  plinth(id)
  return w
 }
-const matNames={concrete:'水泥地坪',labStone:'实验楼灰白条砖',ringTile:'红白压花地砖',strips:'走廊木格吊顶',marble:'校训石纹',tar:'防水面层',worn:'旧篮球场涂层',backboard:'透明玻璃板',blade:'扇叶',veil:'透光外窗',clearPane:'楼梯间透明玻璃',pebble:'卵石地',board:'黑板',grass:'草地',brick:'砖墙',glass:'玻璃',lampglass:'窗玻璃',asphalt:'沥青',flat:'基础饰面',ground:'背景构件',wood:'木作',cream:'浅色瓷砖',trim:'边框',line:'场地线',stone:'石材',paint:'涂层',slate:'屋瓦',metal:'金属',brass:'黄铜',leaves:'枝叶',canopy:'树冠',hedge:'灌木',bark:'树干',block:'砌石',sport:'运动面层',paving:'铺砖',floor:'室内地砖',light:'照明',water:'水面',silk:'灯笼',flag:'旗帜',crest:'校徽',sign:'校名和楼牌'}
+const matNames={concrete:'水泥地坪',labStone:'实验楼灰白条砖',gridPaver:'食堂东院方格透水砖',ringTile:'红白压花地砖',strips:'走廊木格吊顶',marble:'校训石纹',tar:'防水面层',worn:'旧篮球场涂层',backboard:'透明玻璃板',blade:'扇叶',veil:'透光外窗',clearPane:'楼梯间透明玻璃',pebble:'卵石地',board:'黑板',grass:'草地',brick:'砖墙',glass:'玻璃',lampglass:'窗玻璃',asphalt:'沥青',flat:'基础饰面',ground:'背景构件',wood:'木作',cream:'浅色瓷砖',trim:'边框',line:'场地线',stone:'石材',paint:'涂层',slate:'屋瓦',metal:'金属',brass:'黄铜',leaves:'枝叶',canopy:'树冠',hedge:'灌木',bark:'树干',block:'砌石',sport:'运动面层',paving:'铺砖',floor:'室内地砖',light:'照明',water:'水面',silk:'灯笼',flag:'旗帜',crest:'校徽',sign:'校名和楼牌'}
 matNames.books='教材、练习册与周练试卷'
 function getStandard(material,key,cache){
  let map=material.map,name=key+(['sign','flag','crest'].includes(key)?map.uuid:'')

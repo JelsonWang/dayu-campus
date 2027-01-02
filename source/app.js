@@ -11,6 +11,7 @@ import {campuses, PI, TAU, D, len, mix, clamp, smooth, inside, ground} from './d
 import {use,prepareWorld} from './world.js'
 import {groundBase} from './landscape.js'
 import {oldSite} from './old.js'
+import {diningPassage} from './diningPlan.js'
 import {placementNote} from './rooms/homerooms.js'
 import {newSite} from './new.js'
 import {ceremonyTitle} from './ceremonyPlan.js'
@@ -1667,7 +1668,7 @@ function syncLevel(){
   return label
  }
  if(!a)return ''
- let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z,foot.level)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.interior?'内廊':'走廊')
+ let room=a.under&&a.b.lab?'梯下穿廊':a.s?'楼梯':a.r?.kind==='W'?washNames[washSide(w,foot.x,foot.z,foot.level)]||a.r.label:a.r?.unit?a.r.unit:a.r?.kind==='S'?'楼梯口':a.r?.label||(a.b.dining?diningPassage(a.b,a.f,foot.x,foot.z):a.b.interior?'内廊':'走廊')
  const level=f=>f===a.b.n?'屋面':floorLabel(f)
  let name=a.b.name+' · '+level(a.f)+(a.s?'至'+level(a.f+1):'')+(a.roof?'':' · '+room)
  if(el('locationText').textContent!==name)set('locationText',name)
@@ -1838,7 +1839,7 @@ function buildLevel(){
  }
  const galleryNote=f===skyFloor?'办公室在环廊楼厅北侧。穿过芷宾楼三层内廊，可在萤竹楼和丽泽楼之间通行。':
   b.id===b.mapId?'一层走廊直通柱廊，沿柱廊向北可到北楼。':'一层走廊通往柱廊，出口旁挂有年级成绩单。穿过校道，正前方是芷宾楼侧门。'
- set('levelNote',extras.length?galleryNote:b.id==='lab2'?'雨棚正中进楼。由圆窗旁的两座楼梯上楼，实验室分间按航拍门窗推测。':b.lab?['西侧两间已打通作食堂，穿过梯下通道可到北面。东端是打印室。','外廊东端的宽门通往大教室，门旁是办公室。','西段到这一层为止。沿楼梯继续向上可到东段四层。','四层仅东段有外廊，向东依次是办公室和大教室。'][f]:b.dining?['西门通宿舍院。往南走到靠窗的转角，可以上楼。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'灰色区域暂未开放。可沿走廊到西南角的楼梯。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
+ set('levelNote',extras.length?galleryNote:b.id==='lab2'?'雨棚正中进楼。由圆窗旁的两座楼梯上楼，实验室分间按航拍门窗推测。':b.lab?['西侧两间已打通作食堂，穿过梯下通道可到北面。东端是打印室。','外廊东端的宽门通往大教室，门旁是办公室。','西段到这一层为止。沿楼梯继续向上可到东段四层。','四层仅东段有外廊，向东依次是办公室和大教室。'][f]:b.dining?['西门通宿舍院。面向南，走右边的楼梯上楼，左边是梯下小间。','从西南梯上来，右转沿内廊走。库房门里亮着灯。'][f]||'西侧弧廊和东侧外廊由横廊相连。楼梯在西南角，灰色区域暂未开放。':b.interior?'从南门向北看。打印室和仓库在左手，走廊对面是靠丽泽楼的内梯。灰色区域的具体用途待补充。':old?'三位室号按楼层和从西到东的位置编排，仅用于漫游。“考”对应 2024 年 3 月考场图。'+(b.id==='ying'?(f?' 两端女厕靠外墙，男厕靠楼梯。':' 一楼两端均为女厕，男厕在二楼及以上。')+(f===5?'东梯通屋面，六层分间据外观推演。':''):' 灰色区域只展示外观。'):placementNote)
  selectCell(rPick??null)
 }
 function goUnit(method){

@@ -1,8 +1,8 @@
 import {W,at,box,glassPanel,cyl,ell,beam,sign,wall,block,shadow,pad,zone,floorplan} from './world.js'
 import {PI,TAU} from './data.js'
-import {oldHalls,diningWestZ,diningPillars,diningRecess,diningFront,diningEastZ} from './dimensions.js'
+import {oldHalls,diningWestZ,diningPillars,diningRecess,diningFront,diningEastZ,diningNorthWall as northWallZ} from './dimensions.js'
 import {diningExterior} from './diningExterior.js'
-import {counterX,counterDepth,counterShell,serviceWindow,bunEnd,northBays,northWallZ} from './counterBay.js'
+import {counterX,counterDepth,counterShell,serviceWindow,southBays,northBays} from './counterBay.js'
 import {foodBay} from './diningPlan.js'
 import {diningInterior} from './diningStairs.js'
 import {cooling} from './details.js'
@@ -87,8 +87,8 @@ function eastCounters(){
   [northBays[0],northBays[1],'口口鲜','#9b2d26','#ffe59a',['蒸饺　粽子','水饺　芋包子','馄饨　麻圆','年糕　卤鸡蛋']],
   [northBays[1],northBays[2],'正宗兰州拉面','#283456','#fff0b8',['拉面　热干面','凉面　杂酱面','刀削面　酸辣粉','番茄鸡蛋面　麻辣面']],
   [northBays[2],northBays[3],'关东水煮','#ebc458','#8c271e',['燕饺　海带　干蒸','虾球　淡水丸　蟹排','生菜　龙凤片　鱿鱼花','豆干　金针菇　牛肉丸']],
-  [1.055,4.855,'石磨肠粉','#ffdc6d','#39354c',['鸡蛋肠　白粥','肉沫肠　八宝粥','火腿肠　绿豆粥','肉沫加蛋　皮蛋瘦肉粥']],
-  [4.855,bunEnd,'老台門','#f0c053','#9d3326',['鲜肉小笼包　豆沙包','粉丝包　香辣土豆包','木耳包　奶黄包','鲜肉包　红糖馒头']]
+  [southBays[0],southBays[1],'石磨肠粉','#ffdc6d','#39354c',['鸡蛋肠　白粥','肉沫肠　八宝粥','火腿肠　绿豆粥','肉沫加蛋　皮蛋瘦肉粥']],
+  [southBays[1],southBays[2],'老台門','#f0c053','#9d3326',['鲜肉小笼包　豆沙包','粉丝包　香辣土豆包','木耳包　奶黄包','鲜肉包　红糖馒头']]
  ]
  counterShell()
  for(const [i,[left,right,title,bg,ink,items]] of counters.entries()){
@@ -330,7 +330,7 @@ function groundHall(westZ){
   }
   for(const x of [9.32,12.48,15.64,20.96,26.45,30.57,34.13,37.34,40.55]){
    for(const z of [-59.91,-62.58,-65.24,-67.9]){
-    if(x===9.32&&(z===-59.91||z===-65.24)||x>=26.45&&Math.abs(z-6.5-diningEastZ)<1.3)continue
+    if(x===9.32&&(z===-59.91||z===-65.24)||x>=26.45&&Math.abs(z-6.5-diningEastZ)<1.95)continue
     table(x,z)
    }
   }

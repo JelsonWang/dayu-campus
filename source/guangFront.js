@@ -1,4 +1,5 @@
-import {box,cyl,beam,ell,sign,pad,block,mark} from './world.js'
+import {squareBed} from './treeBeds.js'
+import {box,cyl,beam,ell,sign,block,mark} from './world.js'
 import {barrier} from './storey.js'
 import {rng,TAU} from './data.js'
 import {spreadingCamphor} from './riversideCourt.js'
@@ -49,10 +50,9 @@ export function guangBanner(b,r,f){
 export const guangTrees=[[-140.73,-6.84,12.72],[-120.17,-6.77,13.847],[-109.07,-6.916,11.75],[-98.35,-6.863,13.26]]
 export function frontWells(){
  for(let [i,[x,z,h]] of guangTrees.entries()){
-  pad(x,z,2.238,1.904,.28,'#b0aea6','stone',.148)
-  pad(x,z,2.027,1.701,.375,'#8e754f','stone',.085)
+  squareBed(x,z,2.238,1.904,.111,.424,{width:.115,radius:.148,rim:'#b0aea6',soil:'#8e754f'})
   mark(x,z,2.17,1.84,'#848e59',3.22,.154)
-  block(x,z,2.189,1.868,.374)
+  block(x,z,2.238,1.904,.424)
   spreadingCamphor(x,z,h,i%2?.674:-.831,481+i)
  }
 }

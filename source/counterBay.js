@@ -1,15 +1,11 @@
 import {box,cyl,ell,beam,wall,block,at} from './world.js'
-import {diningEastZ,diningFront,oldHalls} from './dimensions.js'
+import {diningHalfDoor as door,diningBayWidth as width} from './dimensions.js'
 import {PI} from './data.js'
 const tile='#f6f3e8',steel='#b9c1bd',rim='#dce0d8',iron='#596865'
-// 以朝西的售卖窗为原点，号牌沿北到南排列。原外墙仍是后厨的背墙。
+// 以卷帘门中心为原点，局部横轴正向为南。
 export const counterX=42.7, counterDepth=46.82-counterX
-// 北面九扇售饭窗的前墙与东排第一家垂直接合。三家按原有比例分摊到东门边。
-export const northWallZ=-91.71,northFace=northWallZ+(.39/2)+(oldHalls.dining.z+78.5)
-export const northEnd=northFace-diningEastZ
-const run=-1.055-northEnd
-export const northBays=[northEnd,northEnd+run*2.77/9.5,northEnd+run*6.14/9.5,-1.055]
-export const bunEnd=diningFront-.144-diningEastZ
+export const northBays=[-door-3*width,-door-2*width,-door-width,-door]
+export const southBays=[door,door+width,door+2*width]
 function frame(x,z,width,low,top,n,open=false){
  box(x,low,z,width,.06,.11,rim,'metal')
  box(x,top,z,width,.055,.099,rim,'metal')
@@ -24,7 +20,7 @@ function frame(x,z,width,low,top,n,open=false){
 }
 function passageWall(side){
  const depth=counterDepth
- at(side*1.055,-depth*.5,-side*PI/2,()=>{
+ at(side*door,-depth*.5,-side*PI/2,()=>{
   const a=.986,b=2.466
   wall(0,0,depth,.17,a,tile,'cream')
   box(0,(4.30+b)*.5,0,depth,4.3-b,.18,tile,'cream')
@@ -35,7 +31,7 @@ function passageWall(side){
 }
 export function counterShell(){
  const z=-counterDepth
- for(const [l,r] of [[northEnd,-1.055],[1.055,bunEnd]]){
+ for(const [l,r] of [[northBays[0],-door],[door,southBays[2]]]){
   const x=(l+r)*.5,w=r-l
   wall(x,z,w,.34,4.35,tile)
  }

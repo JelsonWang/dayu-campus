@@ -314,6 +314,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 
 | 你正在改 | 哪些地方要一起看 |
 | --- | --- |
+| 老校区食堂、球场和树池 | 在 [dimensions.js](source/dimensions.js) 调整档口总宽和门洞，再核对 [西梯和外廊](source/diningPlan.js)、[通行](source/storey.js)与分层图。在 [treeBeds.js](source/treeBeds.js) 区分铺装、压顶和土面高度，检查相邻树干和通道。球场西沿还要查 [校外道路](source/backdrop.js)。在 `source/` 执行 `node verify-garden.cjs`、`node verify-dining.cjs`、`node volume.cjs`。综合楼仅有本地推测图，执行 `node atlas/general.cjs` 生成，未增加房号和开放房间。 |
 | 主站新增页面或资源 | 核对[旧网址生成范围](source/release/legacy.cjs)。站点地图 `sitemap.xml`、照片码页 `save/` 和临时链接接收页 `save/get/` 只在主站发布，旧址的 `robots.txt` 继续引用主站地址。更新 [兼容测试](source/release/test-legacy.cjs) 后连同新文件一起暂存，再从仓库根目录运行 `node source/release/test-legacy.cjs --staged`。 |
 | 道路、楼层、房间、校门 | 将模型、可走高度、障碍、导览和传送点一起校准。保留房号、视点 ID 和旧网址。核对[分层图](source/rooms/catalog.js)与现场的方向。改动会影响取景时重绘对应视点，查看竖屏。构建会从两校场景自动更新[纸条纪念图底图](source/meet/print-map.cjs)，有变化就带上 `source/meet/floors.json`。 |
 | 黑板、石板、预置板书 | 对照 [interior.js](source/interior.js)、[brushDesk.js](source/brushDesk.js) 与 [pen/store.js](source/pen/store.js) 的板面编号。改位置或朝向时沿用原编号，新增编号同步更新校验、导入和[同游消息](source/meet/wire.js)。4.2.0 新校区每层三间教室，每间各有 `left`、`right` 两面黑板。旧版各层尾号 04 至 06 的房间已退出场景，保留这些键的读写和备份能力，不要把旧笔迹分配给其他房间。原板书初次显示，擦过的内容重开后保持擦除。个人存档和房间共写分开，退出时由本人决定保留或合并，水迹按时间淡出。 |

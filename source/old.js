@@ -1,3 +1,4 @@
+import {squareBed} from './treeBeds.js'
 import {use,W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
 import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackWest,trackRoad,flagCourt,flagTrees,ground,labApproach,oldWalls,eastReturn,oldCourt,diningRoad} from './data.js'
 import {tree,hedge,bench,flowerbed,lamp,flag,street} from './landscape.js'
@@ -219,9 +220,9 @@ export function oldSite(){
   block(x,z,scale*1.17,scale*.76,1.88)
  }
  for(let x of [-68,-53])hedge(x,55,2.3,6.3,.67)
- for(let x of [-133,-96,-58,-28.31,4.32,42,69,94,117,158]){
+ for(let x of [-133,-96,-58,4.32,42,69,94,117,158]){
    lamp(x,6.44,4.57,1)
-   if(x<113&&x!==-58&&x!==-28.31)bench(x+6,7.46,PI)
+   if(x<113&&x!==-58)bench(x+6,7.46,PI)
  }
  for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
  for(const [x,z] of [[-67,-36],[-16,-36],[.25,-31.5],[8.32,-30.9],[110.99,-30.5],[162,-29]])lamp(x,z,4.84,0)
@@ -285,13 +286,9 @@ export function oldSite(){
  for(const [i,[x,z]] of flagTrees.entries()){
   tree(x,z,i?14.4:10.2,i?'banyan':'camphor')
   const side=i?3.78:2.52
-  pad(x,z,side,side,.404,'#aaa69d','stone')
-  pad(x,z,side-.31,side-.31,.421,'#738745','grass')
-  for(const s of [-1,1]){
-   box(x+s*(side-.081)/2,.415,z,.164,.093,side,'#d1cabd','stone')
-   box(x,.415,z+s*(side-.081)/2,side-.164,.093,.164,'#d1cabd','stone')
-  }
-  block(x,z,side,side,.462)
+  const top=labCourt.paving+.37
+  squareBed(x,z,side,side,labCourt.paving,top,{soil:'#738745',mat:'grass',rim:'#d1cabd',width:.164})
+  block(x,z,side,side,top)
   mark(x,z,side,side,'#849456',4)
   if(i)for(const s of [-1,1]){
    beam([x+s*.751,.411,z+.24],[x+s*.25,3.62,z],.176,'#6d5040','bark',8,.094)
