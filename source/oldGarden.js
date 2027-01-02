@@ -6,7 +6,7 @@ import {meiStone} from './art/meiStone.js'
 import {gardenCarving,hewnStone} from './art/stoneCarving.js'
 import {tallMagnolia,magnolia,avenueFlowers} from './flowerBeds.js'
 import {W,polyMark,random as R,choose,pos,loc,at,mark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,pad,shadow,wall,zone,medallion} from './world.js'
-import {TAU,PI,D,rng,oldCourt,ground,trackSite} from './data.js'
+import {TAU,PI,D,rng,oldCourt,courtWash,ground,trackSite} from './data.js'
 import {tree,smallTree,planter,hedge,bench,flowerbed,lamp,rowTrees} from './landscape.js'
 import {pavilion,brickHouse,schoolAxis,dimensions,diningFront,dormStreet,yardLawn} from './dimensions.js'
 import {fortressWall} from './historicWall.js'
@@ -597,7 +597,7 @@ function tableTennis(){
  exerciseYard()
  pad(-115.55,-137.7,32.1,22.46,.054,'#e1d5c4','paving')
  // 0032 斜拍，靠器械的两排各六张，向舞台依次收为五张和三张。
- pad(-116.1,-156.3,29.6,28.6,.079,'#b9b5ac','stone')
+ pad(-116.1,-156.3,29.6,28.6,.079,'#bdb9b2','concrete')
  mark(-116.1,-156.3,29.6,28.6,'#b9b5ac',3)
  for(const [row,count] of [6,6,5,3].entries()){
   const z=-145.8-row*6.55
@@ -618,31 +618,41 @@ export function sidelines(){
   planter(-82.699,z,2.237,2.47,.511)
  }
  for(let [x,z] of [[-150.37,-107.264],[-151.21,-81.351],[-119.957,-26.03]])bench(x,z,PI)
- // 航拍 00′54″ 至 00′56″，球场西侧长条形浅红色附房，前沿有低矮花池。
- W.part='篮球场西附房'
- at(-153.2,-48.348,PI/2,()=>{
-  const w=27.619,c='#d99b90'
-  floorWest()
-  function floorWest(){
-   wall(0,0,w,5.279,3.226,c,'cream')
-   mark(0,0,w,5.279,'#c68d80',4,.114)
-   box(0,3.295,0,w+.281,.232,5.653,'#e4b4a8','cream')
-   box(0,3.439,0,w-.315,.067,5.063,'#b6aca7','stone')
-   box(0,3.805,.297,w-6.1,.713,1.371,'#ba9b8b','cream')
-   box(0,4.263,.291,w-5.884,.224,1.693,'#ddd7ce','stone')
-   for(let s of [-1,1]){
-    wall(s*11.836,3.396,3.047,1.885,3.071,c,'cream')
-    box(s*11.836,3.162,3.563,3.501,.229,2.036,'#f3d2bd')
-    box(s*11.836,1.344,4.361,1.518,2.647,.074,'#744e45','wood')
-    box(s*11.836,1.379,4.42,.056,2.681,.044,'#bda998')
-   }
-   for(let i=-5;i<=5;i++){
-    box(i*1.681,2.218,2.672,1.145,.565,.084,'#624e47','glass')
-    box(i*1.681,2.211,2.754,.038,.566,.045,'#dca497')
-   }
-   wall(0,3.635,19.612,1.711,.312,'#bf8670')
-   hedge(0,3.615,19.312,1.397,.828,.19)
+ // 校友指认用途。0794、0796 露出粉墙转角和两端的浅色台阶，树下的门窗分格按原模型推算。
+ W.part='篮球场西侧 · 公厕'
+ const {x,z,width:w,depth:d,offset,landing}=courtWash
+ at(x,z,PI/2,()=>{
+  const c='#d6998b',f=d/2,toe=oldCourt.west-x
+  wall(0,0,w,d,3.21,c,'cream')
+  mark(0,0,w,d,'#c68d80',4,.114)
+  box(0,.26,0,w+.062,.52,d+.087,'#837973','stone')
+  box(0,3.295,0,w+.34,.232,d+.45,'#e1b6a5','cream')
+  box(0,3.439,0,w-.215,.067,d-.21,'#91867f','stone')
+  box(0,3.742,.297,w-6.1,.59,1.371,'#bf998b','cream')
+  box(0,4.084,.291,w-5.884,.155,1.693,'#dfd7ce','stone')
+  for(const side of [-1,1]){
+   const u=side*offset
+   pad(u,(f+toe)/2,landing,toe-f,.057,'#b6b6b0','concrete')
+   mark(u,(f+toe)/2,landing,toe-f,'#bebdb6',3)
+   // 两端各有一段折墙。门往里收，外面可走至檐下，不推断隔间方向。
+   wall(u+side*1.93,f+1.34,.207,2.71,2.78,c,'cream')
+   wall(u+side*.952,f+2.611,2.15,.187,2.78,c,'cream')
+   box(u,2.914,f+1.38,4.35,.213,3.07,'#e7c5b7','cream')
+   box(u+side*.74,1.214,f+.072,1.421,2.373,.126,'#414e4e','metal')
+   for(let j=-4;j<=4;j++)box(u+side*.74+j*.146,1.203,f+.153,.035,2.3,.06,'#697575','metal')
+   box(u-side*.62,1.869,f+.028,.416,.393,.062,'#485d5b')
+   sign('公厕',u-side*.62,1.866,f+.066,.335,.169,'#f2ede0','',0,'sans')
+   cyl(u+side*2.23,1.627,f+.083,.063,3.24,'#ad9e94','metal')
   }
+  for(let i=-4;i<=4;i++){
+   const u=i*1.756
+   box(u,2.232,f+.043,1.32,.647,.093,'#4c5858','glass')
+   for(const t of [-.65,0,.65])box(u+t,2.231,f+.102,.039,.676,.064,'#ccd1c7','metal')
+   for(const y of [1.916,2.55])box(u,y,f+.12,1.39,.061,.101,'#dedcd5','stone')
+  }
+  wall(0,f+1.079,16.32,1.53,.34,'#c69a87')
+  hedge(0,f+1.079,16.09,1.294,.77,.19)
+  pad(0,(f+toe)/2,16.58,toe-f,.028,'#877760','ground')
  })
 }
 
@@ -679,10 +689,10 @@ export function canopyGroups(){
   [-101,-153,13],[-102,-144,12],[-100,-136,11],[-117,-137,11],
   [-128,-138,12],[-133,-148,11],[-131,-157,10],[-141,-132,13],
   [-72,-143,12],[-68.4,-139.8,12],[-71.6,-134.2,14],[-57,-131,11],[-64,-129,12],
-  // 球场西缘在中段向西突出，南侧树丛贴着附房向内回折。
+  // 球场西缘在中段向西突出，南侧树丛贴着公厕向内回折。
   [-150,-124,13],[-151,-115,13],[-152,-105,14],[-154,-96,13],[-155,-86,11],
-  [-157,-76,14],[-158,-67,13],[-154,-60,11],[-156,-50,14],[-155,-41,12],
-  [-154,-32,12],[-154,-22,12],[-153,-12,13],[-151,-6.8,13],[-149,8,13],[-144,18,12],
+  [-157,-76,14],[-158,-67,13],[-151.48,-55.47,13],[-151.68,-48.41,15],[-151.46,-41.72,14],
+  [-152.88,-32,12],[-154,-22,12],[-153,-12,13],[-151,-6.8,13],[-149,8,13],[-144,18,12],
   // 丽泽楼后两团树冠之间保留通向宿舍的纵向小路与东西向横道。
   [-57,-49,12],[-51,-44,13],[-71,-35,12],[-62,-38,11],
   [-33,-53,12],[-26,-52,11],[-18,-53,11],[-32,-44,14],[-23,-45,11],

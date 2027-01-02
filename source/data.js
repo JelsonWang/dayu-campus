@@ -1,5 +1,5 @@
 import {roadSection,academyBank,westFoot,wallFoot} from './academyRoad.js'
-import {hillScale,schoolAxis,courtFront,labCourt} from './dimensions.js'
+import {hillScale,schoolAxis,courtFront,labCourt,diningEastZ} from './dimensions.js'
 export const PI=Math.PI, TAU=2*PI, D=PI/180, clamp=(a,x,y)=>Math.max(x,Math.min(y,a)), mix=(a,b,t)=>a+(b-a)*t, smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
 // 东大门局部坐标。青瓦纪念墙、碰撞和校庆树灯共用一个位置。
 export const eastTablet={x:26.377,z:1.972,width:22.71}
@@ -30,7 +30,9 @@ export const oldWalls={
 }
 // 橙线按金球和道路交叉口配准。东段绕开树下景石，再接东门环路。
 export const diningRoad=[[-4,-57.2],[11,-56.59],[17.75,-56.28],[28,-56.58],[46,-56.42],[58,-56.48],[70,-56.91],[78,-56.8],[88,-54.1],[101,-49.7],[113,-44.91],[120,-42.55],[125,-39.65],[129,-35.8],[134.5,-30.7],[142,-26.92],[149,-22.96],[157,-17.8],[164,-9]]
-export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1),...oldWalls.south,...oldWalls.west,...oldWalls.bend.slice(1,-1)]
+// 0766、0767、0773。东门北墙在棚头外折向碑墙，古城墙仍止于河堤转角。
+export const gateNorth=[oldWalls.bank.at(-2),[191,-26.12],[190.56,-23.45],[187.47,-20.49]]
+export const oldEdge=[...oldWalls.river,...oldWalls.bank.slice(1,-2),...gateNorth,[191.85,-20.49],[191.85,-14.55],...oldWalls.south,...oldWalls.west,...oldWalls.bend.slice(1,-1)]
 // 河堤在校墙外。游览范围沿墙顶至下坡口，再接东门外的城上路。
 export const oldWalkEdge=[[-81,-337],[-74.7,-341],[-60.1,-310],[-38.5,-265.9],[-5.55,-200.4],[34.6,-133.1],[46.2,-116.4],[57.3,-102.5],[76.4,-89.9],[90,-81.1],[119,-72.1],[139,-61.7],[156,-56.5],[184,-50.9],[195,-49.6],[210.24,-48.9],[210.24,-21],[216,-21],[216,2],[210.24,2],[210.24,43],[195,44.86],
  ...oldWalls.south.slice(eastReturn.length-2),[-35,86],[-35,101],[-50,101],[-50,86],...oldWalls.west,...oldWalls.bend.slice(1,-1)]
@@ -53,6 +55,9 @@ const goalLine=newTrack.length/2-2.4
 export const newGoal={z:goalLine,half:3.66,bar:2.59,brace:1.97,post:.0675,spot:goalLine-11}
 // 校友在卫星图上标出的运动区。篮球场东缘四级，烽火台西侧弯道与场地高差同为一米。
 export const oldCourt={west:-148,east:-86.55,corner:-93.35,north:-126.5,south:-32.4,run:1.932,drop:1,steps:4}
+// 0790、0794、0796。西边只有树下两处踏步，其余仍是原来的护坡。
+export const courtWash={x:-156.1,z:-48.348,width:27.62,depth:5.28,offset:10.92,landing:5.18}
+export const washFlights=[-1,1].map(s=>courtWash.z+s*courtWash.offset)
 export function courtEast(z){
  const {north,south,east,corner}=oldCourt
  return mix(east,corner,clamp((z-north)/(south-north),0,1))
@@ -82,7 +87,8 @@ export function courtHeight(x,z){
  if(z>=north&&x< -60){
   const edge=courtEast(z)
   if(x<=west||x>=edge)return 0
-  const side=clamp((x-west)/run,0,1)
+  const fraction=clamp((x-west)/run,0,1)
+  const side=washFlights.some(c=>Math.abs(z-c)<=courtWash.landing/2)?Math.floor(fraction*steps)/steps:fraction
   const tread=Math.floor(Math.min(edge-x,south-z)*steps/run)/steps
   return -drop*Math.min(side,tread)
  }
@@ -209,13 +215,13 @@ export const campuses={
    p('reading','阅览室体验',-27,26.6,4,-26.63,27.86,-24.89,24.21,-4,'原木色书架、浅色桌面和蓝白座椅取自图书馆照片。室内尺度与出入口作了简化。',4),
    p('lab2','第二实验楼',-111.6,30.8,16.6,-111.63,53.9,-111.6,30.8,16.2,'位于图书馆西侧，隔着主干道与光华楼相望。两边楼梯塔上各有一列圆窗。东南弯道的水城古城墙从碑后一直延伸到南侧围墙。',3),
    p('south','南大门',schoolAxis,86,9,schoolAxis,99.7,schoolAxis,85,11,'红瓦屋顶下，两根大圆柱夹着拱门，门上是校名。站在门口向里望，图书馆和丽泽楼的拱门前后相对。',1),
-   p('court','篮球场',-117,-80,3,-102.47,-79.54,-118.6,-20.676,8.1,'篮球场比校道低一米。东侧台阶上有一座铺着棕色大砖的方形升旗台。四级台阶沿场边转弯，一直延伸到光华楼背后。北边是铺着红白砖的肋木、平梯和单双杠。再往前，过了乒乓球台就是田径场。',2),
+   p('court','篮球场',-117,-80,3,-102.47,-79.54,-118.6,-20.676,8.1,'篮球场比校道低一米。东侧台阶上有一座铺着棕色大砖的方形升旗台。四级台阶沿场边转弯，一直延伸到光华楼背后。西侧树下的两道短阶通向公厕。北边是铺着红白砖的肋木、平梯和单双杠。再往前，过了乒乓球台就是田径场。',2),
    p('exercise','篮球场边的器械',-114.3,-135.2,3.6,-104.76,-144,-111.48,-133.8,-1.8,'站在乒乓球台边，面向篮球场。从左往右是矮高相接的肋木、平梯、单杠和高低单杠。再往球场走一步，树下还横着一副双杠。',3),
    p('track','田径场',-77.9,-216.7,3,-73,-159,-85,-214,1,'绕过烽火台，沿弯道下坡一米就是运动场。跑道顺着章水河湾转向，西侧是舞台。条纹草坪南北两端的点球点各有一只足球。',0),
    p('fort','老城墙与烽火台',-82.85,-142.55,9,-77.044,-126.578,-82.34,-142.30,11.7,'烽火台东侧有树，白墙旁的砖阶前立着「禁止攀登」。这段老城墙沿着宿舍后面缓缓伸向河坝。点「看墙线」可以从空中看清两段墙的走向。',0),
    p('river','章水河畔',-.8,-182,3,-1.01,-182.25,66,-198,-3,'从东门外沿河上坡，沿坝道走到田径场边。老城墙沿河延伸，墙顶同高，另一段从树旁的烽火台缓缓接过来。',2),
    p('dining','食堂',24.5,-79.1,21,24.5,-54.26,24.5,-76.5,13,'从教学楼后穿过单车场，正对南面唯一的入口。西门通往宿舍院。东侧档口中间有条通道，穿过两边的玻璃窗就到院子了。西南角的楼梯通往楼上。',0),
-   p('canteen','食堂一层',28.625,-77,4,28.625,-77,47,-77,3,'一层东侧是挂着彩色招牌的售卖窗口，银灰长桌旁连着蓝色圆凳。南窗外是车棚。',4),
+   p('canteen','食堂一层',28.625,diningEastZ,4,28.625,diningEastZ,47,diningEastZ,3,'一层东侧是挂着彩色招牌的售卖窗口，银灰长桌旁连着蓝色圆凳。南窗外是车棚。',4),
    p('study','萤竹楼阅览室',36,-16,4,38.107,-16.335,29.108,-16.335,-4,'沿主路进萤竹楼，首层是一整片阅览区。走过相连的长桌，东边的楼梯可以上到六层。',4),
    p('dorm','学生宿舍',-50,-78,14,-16.64,-55.48,-17.4,-81,5.4,'从教学楼走到河岸，一排排宿舍的灰白檐边和浅色遮阳板很醒目。沿河一排按卫星轮廓推定，楼高待核实。',3),
    p('inkstone','图书馆水写台',-65.89,31.05,1.08,-67.44,30.18,-65.89,30.18,-24,'图书馆西墙，面朝光华楼。长台分六块石板，蘸清水落笔，字迹过一会儿便淡了。点石板或按 E 写字。',3)

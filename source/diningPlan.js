@@ -1,4 +1,4 @@
-import {oldHalls} from './dimensions.js'
+import {oldHalls,diningEastZ} from './dimensions.js'
 import {clamp} from './data.js'
 
 // 老食堂首层比上面几层高。西南角灰色开间的两跑梯向南起，南端转身后向北到达上一层。
@@ -7,6 +7,8 @@ export const foodBay={
  west:2.18,east:6.48,start:-67.81,knee:-64.24,turn:-63.39,end:-62.48,approach:-68.95,
  shopWest:4.29,shopEast:24.23,shopFront:-70.05,shopBack:-95.81,doorL:8.01,doorR:10.51
 }
+// 以楼心为原点，顶层封闭房间与屋面共用这一道采光井。
+export const skywell={l:-16.35,r:15.75,n:-8.18,s:-2.66}
 export function diningWing(base){
  const {x,z,width,depth:d,H,floors:n}=oldHalls.dining
  const {west:l,east:r,start:B,knee:T,approach:hall}=foodBay
@@ -19,7 +21,7 @@ export function diningWing(base){
   const places=f===0?[
    ['就餐大厅','餐厅',24.5,-77,23.6,-92],
    ['北侧售饭窗','打饭窗',27.8,-86.87,26.77,-92],
-   ['东侧档口','档口',35.98,-77,42.7,-77]
+   ['东侧档口','档口',35.98,diningEastZ,42.7,diningEastZ]
   ]:f===1?[['仓库','仓库',9.24,-71.76,10.87,-78.16]]:[]
   const rooms=places.map(([label,short,x,cz,tx,tz],index)=>({key:'r',index,kind:'L',label,short,open:true,w:10,x,cz,tx,tz,f}))
   const cells=[stair,...rooms]

@@ -166,16 +166,6 @@ function westWall(b){
 export function yingDetail(b){
  westWall(b)
  const x=b.x,z=b.F
- // 从萤竹楼东梯朝阅览室仰看，西段格栅连同底梁向外突出，东段贴原柱线。
- const slots=b.levels[5].cells.filter(q=>q.key==='r')
- const l=slots[0].l,r=slots[3].r,c=(l+r)/2,w=r-l,y=b.y(5),d=1.78
- box(c,y-.028,z+d/2,w+.34,.24,d+.18,white,'cream')
- box(c,y+b.H-.09,z+d/2,w+.34,.25,d+.19,white,'cream')
- for(const end of [l,r])box(end,y+b.H/2,z+d/2,.28,b.H,d+.16,white,'cream')
- for(let j=1,n=Math.ceil(w/.52);j<n;j++)
-  box(l+j*w/n,y+b.H/2,z+d-.112,.123,b.H-.164,.4,'#f5f3e9','cream')
- for(let j=0;j<=12;j++)box(l+j*w/12,y-.209,z+d/2,.187,.21,d,'#d5d1c8','cream')
- box(c,y-.171,z+d+.027,w+.38,.083,.094,'#95938a','stone')
  for(let k of [-1,0,1]){
   let u=x+k*5.26
   box(u,b.y(2)+.632,z+.367,1.448,1.488,.155,white)
@@ -196,11 +186,14 @@ export function yingDetail(b){
  for(let [t,y] of [['大余',2.617],['中学',2.199],['阅览室',1.346]])sign(t,x+4.469,y,z+.277,.811,.421,'#fdf7ef','',0,'kai')
  for(let k of [-1,1]){
   for(let f=1;f<5;f++){
-    const v=b.y(f)
+    const v=b.y(f)-1.05
     for(let i=0;i<5;i++){
      if(k>0&&i>=3)continue
      const a=x+k*(3.841+i*6.674)
-     let t=(i+f)%3===1?.48:0
+     if(a-1.86<b.terrace.right||a+1.86>b.stairs[1].l)continue
+     // 南廊白色花槽上下错位，止于梯口两侧。
+     if((i+f+(k>0?1:0))%2)continue
+     const t=(i+f)%3===1?.48:0
      box(a,v+1.132,z+.496,3.69-t,.176,1.129,white,'cream')
      box(a,v+1.011,z+.657,3.71-t,.068,.854,'#bcbab6')
      box(a,v+.945,z+.241,3.675-t,.118,.462,'#d4d4cc')

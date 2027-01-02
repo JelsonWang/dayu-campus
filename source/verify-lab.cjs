@@ -84,7 +84,7 @@ run(async({page,call,click,shot,wait})=>{
    for(let x=l;x<r;x+=.08)if(pass(x,b.F-.17))return false
    return true
   }
-  return [across,[1,2].map(f=>pass(b.left+.02,b.hall,f)),free(53,b.right-.31,b.hall),
+  return [across,[1,2].map(f=>pass(b.left+.02,b.hall,f)),free(53,b.right-.36,b.hall),
    closed(b.left,77.1),closed(87.3,b.right),pass(82.84,b.F)]
  })
  assert.deepEqual(limits,[[false,true,true,false],[false,false],true,true,true,true])
@@ -120,12 +120,12 @@ run(async({page,call,click,shot,wait})=>{
  for(const f of [2,3,4]){
   await call('jump','lab1',f)
   const [east,h]=await walk(45)
-  assert(east>89.8&&east<90.5)
-  const [west,end]=await walk(-45)
+  assert(east>103&&east<103.65)
+  const [west,end]=await walk(-55)
   assert(f===4?west>80&&west<81:west<55&&west>53)
   assert.equal(h,end)
   assert(Math.abs(h-(.473+3.84*(f-1)))<.01)
  }
  assert.deepEqual(errors,[])
- console.log('PASS 二、三层连通西段，四层只通东段，外廊端墙有效')
+ console.log('PASS 二、三层连通西段，四层只通东段，可从西向宽门进入东端大教室')
 },{width:1024,height:670,hash:'#old/lab1/entry'}).catch(e=>{console.error(e);process.exitCode=1})

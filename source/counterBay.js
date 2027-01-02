@@ -1,9 +1,10 @@
 import {box,cyl,ell,beam,wall,block,at} from './world.js'
+import {diningEastZ,diningFront} from './dimensions.js'
 import {PI} from './data.js'
 const tile='#f6f3e8',steel='#b9c1bd',rim='#dce0d8',iron='#596865'
 // 以朝西的售卖窗为原点，号牌沿北到南排列。原外墙仍是后厨的背墙。
 export const counterX=42.7, counterDepth=46.82-counterX
-export const bunEnd=14.756
+export const bunEnd=diningFront-.144-diningEastZ
 function frame(x,z,width,low,top,n,open=false){
  box(x,low,z,width,.06,.11,rim,'metal')
  box(x,top,z,width,.055,.099,rim,'metal')
@@ -29,7 +30,7 @@ function passageWall(side){
 }
 export function counterShell(){
  const z=-counterDepth
- for(const [l,r] of [[-15.49,-1.055],[1.055,bunEnd]]){
+ for(const [l,r] of [[-92.49-diningEastZ,-1.055],[1.055,bunEnd]]){
   const x=(l+r)*.5,w=r-l
   wall(x,z,w,.34,4.35,tile)
  }

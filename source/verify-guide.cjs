@@ -20,7 +20,7 @@ fs.mkdirSync('test-images',{recursive:true})
   const show=async s=>{await a.evaluate(s=>document.getElementById(s).scrollIntoView({block:'start'}),s);await shot(s)}
   await a.goto(url)
   await a.waitForSelector('#rooms a')
-  assert.equal(await a.locator('#cards article').count(),151)
+  assert.equal(await a.locator('#cards article').count(),152)
   await shot('home');await show('compare')
   assert.equal(await a.locator('#proof circle').count(),83)
   await a.click('.fieldcheck summary');await show('check')
@@ -40,9 +40,9 @@ fs.mkdirSync('test-images',{recursive:true})
   assert.equal(urls.length,85)
   const digs=urls.map(s=>s.match(/exam\/(\d+)\/walk$/)).filter(Boolean).map(a=>Number(a[1]))
   assert.deepEqual(digs.sort((x,y)=>x-y),Array.from({length:74},(_,i)=>i+1))
-  console.log('PASS 151 viewpoints with classroom links,',urls.length,'positions')
+  console.log('PASS 152 viewpoints with classroom links,',urls.length,'positions')
   await show('look')
-  for(let [group,num] of [['guang',14],['new',26],['old',111],['party',12],['ceremony',2],['all',151]]){
+  for(let [group,num] of [['guang',14],['new',26],['old',112],['party',12],['ceremony',2],['all',152]]){
    await a.click('#pickTabs [data-id='+group+']')
    assert.equal(await a.locator('#cards article').count(),num)
   }

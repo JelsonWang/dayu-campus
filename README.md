@@ -10,7 +10,7 @@
 
 **[校园共创 · 打开最新主线或接着改自己的分支](https://dayucampus.github.io/dayu-campus/cooperate.html)**　电脑和手机均可查看。进入或切回页面时会重新查询 GitHub。
 
-**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)**　·　[按提交查阅](CONTRIBUTORS.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 151 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
+**[历次更新](https://dayucampus.github.io/dayu-campus/updates.html)**　·　[仓库文字版](UPDATES.md)　·　**[GitHub 贡献记录](https://dayucampus.github.io/dayu-campus/contributors.html)**　·　[按提交查阅](CONTRIBUTORS.md)　·　**[标准版和离线下载](https://dayucampus.github.io/)**　·　[独立单页](https://dayucampus.github.io/dayu-campus/scene.html?full=1)　·　[静看 152 个视点](https://dayucampus.github.io/dayu-campus/guide.html#look)
 
 手机和电脑都先打开标准版。准备签收单、人物或校园时，若等了 8 秒还没好，可以继续等待，也可以选「切换轻量版」。已经签收的姓名和年份会留在本机，轻量版分开加载人物、校园和影像。断线时点「重试」即可补齐缺失文件。
 
@@ -155,7 +155,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 
 - [去老校区踢点球](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/track/penalty)，也可以去新校区田径场的[南端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/sports/penalty)或[北端](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#new/sports/penalty/north)。两头各有一个球，进球时球门前会扬起礼花。碰球就能带球。按住 **F** 蓄力，用鼠标或方向键左右瞄准、上下调仰角，松开踢球。手机上按住踢球键直接滑动。短虚线只提示出脚方向。回到白点附近按 **E** 或点「放回球」复位。
 - 老校区梅国楼后，靠近垃圾桶，按 **E** 或点开盖按钮。打开小桶后，转动视角瞄准，长按 **F** 或按住蓄力按钮，松开投出。手边的虚线只提示起手方向，每局五投。按 **E** 或点退出可提前离开。
-- [第一实验楼雨棚下](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/entry)，左侧楼梯可上到[东段四层](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/4)，右侧能从梯下穿到背后的校道。楼前广场比校道高一级，西侧铺砖与楼角齐平。沿一层铁栅外廊向西走，也能从尽头的小门洞走到综合楼旁边。
+- [第一实验楼雨棚下](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/entry)，左侧楼梯可上到[东段四层](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/lab1/4)，右侧能从梯下穿到背后的校道。楼前广场比校道高一级，西侧铺砖与楼角齐平。沿一层铁栅外廊向西走，也能从尽头的小门洞走到综合楼旁边。西侧首层食堂已打通，东端是打印室，楼上大教室的宽门朝西，旁边是办公室。第二实验楼可由南侧雨棚入楼，经两座梯间到各层。室内陈设及部分隔墙据门窗推演。
 
 - [沿河看老城墙](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/wallview) · [烽火台砖梯](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/fortstair) · [篮球场旁的器械](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/exercise)。砖梯转向、级数按校友回忆推演。禁止攀登牌旁有一段游戏剧情。
 - [食堂东门的过道](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/view/stallpath) · [二楼仓库](https://dayucampus.github.io/dayu-campus/scene.html?walk=1#old/dining/2/1) · [结账口](https://dayucampus.github.io/dayu-campus/scene.html?still=1#old/view/checkout)。上楼先朝南，再折回北侧。货架和冷柜的位置按回忆布置。
@@ -223,7 +223,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 
 ## 想起哪一间，就补哪一间
 
-先认楼的正面和左右地标。看教学楼时站在主路上，看南排的实验楼、图书馆和综合楼时站在楼南侧。两组图都面向北，左西右东。旧图的 H401 至 H403 和宿舍五层编号仍可查找，不会套用到其他位置。
+先认楼的正面和左右地标。看教学楼时站在主路上，看南排的实验楼、图书馆和综合楼时站在楼南侧。两组图都面向北，左西右东。旧图的 H401 至 H403 和 K、L、N 三排宿舍五层编号仍可查找，不会套用到其他位置。
 
 房间的位置从西往东数，用字母表示楼栋，第一位数字表示楼层，最后两位表示位置。譬如 A303 代表建桂街老校区光华楼三层的第三格。实际班号和门牌请按当年的记忆填写，再加上学年或届别。
 
@@ -251,7 +251,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 
 ## 本地构建
 
-安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 151 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
+安装 Node.js 和 Chrome，在 `source` 下执行 `npm ci`。已有渲染缩略图时，`npm run build` 可以直接生成离线漫游。完整构建使用 `npm run build:all`，它会用本地浏览器生成 152 个视点，再构建漫游和影像对照。使用 Edge 时设置环境变量 `BROWSER_CHANNEL=msedge`。生成的网页和表格保存在项目根目录的 `outputs` 内。
 
 - `npm run test:atlas` 检查 14 个楼体、全部两两距离、地图交互与 CSV 导出。
 - `npm run test:guide` 核对 98 个标记、另一帧的 83 个窗心、74 个考场入口和自动上楼路线。
@@ -303,7 +303,7 @@ QQ 里下载没反应时，点「复制下载链接」。等提示已复制，�
 | 萤竹楼阅览室、图书馆小亭 | [阅览室临街立面](source/readingFront.js)只在老校区一楼。两端楼梯、卫生间外侧仍开放，靠阅览室的木纹铁门常锁。两侧进出都走中间玻璃门。移动书架时检查六组家具、书和碰撞边界，尤其从东梯回看隔墙。改墙、玻璃和门须同步改 [行走路线](source/rooms/doors.js)、高度、碰撞和[视点](source/viewpoints.js)。[图书馆庭院](source/oldGarden.js)的石桌只在西侧樟树下，小亭前是通道。 |
 | 萤竹楼东侧小天桥 | [模型](source/school.js)与[楼层碰撞](source/storey.js)共用 [eastBridge](source/dimensions.js)。一楼北口直通自行车棚，南侧是外墙。二至五层两侧有护栏，六层没有连桥。检查一楼与室外的高差、双向行走和寻路，并复查各楼层东西向过桥。 |
 | 能看穿的门窗 | [glassPanel](source/world.js) 用一片双面玻璃，深色边框只占四边。敞开的玻璃门还要保留把手和碰撞。萤竹楼二至六楼东梯小平台、阅览室入口及临街窗均可看穿。检查近处和背面，避免门后保留整块实心衬板。没有内景的外墙和遮挡视线的窗另作处理。检查网页的 [clearPane](source/materials.js) 和 [GLB 导出](source/glb.js)。 |
-| 第一实验楼 | 楼梯上下行、转台、梯下通道和杂物间使用 [decks.js](source/decks.js) 的同一组位置。北面花坛往里看，左侧是杂物间及锁住的小铁门，右侧能通行。同步检查 [墙和碰撞](source/school.js)、[外观](source/heritage.js)，运行 `npm run test:lab` 和 `node verify-garden.cjs`。 |
+| 两栋实验楼 | [labPlan.js](source/labPlan.js) 统一分间、门位、转台和直达点，[labInterior.js](source/labInterior.js) 生成门窗、家具和碰撞。第一实验楼首层西侧旧编号 H101 至 H103 共用食堂。北面花坛往里看，左侧是杂物间及锁住的小铁门，右侧能通行。同步检查 [墙和碰撞](source/school.js)、[外观](source/heritage.js)，运行 `npm run test:lab` 和 `node verify-garden.cjs`。 |
 | 校庆、成人礼和同游 | [渲染器](source/render.js)用校区编号选择布置。运动会场景 `sportsDay` 与联机角色 `roomActors` 分开维护。用 `npm run test:pocket` 从正常校牌进校检查手机和 C 键，老校区看东大门、展板、贺幅与旗台，新校区看成人礼，关闭后应复原。只看夜间灯光无法确认布置。 |
 | 教室亮灯、人物和道具 | [灯光](source/light.js)与[室内范围](source/bounce.js)要覆盖两校所有教学区和特殊层高。移动的人物按自身位置采光，复用 [渲染器](source/render.js) 的灯光信息。新增独立人物检查 `field.actor`，避免遗漏人物、书本和风扇，也别把窗外一同提亮。 |
 | 丽泽楼外廊、穿堂和双梯 | [school.js](source/school.js) 的横梁和 [lizePorch.js](source/lizePorch.js) 的廊柱共用 [decks.js](source/decks.js) 的教室轴线。一到四楼每侧两根梁下柱、一根开间交界柱，五楼沿用退台拱廊。调整开间时同步校对柱脚碰撞、壁灯、中央办公室和二楼梯口。用 `node verify-levels.cjs all` 核对实体柱和东西通行，再从楼下仰看、四楼朝两端看。 |

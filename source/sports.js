@@ -3,7 +3,7 @@ import {steps} from './architecture.js'
 import {pingPong} from './tableTennis.js'
 import {W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,stair,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,zone} from './world.js'
 import {rostrum} from './arrival.js'
-import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtEast,sportsFlag,trackSite,oldGoal,newTrack,newGoal} from './data.js'
+import {PI,TAU,rng,D,fieldBank,pingSite,oldCourt,courtWash,washFlights,courtEast,sportsFlag,trackSite,oldGoal,newTrack,newGoal} from './data.js'
 import {lamp,smallTree,flag,bench,hedge} from './landscape.js'
 const white='#fff6e1'
 function courtLine(points,w=.093,y=.138,c=white){
@@ -30,7 +30,24 @@ export function oldCourts(){
   lineMark(outline(t+tread/2,y).map(([x,,z])=>[x,z]),tread,j%2?'#aea99b':'#d5cfc1',3)
  }
  const [ne,se,sw]=outline(run,low),nw=[west+run,low,north]
- face([[west,.035,north],[west,.035,south],sw,nw],'#a7a395','stone')
+ // 把两段石坡替换为短梯，避免在踏步上再叠一层斜面。
+ let start=north
+ const stop=south-run
+ for(const center of washFlights){
+  const span=courtWash.landing,a=center-span/2,b=center+span/2
+  face([[west,.035,start],[west,.035,a],[west+run,low,a],[west+run,low,start]],'#a7a395','stone')
+  for(let j=0;j<steps;j++){
+   const x=west+tread*(j+.5),y=.035-j*rise
+   box(x,y-rise/2,center,tread,rise,span,'#c0bfb9','stone')
+   box(x+tread/2-.035,y+.006,center,.065,.011,span,'#f1ede3','trim')
+   for(const z of [a,b]){
+    face([[x-tread/2,y,z],[x+tread/2,y,z],[x+tread/2,y-rise,z]],'#aca99f','stone')
+   }
+   mark(x,center,tread,span,j%2?'#c9c6be':'#a7a49a',3)
+  }
+  start=b
+ }
+ face([[west,.035,start],[west,.035,south],sw,[west+run,low,start]],'#a7a395','stone')
  face([nw,sw,se,ne],'#9aac9c','worn')
  face([[east,.001,north],[east,.001,south],[courtEast(south),.001,south]],'#a7b97c','grass')
  at(0,0,0,()=>{
@@ -389,8 +406,8 @@ export function stadium(x,z,angle,modern){
     face([[0,.105,L/2+9.9],...tip.map(([u,v])=>[u,.105,v])],'#a34941','worn')
     oldPitch()
     // 0874、0897：浅灰坪沿南弯包到台身，东边齐直道，末端接白框沙坑。
-    face([[-25,55],[-2,42],[30,42],[30,64.55],[7,70.5],[-23,71.6]].map(([u,v])=>[u,.049,v]),'#cdc9bf','stone')
-    pad(34.38,70.1,9.56,11.1,.061,'#dedbd0','stone')
+    face([[-25,55],[-2,42],[30,42],[30,64.55],[7,70.5],[-23,71.6]].map(([u,v])=>[u,.049,v]),'#cdc9bf','concrete')
+    pad(34.38,70.1,9.56,11.1,.061,'#dedbd0','concrete')
     pad(34.38,70.1,8.29,9.82,.076,'#b2a385','ground')
     mark(34.38,70.1,9.56,11.1,'#d2cbb8',3)
     for(const u of [29.92,38.84])pad(u,70.1,.04,11,.081,'#99968e','stone')

@@ -67,7 +67,7 @@ run(async({page,call,shot})=>{
    if(here?.r!==r)throw Error('窗边未纳入阅览室')
    if(art.session().inspectFloor(w,r.x,b.hall,b.y(1))?.r)throw Error('二层走廊封闭')
   }
-  for(let x=b.terrace.right;x<b.stairs[1].l;x+=.11){
+  for(let x=b.left+.17;x<b.stairs[1].l;x+=.11){
    if(x>b.stairs[0].l&&x<b.stairs[0].r)continue
    if(Math.abs(Math.abs(x-b.x)-2.149)>.86&&w.walk(x,b.F,.21))throw Error('窗墙有缺口 '+x)
   }

@@ -38,7 +38,7 @@ for(let id of ['old','new']){
  let start=order
  let gate=w.data.start.slice(0,2)
  for(let b of w.buildings){
-   let street=[b.x,b.F+3.4,0]
+   let street=b.id==='lab1'?[b.x+.57,b.F+2.75,.611]:[b.x,b.F+3.4,0]
    let before=order,enter=0
    if(!w.walk(...street.slice(0,2),.33))street=[b.x,b.F+2.01,0]
    for(let l of b.levels){

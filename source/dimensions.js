@@ -32,14 +32,14 @@ export const courtFront={
  z:-33.9,depth:19.75,towerZ:-34,officeWidth:74,
  east:{x:56.95,w:10.1,d:10.1,h:26.47},west:{x:-58.16,w:7.68,d:7.94,h:12.28}
 }
-// 从萤竹楼西端向西能同时看到丽泽楼东侧窗和图书馆。按遮挡关系推算三层取景位置。
-const west=dimensions.ying.x-dimensions.ying.width/2
-const street=dimensions.ying.z+dimensions.ying.depth/2
+// 10 月 3 日 0826 和 10 月 5 日 0144：西端实墙后接西梯挑台，二至五层同轴。
+const west=ying.x-ying.width/2+ying.washWidth
+const street=ying.z+ying.depth/2
 export const terrace={
- left:west,right:west+6.11,back:street,front:street+3.09,
- first:1,last:3,viewFloor:2,
- camera:[west+4.19,street+.92,1.96,-.067,49],
- portrait:[west+4.58,street+.724,1.96,-.132,61]
+ left:west,right:west+ying.stair,back:street,front:street+2.86,
+ first:1,last:4,viewFloor:2,
+ camera:[west+3.63,street+.46,2.083,-.18,57],
+ portrait:[west+3.39,street+.41,2.083,-.18,71]
 }
 
 export const scienceII={x:-111.6,z:30.8,width:51,depth:14,H:4.025,floors:4}
@@ -58,8 +58,8 @@ export const oldHalls={
  dormL:{x:-50.7,z:-70.65,width:43.7,depth:10.54,H:3.25,floors:4},
  dormN:{x:-13.7,z:-91.95,width:27.4,depth:10.48,H:3.25,floors:4},
  // 高德、Google 卫星图和考点图均见沿河第三座长楼，东段与 K 平齐。
- // 按 K、L、N 的屋面与地面偏移估计位置。M 的楼高和年代仍待确认。
- dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:4,uncertain:true}
+ // 按 K、L、N 的屋面与地面偏移估计位置。0989 北面窗列可数五层，年代和落位仍待确认。
+ dormM:{x:-49.5,z:-107.65,width:45,depth:10.5,H:3.25,floors:5,uncertain:true}
 }
 // 第一实验楼与前坪共用台基。西沿齐西山墙，东沿顺支路伸到楼后，南沿随斜路延至西角。
 // 灰白条砖为 600 × 300 mm，按一块砖的短边估算台阶高度。
@@ -77,7 +77,9 @@ export function labWalkEdge(z,fraction=0){
  return backX+(z-backZ)*pathSlope+fraction*labWalkWidth*Math.hypot(1,pathSlope)
 }
 // 宿舍前墙与蓝顶屋的临街面齐平于食堂南面。门前横道和宿舍路口共用边线。
+// 卷帘门以南仅两块连续招牌，包子铺止于南墙。门心及各站位共同由这段宽度反推。
 export const diningFront=oldHalls.dining.z+oldHalls.dining.depth/2
+export const diningEastZ=diningFront-9
 export const dormStreet={z:-57.32,width:4.42}
 export const gateHouse={west:-12.62,east:oldHalls.dining.x-oldHalls.dining.width/2,depth:4.53}
 // 0808、0809 院中樟树外是齐地草坪和浅色砖环。树心与院门东柱大致相对。

@@ -91,7 +91,7 @@ async function check(){
    await page.locator('body.phoneCampus').waitFor()
    assert(!await page.locator('#bar').isVisible())
   }else await page.locator('#bar').waitFor()
-  assert(await frame.evaluate(()=>document.querySelector('#campus-pictures')&&Object.keys(JSON.parse(document.querySelector('#campus-pictures').textContent)).length===151))
+  assert(await frame.evaluate(()=>document.querySelector('#campus-pictures')&&Object.keys(JSON.parse(document.querySelector('#campus-pictures').textContent)).length===152))
   assert(await $('#jumpBtn').isVisible())
   await shot('upgrade')
   if(phone){

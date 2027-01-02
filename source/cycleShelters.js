@@ -49,7 +49,7 @@ function shelter(x,z,angle,length,width,finish,number,seed){
  const gap=plant&&{x:plant.x-x,v:plant.z-z,r:plant.half}
  const color=blue?'#739dc1':angle===0?'#c4cdd1':'#a5afb5',trim=blue?'#9fbfda':'#dae1e2'
  at(x,z,angle,()=>{
-  pad(0,0,width,length,.109,'#afafaa','block')
+  pad(0,0,width,length,.109,number?'#696b6b':'#b3b1aa',number?'asphalt':'concrete')
   mark(0,0,width,length,blue?'#739abe':'#acb8be',3.25,.12)
   shadow(0,0,width+.94,length+.9,.79,.133)
   if(hole!==null){
@@ -177,8 +177,9 @@ function yardBoard(){
 
 export function cycleYard(){
  W.part='萤竹楼、梅国楼北 · 自行车场'
- pad(57,-37.03,114,33.04,.096,'#b8b9b6','block')
- mark(57,-37.03,114,33.04,'#cdcdc9',1.2)
+ // 0096、0123 棚间深灰车坪，南缘止于教学楼后的窄路。
+ pad(57,-37.03,114,33.04,.096,'#717373','asphalt')
+ mark(57,-37.03,114,33.04,'#a8aaa9',1.2)
  for(const [i,[x,n,s,w=4.9,number]] of yardRoofs.entries()){
   shelter(x,(n+s)/2,0,s-n,w,'silver',number,i)
  }
@@ -205,9 +206,7 @@ export function sideShelters(){
  for(const [i,[x,z,a,length,width,finish]] of [
   [-106,67.1,.04,32.9,5.46,'blue'],
   [-101.8,75.15,.04,29.3,4.93,'silver'],
-  [-15.9,80.28,.143,27.4,4.83,'blue'],[13.1,76.1,.143,30.2,4.83,'blue'],
-  [38.3,72.46,.143,18.6,4.83,'blue'],
   [159.5,-36.7,-.174,54.6,4.88,'silver'],[161.3,-41.04,-.165,55.5,2.95,'blue']
- ].entries())shelter(x,z,PI/2+a,length,width,finish,null,i+1)
+ ].entries())shelter(x,z,PI/2+a,length,width,finish,null,i<2?i+1:i+4)
  zone('bikes',-106,67.1,32.9,5.46,3.23)
 }

@@ -4,7 +4,8 @@ import {lastLevel,stairTop,roofWalk} from './yingRoofPlan.js'
 import {wrongSide} from './washroomPlan.js'
 import {libraryWing,libraryCell} from './libraryPlan.js'
 import {skyFloor,skyY,onLink} from './skyway.js'
-import {homeY,allWings,roomPose,firstRise,corridorZ,labWing} from './decks.js'
+import {homeY,allWings,roomPose,firstRise,corridorZ} from './decks.js'
+import {labWing,labIIWing} from './labPlan.js'
 import {len,clamp,mix} from './data.js'
 import {Navigator,BODY,GUARD} from './nav.js'
 import {eastBridge} from './dimensions.js'
@@ -18,7 +19,7 @@ const check=(o,x,z,r)=>{
 }
 export function initDecks(){
  const campus=W.data.id
- W.buildings=campus==='old'?[...allWings.old,libraryWing(homeY),diningWing(homeY),labWing()]:allWings[campus]
+ W.buildings=campus==='old'?[...allWings.old,libraryWing(homeY),diningWing(homeY),labWing(homeY),labIIWing(homeY)]:allWings[campus]
  W.washWing=W.buildings.find(b=>b.id==='ying')
  W.decks=W.buildings.map(b=>({b,levels:b.levels.map(l=>({...l,obs:[],spatial:{}}))}))
  for(let [point,wing,slot] of campus==='new'?[['room','westclass',1]]:[['class','guang',3],['study','ying',2]]){
@@ -53,10 +54,11 @@ export function stairFlight(b,s,f){
 export function wingAt(w,x,z,r=0){
  return w.decks?.find(({b})=>x>=b.left-r&&x<=b.right+r&&z>=b.N-r&&
   (z<=b.F+r||onYingBay(b,x,z)||b.lobby&&Math.abs(x-b.x)<=b.lobby.porch.half+r&&z<=b.lobby.porch.front+r||
-   b.terrace&&x<=b.terrace.right+r&&z<=b.terrace.front+r))?.b
+   b.terrace&&(x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r||onScreenDeck(b,b.n-1,x,z,r))))?.b
 }
 const onYingBay=(b,x,z)=>b.id==='ying'&&Math.abs(x-b.stairs[1].x)<b.stairs[1].w/2&&z<=b.F+1.24
-const onTerrace=(b,f,x,z,r=0)=>b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&
+const onScreenDeck=(b,f,x,z,r=0)=>b.roof&&f===b.n-1&&x>=b.terrace.left-r&&x<=b.roof.split+r&&z<=b.F+b.roof.projection+r
+const onTerrace=(b,f,x,z,r=0)=>onScreenDeck(b,f,x,z,r)||b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&
  x>=b.terrace.left-r&&x<=b.terrace.right+r&&z<=b.terrace.front+r
 // 以左右镜像的局部横坐标量取梯程。末段跨在起步上方，按脚底高度分层。
 // segment 与 stairFlight 的线段一一对应，支持在转角临时改变目的地。
@@ -135,6 +137,7 @@ export function inspectFloor(w,x,z,y,tolerance=.21){
  let l=b.levels[f]
  if(x<l.left-.1||x>l.right+.1)return null
  let r=b.interior?libraryCell(b,f,x,z):z<(b.lobby&&f===1&&Math.abs(x-b.x)<b.slots[2].w/2?b.lobby.office:b.front)?l.cells.find(o=>x>=o.l&&x<=o.r):null
+ if(b.corridorEnd&&x>b.corridorEnd)r=l.rooms.at(-1)
  if(!r&&b.id==='ying'&&!f&&z<=b.F)r=l.rooms.find(o=>o.kind==='R'&&x>=o.l&&x<=o.r)
  return {b,f,r,high:b.y(f)}
 }
@@ -283,6 +286,19 @@ function flatRoute(w,a,d,b,f){
   }
   return result
  }
+ // 前坪高出校道，北穿廊最后一级不能被长直线插值摊到整段穿堂。
+ if(!f&&w.data.id==='old'){
+  const lab=w.buildings.find(q=>q.id==='lab1'),s=lab?.stairs[0]
+  if(s)for(let j=path.length-1;j>0;j--){
+   const [x,z]=path[j-1],[u,v]=path[j]
+   if((z-lab.N)*(v-lab.N)>=0)continue
+   const at=t=>mix(x,u,(t-z)/(v-z))
+   if(Math.abs(at(lab.N)-s.x)>s.w/2)continue
+   const cuts=[lab.N-.537,lab.N-.181,lab.N+.015]
+   if(v<z)cuts.reverse()
+   path.splice(j,0,...cuts.filter(t=>(t-z)*(t-v)<0).map(t=>[at(t),t]))
+  }
+ }
  return path.map(p=>[...p,b&&f?b.y(f):floorY(w,...p)])
 }
 function exitStair(a,st,goingUp){
@@ -407,26 +423,26 @@ function openRoute(w,a,d){
  }
  if(A&&A.f>0){
    let {b,f}=A
-   const x=clamp(d[0],b.left+2,b.right-2)
+   const x=clamp(d[0],b.left+2,(b.corridorEnd??b.right)-2)
    let p=stack(w,a,b.dining?[b.stairs[0].x,b.hall,b.y(0)]:[x,corridorZ(b,0,x),b.y(0)],b,f,0)
    if(!p)return null
    return join(p,openRoute(w,p.at(-1),d))
  }
  if(B&&B.f>0){
    let {b,f}=B
-   const x=clamp(a[0],b.left+2,b.right-2)
+   const x=clamp(a[0],b.left+2,(b.corridorEnd??b.right)-2)
    let p=stack(w,d,b.dining?[b.stairs[0].x,b.hall,b.y(0)]:[x,corridorZ(b,0,x),b.y(0)],b,f,0)
    if(!p)return null
    return join(openRoute(w,a,p.at(-1)),p.reverse())
  }
  // 进入首层狭窄门洞时，在屋内改用更细的格网。
- if(A&&!A.b.interior&&a[1]<A.b.front-.02){
-   let b=A.b,exit=[a[0],b.hall,b.y(0)]
+ if(A&&!A.b.interior&&(A.r?.endRoom||a[1]<A.b.front-.02)){
+   let b=A.b,exit=[A.r?.endRoom?b.corridorEnd-1:a[0],b.hall,b.y(0)]
    let path=flatRoute(w,a,exit,b,0)
    if(path)return join(path,openRoute(w,exit,d))
  }
- if(B&&!B.b.interior&&d[1]<B.b.front-.02){
-   let b=B.b,exit=[d[0],b.hall,b.y(0)]
+ if(B&&!B.b.interior&&(B.r?.endRoom||d[1]<B.b.front-.02)){
+   let b=B.b,exit=[B.r?.endRoom?b.corridorEnd-1:d[0],b.hall,b.y(0)]
    let path=flatRoute(w,d,exit,b,0)
    if(path)return join(openRoute(w,a,exit),path.reverse())
  }

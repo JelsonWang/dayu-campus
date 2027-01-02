@@ -129,7 +129,7 @@ export function cityBlocks(){
  }
  ribbon(0,.55,.068,'#bebcb3','stone')
  ribbon(.55,4.42,.063,'#898a85','asphalt')
- ribbon(4.42,7.04,.075,'#c5c2ba','stone')
+ ribbon(4.42,7.04,.075,'#c5c2ba','concrete')
  lane([edge(trackWest.length-1,2.49),bendPoint(-55,-26)],5.2)
  // 从舞台望向墙外，先是低铁皮顶，再到连续的临街住宅。
  for(const [i,n,roof] of [[4,1,'#905d47'],[5,5,null],[6,4,null],[7,1,'#647f91']]){

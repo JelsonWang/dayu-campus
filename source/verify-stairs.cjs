@@ -25,7 +25,8 @@ async function check(){
   const arrived=async(timeout=99000)=>{await page.waitForSelector('#travel[hidden]',{state:'attached',timeout});await page.waitForTimeout(120)}
   assert.equal(await page.locator('#old').getAttribute('aria-pressed'),'true')
   await key('b')
-  assert.equal(await page.locator('#wings button').count(),7)
+  assert.deepEqual(await page.locator('#wings button').evaluateAll(bs=>bs.map(b=>b.dataset.block)),
+   ['guang','li','ying','mei','library','dining','lab1','lab2'])
   await shot('menu')
   for(let k of [1,16,36,55,74]){
    await page.fill('#exam',String(k));await click('examFind')
@@ -67,7 +68,7 @@ async function check(){
   assert.equal(await loc(),'萤竹楼 · 四层 · 405')
   await shot('merge')
   console.log('PASS continuous fourth-floor walk from 梅国楼 to 萤竹楼')
-  for(let [camp,expected] of [['old',35],['new',30]]){
+  for(let [camp,expected] of [['old',39],['new',30]]){
     if(camp==='new'){await click('new');await page.waitForSelector('#loading[hidden]',{state:'attached',timeout:55000})}
     await click('floors')
     let floors=0
@@ -99,6 +100,22 @@ async function check(){
  const m=await make(true)
  const touch=s=>m.locator(s).tap()
  await touch('#floors')
+ // 两栋实验楼逐层点选。食堂的三个旧图位置在首层合并为一个按钮。
+ for(const [block,ref,names] of [['lab1','H',['打印室','大教室','大教室','大教室']],['lab2','E',Array(4).fill('实验室')]]){
+  await touch('[data-block="'+block+'"]')
+  for(let f=1;f<=4;f++){
+   await touch('[data-level="'+f+'"]')
+   const cells=m.locator('#floorPlan button[data-id]')
+   assert.equal(await cells.count(),block==='lab2'?4:[3,5,5,2][f-1])
+   const id=ref+f+(block==='lab1'?'05':'02')
+   await touch('#floorPlan [data-id="'+id+'"]')
+   assert((await m.innerText('#pickedLevel')).includes(names[f-1]))
+   await touch('#visitNow')
+   await m.waitForFunction(label=>document.getElementById('locationText').textContent.includes(label),names[f-1])
+   await touch('#floors')
+  }
+ }
+ console.log('PASS mobile lab entrances and all eight floors')
  await touch('[data-block="ying"]')
  for(let w of [320,360,375,414,486,715,835]){
   await m.setViewportSize({width:w,height:w<716?784:390})

@@ -1,7 +1,7 @@
 import {gardenWindows} from './campusDetails.js'
 import {eastBridge} from './dimensions.js'
 import {flowerRack,guangBanner} from './guangFront.js'
-import {roofHouse} from './yingRoof.js'
+import {roofHouse,roofEdge} from './yingRoof.js'
 import {stairTop} from './yingRoofPlan.js'
 import {washroom} from './washroom.js'
 import {roomKey} from './rooms/catalog.js'
@@ -59,7 +59,9 @@ function windowBand(b,f,l,r,z,kind='rear'){
  barrier(b,f,c,z,w,.23)
  for(let i=0;i<=n;i++){
   let x=l+w*i/n
-  let inset=fore?.112:g?((w/n)-2.154)*.5:.313
+  // 0123、0132、0888。萤竹北窗是窄竖窗，梅国北面仍为成组的宽窗。
+  const northYing=b.id==='ying'&&f>0&&!fore
+  let inset=fore?.112:g?((w/n)-2.154)*.5:northYing?Math.max(.32,(w/n-1.57)/2):.313
   let border=(i===n||i===0)?inset:inset*2
   box(x+(i===n?-inset/2:i===0?inset/2:0),y+(head+base)*.5,z,border,head-base+.056,.219,shade,m?(fore?'flat':'brick'):'cream')
   if(i===n)continue
@@ -72,7 +74,7 @@ function windowBand(b,f,l,r,z,kind='rear'){
     gatheredCurtain(a,top+.11,z,head-base+.274,1,col)
     gatheredCurtain(v,top+.11,z,head-base+.274,-1,col)
    }
-   face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#668991':'#79979d','veil')
+   face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#668991':northYing?'#505c61':b.id==='mei'?'#626e70':'#79979d','veil')
    box((a+v)*.5,bottom-.059,z-.128,v-a+.132,.093,.135,'#c7c8c0')
    // 由食堂南窗看向萤竹楼。只沿教室后窗布置，楼梯和背门留空。
    if(b.id==='ying'||b.id==='mei'){
@@ -84,7 +86,8 @@ function windowBand(b,f,l,r,z,kind='rear'){
     }
     box(x+inset*.45,y+h/2,z-.154,.238,h,.174,'#dbdad1','cream')
     if(f>0&&f<b.n-1&&i!==1)cooling((a+v)/2,y+.48,z-.325,PI)
-    for(let j=1;j<12;j++)box(mix(a,v,j/12),y+(base+head)/2,z-.152,.025,head-base,.031,'#7b827f','metal')
+    const rods=northYing?8:12
+    for(let j=1;j<rods;j++)box(mix(a,v,j/rods),y+(base+head)/2,z-.152,.025,head-base,.031,'#7b827f','metal')
     for(const dy of [.48,1.45])box((a+v)/2,bottom+dy,z-.152,v-a,.046,.048,'#767e78','metal')
    }
   }
@@ -376,7 +379,7 @@ function yingEnd(b,r,f){
  const y=b.y(f),h=b.y(f+1)-y,z=b.F,x=r.x,w=r.w
  const faceZ=z+1.24,plaster='#f1eee6',base='#797b79'
  if(r.key==='w'){
-  const right=b.right+(f<5?eastBridge.right-b.right:0),width=right-r.l
+  const right=r.r+(r.x>b.x&&f<5?eastBridge.right-b.right:0),width=right-r.l
   const center=(r.l+right)/2,v=z+.064,win=width*.57,mid=y+1.694
   box(center,y+.718,v,width,1.436,.317,plaster)
   box(center,y+(h+1.952)/2,v,width,h-1.952,.317,plaster)
@@ -387,8 +390,10 @@ function yingEnd(b,r,f){
   barrier(b,f,center,z,width,.295)
   if(!f){
    box(center,y+.388,v,width,.776,.347,base,'stone')
-   box(r.l+.42,y+1.67,v+.176,.446,1.153,.044,'#ab291f')
-   sign('萤竹楼',r.l+.42,y+1.67,v+.207,.353,1.028,'#ffd75a','',0,'kai',true)
+   if(x>b.x){
+    box(r.l+.42,y+1.67,v+.176,.446,1.153,.044,'#ab291f')
+    sign('萤竹楼',r.l+.42,y+1.67,v+.207,.353,1.028,'#ffd75a','',0,'kai',true)
+   }
   }
   return
  }
@@ -433,8 +438,10 @@ function yingEnd(b,r,f){
 function yingPassage(b,r,f){
  const y=b.y(f),w=r.w,x=r.x,z=b.front,F=b.F
  // 走廊侧米色釉面砖、墙脚排水线、两道吊装桥架。
- box(x,y+.505,F-.112,w,1.01,.029,'#fcf4e6','yingTile')
- box(x,y+.012,F-.262,w,.023,.047,'#797368','stone')
+ if(f<b.n-1){
+  box(x,y+.505,F-.112,w,1.01,.029,'#fcf4e6','yingTile')
+  box(x,y+.012,F-.262,w,.023,.047,'#797368','stone')
+ }
  for(const [u,d,c] of [[.499,.29,'#414548'],[.978,.171,'#90918e']])
   box(x,y+3.093,z+u,w,.091,d,c,'metal')
  for(let k=-2;k<=2;k++){
@@ -456,13 +463,16 @@ function yingPassage(b,r,f){
 function frontModule(b,r,f){
  let z=b.F,y=b.y(f),l=r.l,u=r.r,w=r.w,x=r.x,H=b.y(f+1)-y
  let guang=b.id==='guang',li=b.id==='li',ying=b.id==='ying',mei=b.id==='mei',m=b.modern
- if(ying&&r.x>b.x&&(r.key==='s'||r.key==='w'))return yingEnd(b,r,f)
+ if(ying&&r.key==='w')return yingEnd(b,r,f)
+ if(ying&&r.key==='s'&&r.x>b.x)return yingEnd(b,r,f)
+ if(ying&&r.key==='s'&&f<b.n-1)return
  if(ying&&f&&r.key==='r')yingPassage(b,r,f)
  let lip=mei?'#e9e1dc':old
  if(li)galleryPiers(b,r,f)
  const across=li&&f<2&&Math.abs(x-b.x)<6
- const balcony=b.terrace&&f>=b.terrace.first&&f<=b.terrace.last&&l<b.terrace.right
- const start=balcony?Math.min(u,b.terrace.right):l
+ // 六层的外沿由格栅、底梁和挑板一同生成，旧栏板会封死挑廊。
+ if(ying&&f===b.n-1)return
+ const start=l
  if(!across&&u>start)box((start+u)/2,y-.062,z,u-start+.016,.33,.369,li?'#eeede7':lip,li?'flat':'cream')
  if(!m&&!across)box(x,y-.228,z+.139,w,.044,.156,mei?'#b79986':'#b6aca0')
  let type='plaster'
@@ -476,7 +486,6 @@ function frontModule(b,r,f){
     let n=m?Math.max(1,Math.round(w/3.22)):Math.max(1,Math.round(w/5.25))
     for(let j=0;j<n;j++){
      let t=l+j*w/n
-     if(balcony&&t<b.terrace.right)continue
      box(t,y+H/2,z,m?.398:.315,H,.372,m?white:tile,'cream')
      if(m){
       box(t,y+H-.406,z,.607,.352,.538,white)
@@ -495,10 +504,7 @@ function frontModule(b,r,f){
         if(end>a)box((a+end)/2,y+.684,z+.105,end-a,.176,.213,edge)
        }
      }
-     if(f===5&&!(r.key==='r'&&r.index<4)){
-       let count=Math.ceil(w/.571)
-       for(let j=0;j<count;j++)box(l+(j+.5)*w/count,y+2.14,z+.13,.12,H-1.05,.553,'#f6f5ee')
-     }
+
     }
    }
  }else{
@@ -704,6 +710,7 @@ function roof(b,f){
  }
  cover(left-.458,right+.458,b.N-.542,b.F+.754,H,.299,b.modern?white:tile,'cream')
  cover(left+.121,right-.121,b.N+.083,b.F-.05,H+.036,.04,b.id==='guang'?'#707071':'#868782',b.modern?'stone':'tar')
+ if(b.id==='ying')roofEdge(b)
  if(b.id==='guang'||b.id==='mei'){
   serviceHatch(right-(right-left)*.27,z,H)
   for(let x=left+2.6;x<right-.25;x+=2.6)box(x,H+.055,z,.041,.031,b.d-.29,'#50504d','stone')
@@ -729,6 +736,11 @@ function roof(b,f){
   }
   if(b.id==='mei')continue
   if(s.roofExit){roofHouse(b);continue}
+  if(b.id==='ying'){
+   // 西梯没有高出屋面的楼梯房，检修盖板与受限区同位。
+   box(s.x,H+.107,b.roof.westZ,s.w+.24,.142,b.roof.westSpan,'#777673','tar')
+   continue
+  }
   box(s.x,H+.695,z-2.84,s.w+.24,1.39,5.217,old,'cream')
   box(s.x,H+1.512,z-2.84,s.w+.581,.23,5.576,tile,'cream')
   box(s.x,H+1.63,z-2.84,s.w+.123,.075,5.143,'#797b79')

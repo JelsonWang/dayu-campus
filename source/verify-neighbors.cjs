@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const cast=[
  {id:'coral',name:'小珊瑚',lines:['zzz','zzZ','zZZ','我不要吃酸甜的鸡…'],view:[-91.176,-18.784,.609,-.409,4.073,52]},
  {id:'frog',name:'王怀信',lines:['你说人类为什么要学材料学呢…','位错是晶体中的…','晶界是相邻晶粒…','过冷度是理论结…','固溶强化是指溶质…','再结晶是变形金属…'],view:[-56.97,-11.705,-1.847,-.187,3.793,57]},
- {id:'bear',name:'蒋KY',lines:['旺仔水饺！','余中地方','80分对60分，优势在我','数学分析…','高等代数…','数论…'],view:[5.22,-8.13,2.083,-.315,7.733,54]},
+ {id:'bear',name:'蒋KY',lines:['旺仔水饺！','余中地方','80分对60分，优势在我','数学分析…','高等代数…','数论…'],view:[13.8,-8.13,2.083,-.315,8.033,54]},
  {id:'orange',name:'小橙子',lines:['泥嚎哇','想吃黄氏鸭脖'],view:[-45.6,-213.22,-2.107,-.305,16.122,54]}
 ]
 run(async({page,call,ready,wait,shot})=>{
@@ -29,6 +29,7 @@ run(async({page,call,ready,wait,shot})=>{
     person.traverse(o=>{if(!o.matrixWorld.elements.every(Number.isFinite))throw Error('bad transform '+name)})
     return [person.visible&&tag.visible,line.hidden?'':line.textContent,person.visible]
    }
+   // 西梯外的挑台缩窄后，从对角靠近。先进入名牌范围，再靠近触发对白。
    const move=d=>id==='orange'?v(-.85*d,-.527*d):id==='frog'?v(-d,-.42):id==='bear'?v(d,-1.17):v(0,d)
    if(id==='bear'){
     if(!person.getObjectByName('小熊虫')||!person.getObjectByName('学不通'))throw Error('缺少玩偶或学士帽')
@@ -48,7 +49,7 @@ run(async({page,call,ready,wait,shot})=>{
      if(n.shoulder(hidden)!==0)throw Error('不可通过镜头偏移提前发现彩蛋')
     }
    }
-   const far=probe(move(8)),near=probe(move(4.35)),behind=probe(id==='orange'?v(0,3.05):v(0,id==='frog'?-2.3:id==='bear'?-4.9:-1.5))
+   const far=probe(move(8)),near=probe(id==='bear'?v(3.11,-1.74):move(4.35)),behind=probe(id==='orange'?v(0,3.05):v(0,id==='frog'?-2.3:id==='bear'?-4.9:-1.5))
    const upper=probe(v(0,1,3.95)),aerial=probe({...here,ground:false}),paused=probe(here,false)
    const seq=[]
    for(let i=0;i<lines.length;i++){

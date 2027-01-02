@@ -1,6 +1,6 @@
 // 取景数据。空拍采用拟合的相机位置，行走视点固定在可通行表面。
 // 俯仰和水平角以弧度记录，末项为垂直视场角。取景参考链接只在手动访问时联网。
-import {schoolAxis,diningWestZ,diningFront,terrace,dimensions} from './dimensions.js'
+import {schoolAxis,diningEastZ,diningWestZ,diningFront,terrace,dimensions} from './dimensions.js'
 import {homeY,oldBlocks} from './decks.js'
 import {flagCourt,flagPoint,sportsFlag} from './data.js'
 import {approach} from './community/mailLocations.js'
@@ -96,7 +96,7 @@ export const shots=[
  {id:'southrow',name:'从球场上空看主干道',source:'校园航拍 02′37″',link:campus+157.6,desc:'校门方向在画面左手。远处依次是综合楼、图书馆和第二实验楼。',pivot:6,air:[-76.784,-148.63,3.08,-.411,74.013,37.826]},
  {id:'dorms',name:'篮球场东侧宿舍',source:'校园航拍 00′40″',link:campus+40,desc:'从食堂一侧回看宿舍院，辨认几排相互错开的楼体。',poi:'dorm'},
  {id:'bend',name:'田径场与章水河湾',source:'校园航拍 00′46″',link:campus+46,desc:'足球场南端铺有红色扇面，靠近章水一侧的直道向外延伸。',pivot:0,air:[-77.928,-62.07,-.0467,-.3679,60.951,29.4924]},
- {id:'dining',name:'老食堂 · 东侧窗口',source:'校友实拍与回忆 · 2025 年 8 月',desc:'朝东看，关东水煮在左，石磨肠粉在右。从两间档口中间往外走，通道两侧都是玻璃窗，尽头的卷帘门通往东边院子。最右边的包子铺还有一扇朝南开的小窗。',walk:[28.625,-77,-1.52,.054,44],portrait:[28.625,-77,-1.57,.06,54]},
+ {id:'dining',name:'老食堂 · 东侧窗口',source:'校友实拍与回忆 · 2025 年 8 月',desc:'朝东看，关东水煮在左，石磨肠粉在右。从两间档口中间往外走，通道两侧都是玻璃窗，尽头的卷帘门通往东边院子。最右边的包子铺还有一扇朝南开的小窗。',walk:[28.625,diningEastZ,-1.52,.054,51],portrait:[28.625,diningEastZ,-1.57,.06,54]},
  {id:'diningaisle',name:'老食堂 · 蓝圆凳与吊扇',source:'校友实拍 · 2025 年 8 月',desc:'沿着长桌向东望去，浅绿色横梁下挂着吊扇，桌面还留着红色小贴纸。',walk:[29.17,-78.46,-1.68,.02,49],portrait:[32.92,-78.87,-1.676,.06,58]},
  {id:'canteenwindow',name:'老食堂 · 窗外车棚',source:'校友实拍 · 2025 年 8 月',desc:'朝教学楼看，南门右侧的大樟树伸过路边，树干旁是蓝色的 13 号牌。树池和棚号位置按实拍与回忆估算。',walk:[18.65,-64.09,-2.78,.122,42],portrait:[18.65,-64.09,-2.93,.147,51]},
  {id:'dormstairs',name:'南排宿舍 · 遮阳板和外梯',source:'校友实拍 · 影像推演',desc:'照片里，一排浅色斜挑板伸出外廊，右侧有钢梯和分层平台。暂按南排宿舍东端还原，楼栋和朝向待核实。',walk:[-17.6,-58,1.1,.3,43],portrait:[-17.6,-58,.965,.343,55]},
@@ -135,14 +135,15 @@ export const shots=[
  {id:'oldstage',name:'田径场 · 舞台',source:'校友航拍 · 2026 年 10 月、12 月',desc:'沿西直道走到舞台，台口两端各有一段小台阶。弧角挑檐下是素墙，北侧是几排方形树池。',walk:[-96,-208,2.026,.078,46]},
  {id:'labcourt',name:'第一实验楼 · 台阶前',source:'校友圈注与合照',desc:'台阶下的长砖一行行错开，深灰的石带一直铺到树池旁。沿着楼角向右拐，就能望见升旗台。',walk:[87.09,39.08,.466,-.376,69],portrait:[87.09,39.08,.466,-.366,84]},
  {id:'redcourt',name:'升旗台旁 · 红白花砖',source:'校友圈注与地砖近照',desc:'隔着小路，树荫下换成了一格红、一格白的方砖。蹲下去看，砖上的圆弧和小方格正好能拼在一起。',walk:[125.15,30.1,-.245,-.36,65],portrait:[125.15,30.1,-.22,-.434,76]},
- {id:'stallpath',name:'食堂 · 档口之间',source:'校友指认 · 东门通道',desc:'从关东水煮和石磨肠粉中间穿出去，瓷砖墙上开着一排窗，两边都能看到灶台。',walk:[41.12,-77,-1.57,.039,69],portrait:[41.12,-77,-1.57,.018,79]},
- {id:'stallcook',name:'食堂 · 窗里的灶台',source:'校友回忆 · 档口陈设推演',desc:'靠近打饭窗，刷卡机旁边整齐地排着几盘配菜。透过窗口，还能看到里头的蒸锅和置物架。',walk:[40.11,-79.73,-1.369,-.065,57],portrait:[40.11,-79.73,-1.472,.006,74]},
+ {id:'stallpath',name:'食堂 · 档口之间',source:'校友指认 · 东门通道',desc:'从关东水煮和石磨肠粉中间穿出去，瓷砖墙上开着一排窗，两边都能看到灶台。',walk:[41.12,diningEastZ,-1.57,.039,69],portrait:[41.12,diningEastZ,-1.57,.018,79]},
+ {id:'stallcook',name:'食堂 · 窗里的灶台',source:'校友回忆 · 档口陈设推演',desc:'靠近打饭窗，刷卡机旁边整齐地排着几盘配菜。透过窗口，还能看到里头的蒸锅和置物架。',walk:[40.11,diningEastZ-1.56,-1.21,-.065,57],portrait:[40.11,diningEastZ-1.56,-1.21,.006,74]},
  {id:'mealstair',name:'食堂 · 西南角的楼梯',source:'校友指认 · 转角按图推算',desc:'从宿舍院走到西门外，沿右手边的室外梯向南上半层，再折回北面到二楼。',walk:[5.37,-71.8,-3.14,.195,69],portrait:[5.37,-71.8,-3.14,.181,81]},
  {id:'stockdoor',name:'食堂二楼 · 仓库门口',source:'校友回忆 · 二楼内廊',desc:'楼梯口右手边有一扇半开的绿门。门口挂着仓库的牌子，里面却亮着一排排灯。',level:4.56,walk:[7.21,-68.63,-.889,.009,71],portrait:[7.21,-68.63,-.84,.053,80]},
  {id:'shop',name:'藏在仓库里的小卖部',source:'校友回忆 · 货架位置推演',desc:'左边的冰箱里装满饮料，中间几排货架上是饼干和零食。往里走，冷柜后面还有一摞摞纸箱。',level:4.56,walk:[8.48,-74.77,.18,-.072,72],portrait:[9.24,-71.76,-.124,-.066,86]},
  {id:'checkout',name:'小卖部 · 结账口',source:'校友回忆 · 柜台陈设推演',desc:'挑好零食，往来时的门口走。柜台旁挂着一块红色的结账牌。',level:4.56,walk:[10.208,-74.406,-2.355,-.125,68],portrait:[10.208,-74.406,-2.355,-.062,77]},
  {id:'westmeal',name:'食堂西门 · 窗前过道',source:'宿舍楼2全景与校友指认',link:dayuPanorama,desc:'一楼西门收在圆柱后，门外往右可直接上楼。进门左转是北侧售饭窗，沿窗前的宽过道可走到东侧档口。',walk:[-9.95,diningWestZ+4.14,-1.112,.11,56]},
  {id:'waterside',name:'章水河湾 · 远望西华山',source:'卫星影像 · 远景推演',desc:'沿章水向西北看，河堤在田径场旁转弯。远处按西华山方向勾勒山脊，街区和山形为概略还原。',pivot:0,air:[165,9,.875,-.332,104,49]},
+ {id:'courtwest',name:'篮球场西侧 · 树下公厕',source:'校友指认与 10 月 3 日航拍',desc:'两道浅色短阶通向树下的粉色折墙。门窗和屋面受树冠遮挡，按影像估算。',walk:[-139.83,-43.39,1.251,.095,76]},
  {id:'courtsteps',name:'光华楼后 · 四级台阶',source:'校友现场指认',desc:'站在篮球场的东南角，四级台阶从宿舍一侧折向光华楼背后。',walk:[-99.6,-38.5,-2.27,-.237,69]},
  {id:'trackbend',name:'烽火台旁 · 下坡',source:'校友圈注与卫星影像',desc:'沿烽火台拐弯，下坡一米。坡底、乒乓球区和跑道齐平。',walk:[-80,-128.7,1.105,-.114,58]},
  {id:'towersteps',name:'水城古城墙 · 烽火台东侧',source:'校庆相册与校友指认',link:album,desc:'从树荫下向西望，长满草木的墙段与烽火台相接。',walk:[-58.2,-136.4,1.438,.163,46]},
@@ -170,7 +171,7 @@ export const shots=[
  {id:'lizelow',name:'丽泽楼 · 西侧的穿堂格窗',source:'校友实拍 · 进深推算',desc:'从西边沿街向东望，灰色水泥栏板接到穿堂侧墙。铁格窗上是一道斜屋面，圆窗那一面更靠近主路。',walk:[-77.75,-4.38,-1.62,.26,50],portrait:[-77.75,-4.38,-1.351,.26,54]},
  {id:'lizefront',name:'丽泽楼 · 三拱穿堂',source:'校友实拍 · 门洞尺寸推算',desc:'圆窗下是一道宽阔的平口。走近了，能看见往里收的三道拱门，正中的一道通向老樟树。',walk:[schoolAxis,12.75,0,.196,42],portrait:[schoolAxis,14.45,0,.218,51]},
  {id:'lizeeast',name:'丽泽楼 · 树荫下回望',source:'校友实拍',desc:'站在主路南侧往西看。穿堂东墙的格窗正对萤竹楼，落水管沿着墙角通到地面。',walk:[10,5.02,1.5,.109,38],portrait:[12,5.18,1.31,.116,34]},
- {id:'westterrace',name:'萤竹楼 · 西端外廊',source:'校友实拍 · 楼层与机位推算',desc:'从三楼外廊向西望，右手是丽泽楼的穿堂，路对面是树荫里的图书馆。',walk:terrace.camera,portrait:terrace.portrait,level:oldBlocks[2].y(terrace.viewFloor)},
+ {id:'westterrace',name:'萤竹楼 · 西端外廊',source:'校友实拍与航拍 0826、0144 · 机位推算',desc:'从三楼外廊向西望，右手是丽泽楼的穿堂，路对面是树荫里的图书馆。',walk:terrace.camera,portrait:terrace.portrait,level:oldBlocks[2].y(terrace.viewFloor)},
  {id:'lizejoin',name:'丽泽楼 · 东梯转角',source:'校友回忆 · 踏步尺寸推算',desc:'沿圆窗办公室外墙折回，转向楼内再上四级就是东廊。西梯与它左右对称。',walk:[schoolAxis+6.38,-7.47,.025,-.062,84],level:homeY+oldBlocks.find(b=>b.id==='li').lobby.merge},
  {id:'lizeround',name:'丽泽楼 · 从圆窗望向图书馆',source:'校友回忆与实拍',desc:'办公室的三扇圆窗朝向主干道和图书馆，侧墙仍留着讲台。',walk:[-42,-9.55,Math.PI,.024,90],level:3.793},
  {id:'plane',name:'古樟树旁 · 法国梧桐',source:'校友指认',desc:'长椅前的小树上挂着一块白底黑字的树牌，上面写着“法国梧桐”。',walk:[-49.8,-39.2,-2.94,-.022,56]},

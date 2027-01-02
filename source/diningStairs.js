@@ -1,6 +1,6 @@
 import {W,at,box,glassPanel,cyl,beam,block,sign} from './world.js'
 import {barrier} from './storey.js'
-import {foodBay as a} from './diningPlan.js'
+import {foodBay as a,skywell} from './diningPlan.js'
 import {warehouse} from './warehouse.js'
 import {PI} from './data.js'
 
@@ -9,7 +9,7 @@ const {west:L,east:R,start:B,knee:T,end,approach,shopWest,shopEast,shopFront,sho
 // 只给梯段和转台留洞。楼层横廊从梯口北边经过，不与上一层的折返梯相交。
 function slabs(b,f){
  const y=b.y(f),{left,right,N,F}=b
- for(const [l,r,u,v] of [[left,right,N,B],[R,right,B,F],[left,L,B,F]]){
+ for(const [l,r,u,v] of [[left,right,N,B],[R,right,B,f===2||f===3?F-2.03:F],[left,L,B,F]]){
   box((l+r)*.5,y-.139,(u+v)*.5,r-l,.221,v-u,cream,'cream')
   box((l+r)*.5,y-.021,(u+v)*.5,r-l,.021,v-u,'#cbc8bd','floor')
  }
@@ -118,8 +118,17 @@ export function diningInterior(b){
   W.part='食堂 · '+('一二三四五'[f])+'层'
   // 北侧房间及南侧窗后，未确认用途的部分只保留外观。
   for(const [l,r,u,v]of [[R+.153,44.76,B,F-2.03],[f===1?shopEast:shopWest,44.76,N+.096,shopFront]]){
-   box((l+r)/2,y+h*.5,(u+v)/2,r-l,h,v-u,cream,'cream')
-   barrier(b,f,(l+r)/2,(u+v)/2,r-l,v-u)
+   const fill=(a,c,d,e)=>box((a+c)/2,y+h*.5,(d+e)/2,c-a,h,e-d,cream,'cream')
+   if(f===b.n-1&&v===shopFront){
+    const west=b.x+skywell.l,east=b.x+skywell.r,north=b.z+skywell.n,south=b.z+skywell.s
+    fill(l,r,u,north)
+    fill(l,r,south,v)
+    fill(l,west,north,south)
+    fill(east,r,north,south)
+   }else fill(l,r,u,v)
+   // 南窗外是不可进入的凹槽，落点不得落在窗外。
+   const bound=u===B?F:v
+   barrier(b,f,(l+r)/2,(u+bound)/2,r-l,bound-u)
    const side=u===B?-1:1
    box((l+r)/2,y+.59,(u===B?u:v)+side*.025,r-l,1.167,.071,shade,'cream')
   }

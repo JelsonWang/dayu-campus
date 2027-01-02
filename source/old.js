@@ -93,7 +93,7 @@ export function oldSite(){
  strip([[-79,45],...labBend],.117,.112,'#e1c373','line')
  street([[-4,51],[-4,-57.2]],6.44,.077)
  // 南门雨篷下是进出平台，横路位于雨篷与车棚之间。
- pad(24.5,-60.864,45.7,2.938,.108,'#d0c8ba','stone')
+ pad(24.5,-60.864,45.7,2.938,.108,'#c1bdb5','concrete')
  street(diningRoad.slice(0,2),5.74,.121,true)
  street(diningRoad.slice(1),5.74,.121,true,true)
  strip([[-4,-54.586],[11,-53.976]],.1,.134,'#faf6e2','line')
@@ -101,7 +101,7 @@ export function oldSite(){
  street([[138.75,.4],[142,12],[142,39],[116,47]],5.08,.083)
  // 楼后只留一条推车小路，沿两栋教学楼的后墙错开。
  const rearPath=[[-4,-21.53],[78.8,-21.53],[81,-20.28],[112.8,-20.28],[125,-20.28]]
- strip(rearPath,2.04,.118,'#d4cfc4','paving')
+ strip(rearPath,2.04,.118,'#b4b3ad','concrete')
  lineMark(rearPath,2.04,'#e2ddd2',2)
  street([[-151,0],[117,0]],10,.095,false,true)
  // 怀朴大道。十字路口的横道之间留出转弯空间，黄线在横道前收住。
@@ -142,7 +142,7 @@ export function oldSite(){
  W.part='道路与绿化'
  gradedRoad(trackRoad,5.36,.083)
  riverWalls()
- campusWall(oldWalls.bend,true)
+ campusWall(oldWalls.bend,'track')
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
  const {z:cross,width:roadWidth}=dormStreet
  street([[-78.5,cross],[-16,cross],[-4,-57.2]],roadWidth,.121,true)
@@ -172,6 +172,8 @@ export function oldSite(){
  W.part='学生宿舍'
  for(const name of ['dormK','dormL','dormN','dormM'])dorm(oldHalls[name],name)
  canteen()
+ // 窗框及后厨设备增减不改变院内树形和花坛。
+ W.rand=rng(8093566)
  pad(-12.52,-68.52,35,40,.058,'#ceccc3','paving')
  W.part='附属用房'
  annexes()
@@ -224,8 +226,10 @@ export function oldSite(){
  W.part='道路与绿化'
  for(let k=0;k<4;k++)bench(-62+k*14,-33,PI)
  const split=oldWalls.west.length-trackWest.length
- campusWall(oldWalls.west.slice(0,split+1))
- campusWall(trackWest,true)
+ // 门楼两翼保留临街砖墙，西侧过附房后改接实验楼外的灰墙。
+ campusWall(oldWalls.west.slice(0,3))
+ campusWall(oldWalls.west.slice(2,split+1),'plaster')
+ campusWall(trackWest,'track')
  campusWall(oldWalls.south.slice(eastReturn.length-1))
  labGarden()
  avenueDetails()

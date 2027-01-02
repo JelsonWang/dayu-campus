@@ -29,7 +29,7 @@ async function check(){
  await key('j');await shot('gallery')
  let count=0
  for(let site of ['old','new']){
-  let expected=site==='old'?125:26
+  let expected=site==='old'?126:26
   if(site==='new') await c('viewNew')
   let ids=await p.locator('#thumbnails [data-view]').evaluateAll(bs=>bs.map(b=>b.dataset.view))
   assert.equal(ids.length,expected)

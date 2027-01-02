@@ -1,6 +1,6 @@
 import {W,at,box,face,wall,pad,mark,seg,shadow,beam,strip,block} from './world.js'
 import {trackStage} from './trackStage.js'
-import {PI,rng,oldWalls} from './data.js'
+import {PI,rng,gateNorth} from './data.js'
 import {eastFrontage,eastBlock,southBlock} from './eastFrontage.js'
 import {labRemnant} from './wallRelics.js'
 import {riverCourt} from './riversideCourt.js'
@@ -65,11 +65,11 @@ function carRow(x,z,spaces,occupied,angle=0){
 }
 // 第二实验楼转向南面可见两片车棚，汽车沿棚脊排开。立柱落在隔位线上。
 // 借用西侧原长脊，碑东一排贴附房前沿。车位按常见车宽和全景估计。
-function coveredParking(x,z,angle,n,occupied){
+function coveredParking(x,z,angle,n,occupied,south=false,blueEnd=false){
  at(x,z,angle,()=>{
   const w=2.51*n,iron='#596368',sheet='#b0a5a0',r=2.68
-  mark(0,0,w,2*r,'#ae8880',3.26)
-  pad(0,0,w,2*r,.103,'#b3aca3','stone')
+  mark(0,0,w,2*r,south?'#873e3d':'#ae8880',3.26)
+  pad(0,0,w,2*r,.103,south?'#727478':'#b3aca3',south?'asphalt':'concrete')
   shadow(0,0,w+.49,2*r+.47,.63,.136)
   carRow(-w/2,0,n,[])
   const finishes=['#d2d5d7','#46535e','#e6e5e0','#babcc0','#52565b']
@@ -106,9 +106,10 @@ function coveredParking(x,z,angle,n,occupied){
   for(const s of [-1,1]){
    for(let j=0;j<n*5;j++){
     const a=w*(j/(n*5)-.5),b=a+w/(n*5)
-    const c=rand()<.33?sheet:rand()<.56?'#995e56':'#b17d74'
+    const c=blueEnd&&j>=(n-1)*5?'#98bfd6':south?(rand()<.45?'#80403e':'#8d4742'):
+     rand()<.33?sheet:rand()<.56?'#995e56':'#b17d74'
     face([[a,3.185,0],[b,3.185,0],[b,2.831,s*r],[a,2.831,s*r]],c,'metal')
-    beam([a,3.193,0],[a,2.839,s*r],.018,'#c8bcb6','metal',5)
+    beam([a,3.193,0],[a,2.839,s*r],.018,south?'#af7975':'#c8bcb6','metal',5)
    }
    box(0,2.818,s*r,w,.103,.086,'#9f8883','metal')
    box(0,2.972,s*r/2,w,.059,.052,iron,'metal')
@@ -133,8 +134,7 @@ export function annexes(){
 
  riverCourt()
  W.part='东门 · 临河院墙'
- const [a,b]=oldWalls.bank.slice(-2)
- seg(a,b,w=>{
+ for(let i=1;i<gateNorth.length;i++)seg(gateNorth[i-1],gateNorth[i],w=>{
   wall(0,0,w+.04,.34,2.84,'#b57052','brick')
   box(0,.214,0,w+.07,.32,.391,'#855142','stone')
   box(0,2.736,0,w+.085,.073,.416,'#874a3c')
@@ -160,6 +160,13 @@ export function annexes(){
  carRow(-32.4,63.16,19,[])
  carRow(17.6,58.06,9,[5])
  carRow(17.6,63.16,3,[])
+ // 0182、0188、0925。南门东边的枣红棚跟着墙线转折，东端一小跨是蓝板。
+ W.part='南门东侧 · 沿墙停车棚'
+ face([[-27,.087,70.2],[29,.087,70.2],[46,.087,67.6],[46,.087,73.62],[32,.087,75.59],
+  [17,.087,80.96],[4,.087,83.2],[-27,.087,85.68]],'#7e7e80','asphalt')
+ coveredParking(-11.29,82.13,.087,12,[0,1,2,3,4,6,7,9,10,11],true)
+ coveredParking(14.29,78.68,.2,8,[0,2,3,4,5,7],true)
+ coveredParking(34.92,73.04,.227,8,[0,1,2,4,6],true,true)
  W.part='东门北侧 · 河堤停车位'
  at(159.66,-47.26,-.174,()=>{
   pad(0,-2.34,57,12.73,.088,'#bfb9ab','stone',1.1)
@@ -169,9 +176,9 @@ export function annexes(){
  W.part='第二实验楼 · 棚下停车位'
  // 弯道从碑前经过，棚口铺灰色硬地，白边线外留出转身的余地。
  pad(-85.66,60.71,5.93,8.38,.097,'#b3afa6','stone')
- pad(-107.9,63.5,43.51,20.58,.086,'#b1aca2','block')
- pad(-110.62,49.04,43.53,17.68,.093,'#98968e','stone')
- for(let i=-4;i<=4;i++)pad(-110.62+i*4.74,49.04,.022,17.63,.101,'#b5b3aa','stone')
+ pad(-107.9,63.5,43.51,20.58,.086,'#b1aca2','concrete')
+ pad(-110.62,49.04,43.53,17.68,.093,'#aaa69f','concrete')
+ pad(-111.6,39.07,18.97,2.19,.106,'#c3bfb6','concrete')
  strip([[-89,61],[-89,68],[-87.53,71]],3.34,.091,'#b1aca2','block')
  pad(-73.1,66.71,21.52,5.39,.092,'#bbb7ad','stone')
  coveredParking(-107.83,60.7,.04,14,[0,1,3,4,6,8,9,10,11,12])

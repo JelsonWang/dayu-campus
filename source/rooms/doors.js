@@ -4,10 +4,11 @@ import {libraryPose} from '../libraryPlan.js'
 import {southPosition} from './wings.js'
 import {roomKey,byCode} from './catalog.js'
 import {locationOf} from './replies.js'
+import {labPose} from '../labPlan.js'
 import {roomPose,hallPose} from '../decks.js'
 export function codeOf(b,f,r){
  if(!r||r.round||r.kind==='-'||r.kind==='S')return ''
- if(b.interior)return r.ref||''
+ if(b.interior||b.lab)return r.ref||''
  if(!b.modern&&r.kind==='W')return 'C'+(f+1)+(r.x<b.x?'00':'07')
  return roomKey(b.id,f,r.index)
 }
@@ -17,11 +18,12 @@ export function cellInfo(w,c){
  if(!b)return null
  const f=c.f-1,l=b.levels[f]
  if(!l)return null
- const room=l.cells.find(v=>(v.key==='r'||b.modern&&v.kind==='W')&&v.index===c.slot-1)||l.cells.find(v=>v.key==='w'&&(v.x<b.x?0:7)===c.n)
+ const room=b.lab?l.rooms.find(v=>v.slots.includes(c.n-1)):l.cells.find(v=>(v.key==='r'||b.modern&&v.kind==='W')&&v.index===c.slot-1)||l.cells.find(v=>v.key==='w'&&(v.x<b.x?0:7)===c.n)
  if(!room||room.kind==='-')return null
  return {b,f,l,r:room}
 }
 export function byDoor(b,f,r){
+ if(b.lab)return labPose(b,f,r,true)
  if(r.kind==='R'){
   const x=b.x+(r.x<b.x?-2.149:2.149)
   return {...hallPose(b,f,x),vx:x,vz:b.F+1.55,tx:x,tz:b.hall,pitch:.07,name:b.name+' · 阅览室入口'}
@@ -85,6 +87,11 @@ export function hangDoorNames(w,scene,names){
    continue
   }
   const {b,f,r}=a
+  if(b.lab){
+   const u=r.doors[r.slots.indexOf(byCode(key).n-1)]
+   positions.push({label,key,xx:r.endRoom?r.l-.14:u,yy:b.y(f)+3.15,zz:r.endRoom?b.hall:b.front+.135,side:r.endRoom})
+   continue
+  }
   if(b.modern)continue // 新校区在原三棱牌上直接换字
   if(r.kind==='R'){
     positions.push({label,key,xx:r.x,yy:b.y(f)+3.51,zz:b.F-.18,flip:true})
@@ -103,7 +110,7 @@ export function hangDoorNames(w,scene,names){
  cv.width=cols*cw;cv.height=ch*Math.ceil(positions.length/cols)
  const ctx=cv.getContext('2d')
  let coords=[],uv=[],faces=[]
- positions.forEach(({label,key,xx:x,yy:y,zz:z,wide,flip},i)=>{
+ positions.forEach(({label,key,xx:x,yy:y,zz:z,wide,flip,side},i)=>{
   let p=i%cols*cw,v=Math.floor(i/cols)*ch,e=wide?1.72:1.064,h=wide?.416:.289
   ctx.fillStyle='#154f45';ctx.fillRect(p,v,cw,ch)
   ctx.strokeStyle='#f1dea2';ctx.lineWidth=3;ctx.strokeRect(p+6,v+6,cw-12,ch-12)
@@ -115,7 +122,8 @@ export function hangDoorNames(w,scene,names){
   const u=(p+1)/cv.width,u1=(p+cw-1)/cv.width,t=1-(v+1)/cv.height,t1=1-(v+ch-1)/cv.height
   uv.push(u,t1,u1,t1,u1,t,u,t)
   const dx=flip?-e/2:e/2
-  coords.push(x-dx,y-h/2,z,x+dx,y-h/2,z,x+dx,y+h/2,z,x-dx,y+h/2,z)
+  if(side)coords.push(x,y-h/2,z-dx,x,y-h/2,z+dx,x,y+h/2,z+dx,x,y+h/2,z-dx)
+  else coords.push(x-dx,y-h/2,z,x+dx,y-h/2,z,x+dx,y+h/2,z,x-dx,y+h/2,z)
   let k=i*4;faces.push(k,k+1,k+2,k,k+2,k+3)
  })
  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4

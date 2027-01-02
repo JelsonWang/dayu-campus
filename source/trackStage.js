@@ -13,7 +13,7 @@ export function trackStage(){
   W.part='田径场西侧 · 舞台'
   const plaster='#e1ded6',base='#686766',top=1.01,deck='#c7bcb1'
   // 一块水泥坪从折墙铺到排水沟。南边沿乒乓区北边线裁切，避免平面交叠。
-  const apron=pts=>face(pts.slice().reverse().map(([u,v])=>[u,.081,v]),'#bbb8ae','stone')
+  const apron=pts=>face(pts.slice().reverse().map(([u,v])=>[u,.081,v]),'#c1bfb7','concrete')
   const south=-170.6,corner=[-29.6,47+(z-south+29.6*c)/s]
   const [a,b]=trackWest[2]
   const meet=[-(a-x)*s-(south-z)*c,47+(a-x)*c-(south-z)*s]

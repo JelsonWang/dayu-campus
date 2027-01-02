@@ -1,6 +1,6 @@
 import {sections,groups,roomIndex,floorCN} from './catalog.js'
 export function facade(code){
- const styles={A:[5,5,5,5,5],B:[4,5,5,5,4],C:[6,6,6,6,6,6,6,6],D:[5,5,5,5],E:[4,4,4,4,4],F:[3,4,4,4,3],G:[5,5,5,5,5],H:[3,3,3,4,4]}
+ const styles={A:[5,5,5,5,5],B:[4,5,5,5,4],C:[6,6,6,6,6,6,6,6],D:[5,5,5,5],E:[4,4,4,4,4],F:[3,4,4,4,3],G:[5,5,5,5,5],H:[3,3,3,4,4],M:[5,5,5,5,5,5]}
  const hs=styles[code]||[4,4,4,4,4,4],w=192/hs.length
  let p='<path d="M2 90H218" stroke-width="1.8"/>'
  hs.forEach((n,i)=>{
