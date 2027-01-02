@@ -243,7 +243,7 @@ function makeTile(key,paper,rng){
   rect(0,0,N,N,'#88857e')
   for(let j=0;j<16;j++)for(let i=0;i<8;i++){
    const band=j===2,x=i*w+(j%2)*w*.5,y=j*h
-   const v=band?rnd(90,107):rnd(201,228)
+   const v=band?rnd(104,125):rnd(158,219)
    const tone=d=>'rgb('+[v+d,v+d-(band?0:4),v+d-(band?-1:12)].join(',')+')'
    for(let u of x+w>N?[x,x-N]:[x]){
     rect(u+.9,y+1,w-1.75,h-1.75,tone(0))
@@ -251,7 +251,7 @@ function makeTile(key,paper,rng){
     rect(u+1.2,y+h-1.8,w-2,.85,tone(-23))
    }
   }
-  grain(33,.012)
+  grain(46,.023)
   return
  }
  if(key==='ringTile'){

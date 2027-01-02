@@ -15,7 +15,7 @@ import {homeRooms} from './rooms/homerooms.js'
 import {ceremonySeats,fieldZ} from './ceremonyPlan.js'
 import {use,envelopes} from './world.js'
 import {trackWest,bendPoint,campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,courtWash,washFlights,sportsFlag,ground,trackSite,diningRoad,eastReturn,gateNorth,parkingGate,oldEdge,inside} from './data.js'
-import {brickHouse,oldHalls,labWalkEdge,labWalkWidth,diningEastZ,diningWestZ,diningFront,gateHouse,yardLawn,dimensions} from './dimensions.js'
+import {brickHouse,oldHalls,labCourt,labWalkEdge,labWalkWidth,diningEastZ,diningWestZ,diningFront,gateHouse,yardLawn,dimensions} from './dimensions.js'
 import {labWallLine} from './wallRelics.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
 import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
@@ -168,9 +168,9 @@ function test(id){
   assert.equal(w.height(x,z),.3)
   assert(Math.abs(soles(x,z,.3)-.418)<.001)
  }
- for(const [x,z] of [[53.95,29],[53.95,57.2],[55,58.8],[113,19],[115.6,43],[116,11],[57,15.68]])
+ for(const [x,z] of [[53.95,29],[53.95,57.2],[55,67.8],[113,19],[115.6,43],[116,11],[57,15.68]])
   assert.equal(w.height(x,z),0)
- for(const [x,z]of [[60,51],[69,40],[79,35],[87,41],[97,46],[108,19],[82,48]]){
+ for(const [x,z]of [[59.4,53.5],[71.9,48.6],[87.7,45.9],[95.6,28.5],[106.4,36.3],[108,19],[99.8,43.4]]){
   assert(w.trees.some(([u,v])=>Math.hypot(u-x,v-z)<.01))
   assert(Math.abs(soles(x,z,.3)-.434)<.001,'树池露出砖面')
  }
@@ -195,7 +195,7 @@ function test(id){
  assert(walk&&walk.pts[1][1]>46,'步道与两条横路在地图上相连')
  traverse([[53,lab.hall],[55,lab.hall]],'西侧小门踏步',.27)
  traverse([[53,30],[56,30]],'西侧齐山墙的台沿',.301)
- traverse([[90,55],[90,45]],'南侧台沿',.301)
+ traverse([[90,62],[90,46]],'南侧台沿',.301)
  traverse([[114,31],[110,31]],'东侧树池支路',.301)
  const frontage=(z,d=0.2)=>([[x,y,t]])=>x>lab.left&&x<77.1&&y>1.14&&y<3.76&&Math.abs(t-z)<d
  const panels=[...w.batches['box:glass'],...w.batches['box:lampglass']]
@@ -228,6 +228,19 @@ function test(id){
    assert.equal(office.doors.length,1)
    assert.equal(room.label,l.f?'大教室':'打印室')
    assert.deepEqual(room.doors,[b.hall])
+   if(l.f){
+    const p=arrive(w,byCode(room.ref))
+    assert(p.vx>room.r-1.4&&p.tx<room.l+.4,'大教室从后排朝西看')
+    const mid=room.cz-.465
+    for(let i=0;i<10;i++)for(const dz of [-3.52,-2.844,-1.488,-.812,.812,1.488,2.844,3.52]){
+     const x=room.l+2.36+i*(room.w-4.6)/9
+     for(const dx of [0,.43])assert.equal(stepY(w,x+dx,mid+dz,l.y,.1),null,'桌板和椅背占位')
+    }
+    for(let x=room.l+.1;x<room.r-.48;x+=.13){
+     assert.equal(stepY(w,x,b.hall,l.y,BODY),l.y,'大教室南侧留出穿行线')
+     if(x>room.l+1.95)for(const dz of [-2.166,0,2.166])assert.equal(stepY(w,x,mid+dz,l.y,BODY),l.y,'三条组间走道')
+    }
+   }
    for(const d of [-.54,.54])assert.equal(stepY(w,room.l,b.hall+d,l.y,BODY),l.y,'西向宽门 '+d)
    for(const z of [room.cz,b.front-.5,b.F-.13])assert.equal(stepY(w,room.l,z,l.y,BODY),null)
   }
@@ -405,6 +418,12 @@ function test(id){
  const {dormK:K,dormL:L,dormM:M,dormN:N}=oldHalls
  assert.equal(N.z,K.z)
  assert.equal(M.floors,5)
+ assert.equal(w.batches['box:cream'].filter(([[x,y,z],[width]])=>Math.abs(y-17.33)<.01&&Math.abs(width-5.62)<.01&&Math.abs(z-29.84)<.01).length,2,'图书馆屋面有两处独立白色构筑物')
+ assert(!w.walk(M.x+M.width/2-8.5,M.z+M.depth/2+.42,BODY),'沿河排竖向窗带')
+ for(const b of [K,L]){
+  assert(!w.walk(dormAxis+2.11,b.z+b.depth/2+1.19,BODY),'宿舍门檐柱脚')
+  assert(w.walk(dormAxis,b.z+b.depth/2+1.19,BODY),'门檐下穿堂')
+ }
  assert.equal(byCode('M506').f,5)
  assert(Math.abs(L.z-K.z-21.3)<.1&&Math.abs(K.z-M.z-15.7)<.1)
  const lastDoor=M.z+1.9
@@ -444,12 +463,25 @@ function test(id){
  for(let z=3;z<5;z+=.08)assert(!w.walk(148.47,z,BODY),'青瓦墙接到楼角')
  for(let x=148.5;x<183.4;x+=.2)assert(!w.walk(x,10,BODY),'西端与主楼一体')
  assert(w.walk(169,3.49,BODY)&&w.walk(151,1.77,BODY),'青瓦墙前通行')
+ assert.equal(southFrames.length,10)
  for(const {x,z,id} of southFrames){
+  assert(Math.abs(z-53.03+(x-82.5)*Math.tan(.204))<.002,'十组器材共用一条轴线')
+  assert.equal(w.height(x,z),labCourt.rise,'器材须在广场上')
+  assert(Math.abs(soles(x,z,.3)-.418)<.001,'器材需落在广场砖面')
   const u=id==='monkey'?2.05:id==='parallel'?.86:id==='pair'?1.78:.87,v=id==='monkey'?.551:id==='parallel'?.3:0
   assert(!w.walk(x+u*Math.cos(.204)+v*Math.sin(.204),z-u*Math.sin(.204)+v*Math.cos(.204),BODY),'榕树下器材立柱')
  }
- traverse([[74,65.1],[112,57.69]],'榕树下沿墙走')
- traverse([[74,55.63],[112,46.61]],'器材外原柏油路')
+ for(const d of [-1.3,1.3])traverse([[58.4,53.03+24.1*Math.tan(.204)+d],[109,53.03-26.5*Math.tan(.204)+d]],'单排器材两侧通行')
+ traverse([[82.5,60.5],[82.5,31.4]],'器材中间留口直达雨棚')
+ traverse([[52.5,70.43],[58.8,69.57],[87.49,63.28],[116.9,58.33],[127.8,58.1]],'南墙车道全段通行')
+ for(const [x,z] of [[65,68.21],[85,63.83],[101,60.99],[114,58.82]]){
+  assert.equal(w.height(x,z),0)
+  assert(Math.abs(soles(x,z,0)-.082)<.001,'南墙内侧是沥青路')
+ }
+ const [fx,fz]=labCourt.flag
+ assert(!w.walk(fx,fz,BODY),'小旗杆有碰撞')
+ traverse([[fx+2.67,fz],[fx+.68,fz]],'从东面登小升旗台',.13)
+ assert(Math.abs(w.height(fx+.68,fz)-.66)<.001)
  for(const part of ['第二实验楼 · 水城古城墙遗段','水城古城墙 · 烽火台砖阶'])
   assert.equal(w.signs.filter(q=>q.t==='水城古城墙'&&q.part===part).length,1,part)
  assert(!w.walk(-85.68,63.56,BODY)&&!w.walk(-85.75,62.11,BODY),'实验楼遗段及碑座')
@@ -652,6 +684,8 @@ function test(id){
  assert.equal(plaques.map(s=>s.t).join(''),'麗澤樓','丽泽楼正面三块繁体字牌')
  for(let i=1;i<3;i++)assert(Math.abs(plaques[i].p[0]-plaques[i-1].p[0]-3.3)<1e-5,'字牌中心距与圆窗一致')
  const yingBlock=w.buildings.find(b=>b.id==='ying')
+ for(const l of yingBlock.levels)for(let z=yingBlock.front+.2;z<yingBlock.F;z+=.25)
+  assert.equal(stepY(w,yingBlock.left,z,l.y,BODY),null,'萤竹西端廊口为实墙')
  {
   // 从实际网格取样，门板背后的实心衬板也算遮挡。
   const {p,i}=w.faces.clearPane
@@ -683,16 +717,18 @@ function test(id){
   }
  }
  {
-  const title='@ying-阅览桌',proto=w.repeats[title],boxes=[]
-  for(const key in w.batches)if(key.startsWith('box:')){
-   for(const item of w.batches[key])if(item[5]===title)boxes.push(item)
-  }
-  assert.equal(proto.copies.length,6)
-  assert(boxes.length>300,'实际书本和隔板均参与检查')
   const [west,east]=yingBlock.stairs
-  for(const {p} of proto.copies)for(const [[x],[width]] of boxes){
-   const center=x-proto.o[0]+p[0]
-   assert(center-width/2>west.r+.12&&center+width/2<east.l-.12,'书桌、书架及书本不得进入梯间墙体')
+  for(const [levels,count] of [[2,2],[6,4]]){
+   const title='@ying-'+levels+'层-阅览桌',proto=w.repeats[title],boxes=[]
+   for(const key in w.batches)if(key.startsWith('box:')){
+    for(const item of w.batches[key])if(item[5]===title)boxes.push(item)
+   }
+   assert.equal(proto.copies.length,count)
+   assert(boxes.length>levels*60,'实际书本和隔板均参与检查')
+   for(const {p} of proto.copies)for(const [[x],[width]] of boxes){
+    const center=x-proto.o[0]+p[0]
+    assert(center-width/2>west.r+.12&&center+width/2<east.l-.12,'书桌、书架及书本不得进入梯间墙体')
+   }
   }
   const stacks=w.decks.find(q=>q.b===yingBlock).levels[0].obs.filter(o=>o.d===5.18/2)
   assert.equal(stacks.length,6)
@@ -879,8 +915,8 @@ function test(id){
  }
  assert.equal(w.flags.filter(f=>f[4]==='school').length,2)
  assert.equal(w.flags.filter(f=>f[4]==='national').length,2)
- // 踩点核对两张圈注，保留中间斜穿的沥青路。裁过边的砖仍按米铺贴，转角不断纹。
- for(const [key,spots]of [['labStone',[[64,46],[84,37],[103,42],[108,18],[111,38],[116,11],[123,6],[131,16]]],['ringTile',[[125,30.1],[121,39],[138,30]]]]){
+ // 器材区铺砖，校内沥青路沿南墙绕行。裁过边的砖仍按米铺贴，转角不断纹。
+ for(const [key,spots]of [['labStone',[[64,46],[84,37],[103,42],[100,50],[108,18],[111,38],[116,11],[123,6],[131,16]]],['ringTile',[[125,30.1],[121,39],[138,30]]]]){
   const {p,i,u}=w.faces[key],tris=[]
   for(let j=0;j<i.length;j+=3)tris.push(i.slice(j,j+3).map(k=>[p[k*3],p[k*3+2]]))
   for(let j=0;j<p.length/3;j++){
@@ -888,7 +924,7 @@ function test(id){
    assert(Math.abs(u[j*2+1]+p[j*3+2]-25.91)<1e-5)
   }
   for(const [x,z]of spots)assert(tris.some(q=>inside(q,x,z)),key+' 缺砖 '+x+','+z)
-  for(const [x,z]of [[112,20],[113.5,31],[114.46,40],[122,1],[100,50]])assert(!tris.some(q=>inside(q,x,z)),key+' 压住路面 '+x+','+z)
+  for(const [x,z]of [[112,20],[113.5,31],[114.46,40],[122,1],[100,61.18],[62,68.87]])assert(!tris.some(q=>inside(q,x,z)),key+' 压住路面 '+x+','+z)
  }
  const stage=w.zones.find(s=>s.id==='flags')
  assert(Math.abs(stage.a+.884)<.012)

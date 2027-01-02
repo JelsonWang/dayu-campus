@@ -831,7 +831,10 @@ function build(b){
      const offset=eastBridge.near-b.F
      wall(b,f,x,b.F+offset/2,.171,offset,white,1.13)
     }
-    if(!joined&&!toHall&&f>0){
+    if(b.id==='ying'&&k===-1){
+     // 走廊西端至外墙转角为整面实墙。首层从南侧进出，厕所门仍朝内廊开。
+     wall(b,f,x,b.hall,.236,b.F-b.front,tile,b.y(f+1)-y)
+    }else if(!joined&&!toHall&&f>0){
      wall(b,f,x,b.hall,.202,b.F-b.front,b.modern?brick:tile,b.modern?b.H:1.072,b.modern?'brick':'cream')
      if(!b.modern)box(x,y+1.075,b.hall,.26,.083,b.F-b.front,edge)
     }

@@ -66,11 +66,12 @@ export const oldHalls={
 const labWest=oldHalls.lab1w.x-oldHalls.lab1w.width/2
 const labNorth=oldHalls.lab1w.z-oldHalls.lab1w.depth/2
 export const labCourt={
- rise:.3,west:labWest,north:labNorth,
- outline:[[labWest,labNorth],[labWest,56.63+(57.53-labWest)*13.15/55.45],[112.98,43.48],[109.77,labNorth]]
+ rise:.3,paving:.118,west:labWest,north:labNorth,
+ flag:[89.7,30.25],
+ outline:[[labWest,labNorth],[labWest,67.26],[58.8,66.61],[87.49,60.32],[114.36,55.79],[109.77,labNorth]]
 }
 // 旗台西侧为可供三四人并行的步道。宽度沿法线量取，西沿贴第一实验楼前坪。
-const [,,[cornerX,cornerZ],[backX,backZ]]=labCourt.outline
+const [[cornerX,cornerZ],[backX,backZ]]=labCourt.outline.slice(-2)
 const pathSlope=(cornerX-backX)/(cornerZ-backZ)
 export const labWalkWidth=2.16
 export function labWalkEdge(z,fraction=0){

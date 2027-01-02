@@ -1,9 +1,9 @@
-import {W,block,cyl,mark,face,polyMark,lineMark,box,pad,shadow} from './world.js'
+import {W,block,cyl,stair,mark,face,polyMark,lineMark,box,pad,shadow} from './world.js'
 import {inside,ground} from './data.js'
 import {labCourt,labWalkEdge,labWalkWidth} from './dimensions.js'
 
 // 从西山墙到东侧树池整片铺砖，台基伸至楼下，接缝沿支路路缘收口。
-const pavement=.118
+const pavement=labCourt.paving
 function labPlatform(){
  const {outline,rise}=labCourt,top=rise+pavement
  for(let i=0;i<outline.length;i++){
@@ -17,7 +17,7 @@ function labPlatform(){
 }
 // 一条没有车道线的窄路从主干道边线接到南侧横路。东侧两种铺砖随路收边。
 function footpath(){
- const a=4.92,b=46.2
+ const a=4.92,b=58.6
  const left=z=>[labWalkEdge(z),.092,z],right=z=>[labWalkEdge(z,1),.092,z]
  face([left(a),left(b),right(b),right(a)],'#797c7a','asphalt')
  lineMark([[labWalkEdge(a,.5),a],[labWalkEdge(b,.5),b]],labWalkWidth,'#fcfbef',2)
@@ -29,7 +29,7 @@ const forecourt=[
  [eastRim(12),eastRim(25),[139.42,25],[139.42,12]]
 ]
 const southTiles=[
- [eastRim(25),eastRim(43),[118.14,43.66],[139.42,37.12],[139.42,25]]
+ [eastRim(25),eastRim(55.72),[127.15,55.39],[134.01,52.52],[139.42,38.54],[139.42,25]]
 ]
 // 0269、0273：平台西端的褪色黄线和两排可见的白管框分开画。
 // 不给空框加顶布或围挡，框脚参与碰撞，中间留出步行空间。
@@ -42,7 +42,7 @@ function courtFrames(){
   for(const v of [-4.2,-1.91,0,1.91,4.2])pad(67.575,z+v,13.76,.058,floor+.013,ink,'line')
  }
  const white='#e3e1da',span=2.89,top=floor+2.21
- for(const [x,z,n] of [[55.46,28.02,7],[55.64,32.78,6]]){
+ for(const [x,z,n] of [[55.46,28.02,7],[55.64,32.78,6],[76.6,34.4,1],[92.25,44.83,2]]){
   for(let i=0;i<=n;i++){
    const u=x+i*span
    for(const v of [z,z+2.83]){
@@ -55,10 +55,48 @@ function courtFrames(){
    box(x+span*n/2,y,v,span*n,.044,.041,white,'metal')
  }
 }
+// 雨棚东侧的白石小方台，东面两步登台。与主路三杆旗台分开建模。
+function smallFlag(){
+ W.part='第一实验楼 · 小升旗台'
+ const [x,z]=labCourt.flag,base=labCourt.rise+pavement,r=1.56,top=base+.36
+ const red='#9b5144',stone='#eee9db',steel='#979e9e'
+ box(x,base+.15,z,2*r,.3,2*r,red,'stone')
+ box(x,top-.035,z,2*r,.07,2*r,stone,'stone')
+ stair(x,z,2*r,2*r,labCourt.rise+.36,labCourt.rise+.36)
+ mark(x,z,2*r,2*r,'#a25b47',4)
+ mark(x,z,2*r-.23,2*r-.23,'#f9efdd',4.1)
+ for(const s of [-1,1]){
+  box(x,top+.004,z+s*(r-.05),2*r,.014,.1,red,'stone')
+  box(x+s*(r-.05),top+.004,z,.1,.014,2*r-.2,red,'stone')
+  for(const k of [-1,1]){
+   const u=x+k*1.46,v=z+s*1.46
+   cyl(u,top+.256,v,.033,.512,red,'metal')
+   cyl(u,top+.526,v,.045,.036,steel,'metal')
+   block(u,v,.083,.083,top+.55)
+  }
+  block(x,z+s*(r-.05),2*r,.1,top)
+ }
+ for(const t of [-.49,.49]){
+  for(const s of [-1,1])cyl(x+t,top+.227,z+s*1.46,.021,.454,red,'metal')
+  cyl(x-1.46,top+.227,z+t,.021,.454,red,'metal')
+ }
+ block(x-r+.05,z,.1,2*r,top)
+ for(let j=0;j<2;j++){
+  const u=x+r+.17+.34*j,h=(2-j)*.12
+  box(u,base+h/2,z,.34,h,3.12,stone,'stone')
+  box(u+.164,base+h-.026,z,.016,.046,3.12,'#b3a598','stone')
+  stair(u,z,.34,3.12,labCourt.rise+h,labCourt.rise+h)
+ }
+ cyl(x,top+.06,z,.145,.12,steel,'metal')
+ cyl(x,top+3.73,z,.062,7.46,'#c3caca','metal',.034,12)
+ cyl(x,top+7.49,z,.05,.08,'#bb9b5b','metal')
+ block(x,z,.21,.21,top+7.5)
+}
 export function labAprons(){
  W.part='第一实验楼南侧 · 灰白条砖'
  labPlatform()
  courtFrames()
+ smallFlag()
  footpath()
  for(const [sections,key,paint,y]of [
   [[labCourt.outline],'labStone','#d2cfc9',pavement+labCourt.rise],

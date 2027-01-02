@@ -5,6 +5,8 @@ run(async({page,call,shot})=>{
   const {buildings,w,route3}=art.session()
   const b=buildings.find(k=>k.id==='ying'),rooms=b.levels[0].rooms.filter(r=>r.kind==='R')
   if(rooms.length!==6)throw Error('C101 六个开间')
+  const heights=w.batches['box:wood'].filter(([,s])=>Math.abs(s[0]-.825)<.001&&Math.abs(s[2]-5.18)<.001).map(([p])=>p[1]-b.y(0))
+  if(!heights.some(h=>Math.abs(h-1.007)<.005)||!heights.some(h=>Math.abs(h-2.687)<.005))throw Error('阅览室中间矮柜与两侧高架高度')
   const walk=path=>{
    art.view(...path[0].slice(0,2),0)
    const {moveBy,foot}=art.session()

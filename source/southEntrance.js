@@ -116,6 +116,25 @@ export function southGate(){
   pad(0,-9.46,24.429,9.4,.131,'#938d83','paving')
   pad(0,-3.37,4.83,8.21,.139,'#978d7d','paving')
   for(const z of [.36,-6.74])pad(0,z,3.48,.34,.153,'#c3b4a2','stone')
+  // 校门禁停线与建桂街平行，门洞正前方留出无桩通路。
+  const gold='#d3ab54',width=21.6,depth=3.98
+  at(0,9.58,0,()=>{
+   for(const s of [-1,1]){
+    box(0,.098,s*depth/2,width,.014,.085,gold,'line')
+    box(s*width/2,.098,0,.085,.014,depth,gold,'line')
+    for(let j=-11;j<=11;j++){
+     const a=Math.max(-depth/2,-width/2-j),b=Math.min(depth/2,width/2-j)
+     if(b<=a)continue
+     box(j+(a+b)/2,.099,(a+b)*s/2,(b-a)*Math.SQRT2,.012,.064,gold,'line',-s*PI/4)
+    }
+   }
+  })
+  for(const s of [-1,1])for(let j=0;j<6;j++){
+   const x=s*(2.93+j*1.55)
+   cyl(x,.47,6.81,.099,.69,'#616564','metal')
+   for(const y of [.473,.69])cyl(x,y,6.81,.104,.068,'#e8c471','metal')
+   block(x,6.81,.215,.215,.84)
+  }
   tiledHall()
   for(let s of [-1,1]){
    wall(s*2.917,-3.06,2.385,6.859,6.41,c,'block')

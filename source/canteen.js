@@ -9,22 +9,23 @@ import {cooling} from './details.js'
 import {repeat} from './interior.js'
 const ivory='#faf8f3',green='#a9c752',light='#c8d986',dark='#41474b',iron='#7e8384',timber='#c9a889'
 function table(x,z,crosswise=false){
- let w=2.6,h=.796
+ // 3564、3565 按每侧四座和桌下方管的比例估算，凳面约 45 cm，桌面约 76 cm。
+ const w=2.6,h=.737
  repeat(crosswise?'食堂餐桌横列':'食堂餐桌',x,.153,z,()=>{
-  box(0,h,.019,w,.058,.716,'#bdb9a5','metal')
+  box(0,h,.019,w,.043,.716,'#bdb9a5','metal')
   box(0,h-.055,.019,w-.145,.092,.619,iron,'metal')
-  box(0,h+.032,0,.236,.008,.11,'#b74031')
-  for(let j=-1;j<=1;j++)box(j*.057,h+.037,0,.035,.005,.052,'#fcdfbf')
+  box(0,h+.025,0,.236,.008,.11,'#b74031')
+  for(let j=-1;j<=1;j++)box(j*.057,h+.031,0,.035,.005,.052,'#fcdfbf')
   for(let m of [-1,1]){
-   box(m*1.082,.392,0,.108,.755,.132,dark,'metal')
+   box(m*1.082,.367,0,.094,.718,.112,dark,'metal')
    box(m*1.082,.074,0,.083,.073,1.465,iron,'metal')
    box(0,.225,m*.687,2.249,.081,.065,dark,'metal')
    box(m*1.082,.172,m*.352,.071,.263,.769,dark)
    for(let i=0;i<4;i++){
     let u=(i-1.5)*.637
-    cyl(u,.353,m*.687,.031,.239,iron,'metal',.031,6)
-    cyl(u,.462,m*.687,.182,.054,'#247db9','flat',.193,16)
-    cyl(u,.499,m*.687,.194,.035,'#268dcb','flat',.179,16)
+    cyl(u,.337,m*.687,.031,.193,iron,'metal',.031,6)
+    cyl(u,.425,m*.687,.157,.027,'#216ca8','flat',.164,16)
+    cyl(u,.447,m*.687,.166,.022,'#2c8bc7','flat',.156,16)
    }
   }
  })

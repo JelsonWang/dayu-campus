@@ -1,6 +1,6 @@
 import {oldBlocks} from '../decks.js'
 import {flagCourt,sportsFlag,trackSite,campuses} from '../data.js'
-import {oldHalls,pavilion,brickHouse} from '../dimensions.js'
+import {oldHalls,pavilion,brickHouse,labCourt} from '../dimensions.js'
 import meters from './measurements.json'
 const ids=['A','B','C','D']
 const front=[
@@ -13,10 +13,10 @@ const rows=[
  ['E','lab2','第二实验楼','lab','双梯间有竖排圆窗。两梯之间每层四扇门，两侧分间据航拍推测。'],
  ['F','library','图书馆','southcourt','正面朝向南门。面朝馆门时，水池在左侧，小红亭在右侧，背面隔着主干道是丽泽楼。'],
  ['H西','lab1w','第一实验楼西段','physics','三层。首层食堂已打通，铁栅外廊西端通向楼间小路。','H'],
- ['H东','lab1e','第一实验楼东段','physics','四层，首层东端是打印室，楼上大教室向西开门，门旁是办公室。','H'],
+ ['H东','lab1e','第一实验楼东段','physics','四层，首层东端是打印室，楼上大教室向西开门，课桌朝西，门旁是办公室。广场小旗台在雨棚东侧。','H'],
  ['G','general','综合楼','faculty','中央有蓝顶和斜撑，层高取主楼，屋顶构架另计。'],
  ['J','dining','食堂','riversky','按临河航拍可见的五层体量绘制。首层保留打饭窗口和桌椅。','J','canteen'],
- ['K','dormK','宿舍中排','northrow','与东侧短楼平齐，位于沿河长楼和南侧宿舍之间。','K','dorm1'],
+ ['K','dormK','宿舍中排','northrow','与东侧短楼平齐，中部有斜遮阳板。位于沿河长楼和南侧宿舍之间。','K','dorm1'],
  ['L','dormL','宿舍南排','dorms','靠教学楼，外廊中央有浅色遮阳板。东端钢梯和院墙位置按实拍推演。','L','dorm2'],
  ['M','dormM','宿舍沿河排','northrow','高德和 Google 卫星图均能看到河侧长楼，与考点图的北排对应。北立面航拍可见五层，建成年代待核。','M',null],
  ['N','dormN','宿舍东段','riversky','位于中排以东，靠近食堂。与中排是否有室内联系还待确认。','N','dorm3']
@@ -32,4 +32,4 @@ export function buildings(){
  }
  return data.sort((a,b)=>a.key[0].localeCompare(b.key[0]))
 }
-export const reference={flagCourt,sportsFlag,pavilion,brickHouse,trackSite,angle:campuses.old.angle}
+export const reference={labFlag:labCourt.flag,flagCourt,sportsFlag,pavilion,brickHouse,trackSite,angle:campuses.old.angle}

@@ -504,8 +504,18 @@ function dormFireEscape(H,n){
  }
 }
 // 两期影像的屋顶不同，河侧这一排有浅色女儿墙、东端横向凸起和两组屋面设备。
-function riversideRoof(w,d,h){
+function riversideRoof(w,d,h,H){
  const side=w/2-8.5
+ // 0971、0972。屋顶凸出段下方可见一列深色竖窗，避开西边的中轴门洞。
+ const front=d/2+.62
+ box(side,(h+1.33)/2,front-.35,2.82,h+1.33,.8,'#424d52','metal')
+ block(side,front-.35,2.82,.8,h+1.33)
+ for(let j=0;j<5;j++){
+  box(side,j*H+H/2,front+.084,2.61,H-.17,.091,'#64787c','glass')
+  for(const dz of [.05,H*.61])box(side,j*H+dz,front+.147,2.68,.06,.077,'#c1c4bf','metal')
+ }
+ for(let j=-2;j<=2;j++)box(side+j*.669,(h+1.33)/2,front+.156,.063,h+1.33,.082,'#d6d6ce','metal')
+ box(side,h+1.615,front-.298,2.97,.152,1.01,'#a6a59d','stone')
  box(side,h+.909,0,2.69,1.36,d-.54,'#dfded6','cream')
  box(side,h+1.612,0,2.97,.157,d-.32,'#a6a59d','stone')
  box(-w/2+3.52,h+.831,-d/2+1.74,6.45,1.148,2.89,'#dedacf','cream')
@@ -843,9 +853,11 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
     if(j){
      box(u,y+.55,d/2-.062,w/k,.972,.168,col,'cream')
      box(u,y+1.034,d/2-.062,w/k,.094,.232,'#b7afaa','stone')
-     if(southern&&Math.abs(u)<w*.305)dormShade(u,y,d/2,w/k,u+w/k>=w*.305)
-     if(!southern&&i%2===0)cooling(u+.58,y+.568,d/2+.251,0)
-     if(!southern&&i%3===j%3){
+     const shade=southern?6:name==='dormK'?4:0
+     const screened=Math.abs(i-(k-1)/2)<shade/2
+     if(screened)dormShade(u,y,d/2,w/k,i===(k+shade)/2-1)
+     if(!southern&&!screened&&i%2===0)cooling(u+.58,y+.568,d/2+.251,0)
+     if(!southern&&!screened&&!riverside&&i%3===j%3){
       box(u,y+H-.605,d/2-.619,w/k-.16,.036,.047,iron,'metal')
       for(let m of [-1,0,1]){
        let tint=['#343c52','#f0ecde','#6289ac','#a1828d'][(j+1+m+i)%4]
@@ -868,7 +880,14 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
   if(!riverside){
    // 宿舍平顶的接缝、分隔矮墙和东段门前灰色小挑檐。
    for(let u=3.6;u<w-.5;u+=3.6)box(u-w/2,h+.345,0,.049,.034,d-.28,'#57534e','stone')
-   if(aligned)box(axis,h+.572,0,.198,.49,d-.21,parapet,'stone')
+   if(aligned){
+    // 屋面缝落在中部。南面遮阳板上方有短墙和间隔窄肋。
+    box(0,h+.572,0,.198,.49,d-.21,parapet,'stone')
+    const span=w/(southern?2.1:2.45)
+    for(let i=-3;i<=3;i++)box(i*span/6,h+.968,d/2+.09,.132,1.13,.43,'#898d8b','stone')
+    box(0,h+1.221,d/2,span,.534,.196,'#d3d0c9','cream')
+    box(0,h+.384,-1.59,.74,.129,.78,'#b8b9b3','metal')
+   }
    else{
     box(0,2.84,d/2+.65,5.19,.178,1.89,'#888882','stone')
     for(const s of [-1,1])beam([s*2.18,2.78,d/2+1.43],[s*2.18,3.23,d/2-.1],.044,iron,'metal')
@@ -879,6 +898,14 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
    box(j*w/2,h+.618,0,.286,.738,d,parapet,'block')
    box(0,h+.982,j*d/2,w+.241,.055,.278,'#928e87')
   }
-  if(riverside)riversideRoof(w,d,h)
+  if(name==='dormK'||name==='dormL'){
+   // 0973、0974 两处门檐的位置按中轴对齐。柱子退到拱门两边。
+   box(axis,2.975,d/2+.65,4.52,.206,1.69,'#85857d','stone')
+   for(const k of [-1,1]){
+    box(axis+k*2.11,1.47,d/2+1.19,.218,2.96,.218,white,'cream')
+    block(axis+k*2.11,d/2+1.19,.218,.218,2.95)
+   }
+  }
+  if(riverside)riversideRoof(w,d,h,H)
  })
 }

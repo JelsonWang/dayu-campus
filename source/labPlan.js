@@ -55,8 +55,9 @@ export function labIIWing(base){
 }
 export function labPose(b,f,r,atDoor=false){
  const {endRoom,doors,x,cz:z,ref,label}=r
- const vx=atDoor?(endRoom?r.l-1.16:doors[0]):r.l+1.1,vz=atDoor?b.hall:z
- const tx=atDoor&&!endRoom?vx:r.r-.34,tz=atDoor?endRoom?vz:b.front-1:z
+ const west=!atDoor&&endRoom&&label==='大教室'
+ const vx=west?r.r-1.01:atDoor?(endRoom?r.l-1.16:doors[0]):r.l+1.1,vz=west?z-.465:atDoor?b.hall:z
+ const tx=west?r.l+.2:atDoor&&!endRoom?vx:r.r-.34,tz=west?vz:atDoor?endRoom?vz:b.front-1:z
  return {id:'slot_'+b.id+'_'+f+'_'+r.index,name:b.name+' · '+ref+' '+label+(atDoor?'门口':''),rank:4,
   x,z,h:b.y(f)+2,vx,vz,tx,tz,fy:b.y(f),pitch:-.091,block:b.id,f,slot:r.index}
 }

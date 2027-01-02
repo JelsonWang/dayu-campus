@@ -61,6 +61,7 @@ export function survey({world,data,reference},canvas,choose){
   if(scale>1.85){
    const ft=reference.flagCourt
    note('升旗台',ft.x,ft.z+3,11)
+   if(scale>3.4)note('小升旗台',reference.labFlag[0],reference.labFlag[1]+2.8,10)
    if(scale>2.55)note('球场升旗台',reference.sportsFlag.x,reference.sportsFlag.z+3.6,11)
    note('金球',140,-11,11)
    note('古樟',-40,-34,11)

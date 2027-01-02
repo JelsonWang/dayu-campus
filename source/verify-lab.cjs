@@ -25,11 +25,25 @@ run(async({page,call,click,shot,wait})=>{
  assert(Math.abs(entry.x-82.75)<.01&&Math.abs(entry.z-28.62)<.01)
  assert(Math.abs(entry.level-.611)<.001)
  await shot('lab-doorway')
+ // 保留原有一实地点编号。检查桌面和窄屏俯瞰的点选、卡片、进入落点。
+ await call('fly',14,-45,.43,.77,414)
+ for(const [width,height] of [[390,844],[1024,670]]){
+  await page.setViewportSize({width,height})
+  await call('still')
+  await page.locator('.pin[data-id="lab1"]').waitFor({state:'visible',timeout:6000})
+ }
+ await page.locator('.pin[data-id="lab1"]').click()
+ assert.equal(await page.locator('#cardName').textContent(),'第一实验楼')
+ await click('go')
+ await page.waitForSelector('body.walking')
+ await wait(1200)
+ assert(Math.abs((await pose()).x-78.95)<.02)
+ console.log('PASS 高空俯瞰点选第一实验楼，进入前坪')
  await sidewalk(53.13,30,-Math.PI/2,()=>art.session().foot.x>55.4)
  await go('s',()=>art.session().foot.x<53.6)
  assert.equal((await pose()).level,0)
  await sidewalk(114,31,Math.PI/2,()=>art.session().foot.x<110.3)
- await sidewalk(90,53.3,0,()=>art.session().foot.z<47.2)
+ await sidewalk(90,61.1,0,()=>art.session().foot.z<57.6)
  console.log('PASS 从西、东、南三面直接跨上前坪，西侧台沿贴齐楼角')
  // 从主干道走进两侧铺砖之间的小路，中途不能踩上台基或被花坛卡住。
  await call('view',109.64,5.21,-Math.PI+Math.atan(3.21/27.75),-.24)

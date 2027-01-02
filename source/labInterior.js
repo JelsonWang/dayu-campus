@@ -1,7 +1,7 @@
 import {box,glassPanel,sign,cyl,at} from './world.js'
-import {PI} from './data.js'
+import {PI,rng} from './data.js'
 import {barrier} from './storey.js'
-import {lampRow,repeat} from './interior.js'
+import {desk as schoolDesk,lampRow,repeat} from './interior.js'
 import {cooling} from './details.js'
 
 const paint='#edece5',trim='#a5b4ae',frame='#667873',steel='#536861',oak='#bf9968',chalk='#2e5952'
@@ -144,8 +144,28 @@ function equipment(b,f,r){
    for(let j=-3;j<=3;j++)box(x+j*.77,y+1.096,z+1.88,.349,.12,.482,'#f7f4eb')
    barrier(b,f,x,z+1.89,6.06,.917)
   }else cabinet(end-.49,z+1.34)
+ }else if(r.endRoom&&label==='大教室'){
+  // 复用老校区原尺寸课桌和椅子。桌板 652 × 485 mm，椅子在东侧。
+  // 以桌板中心定位，碰撞从桌板西沿到椅脚东沿。四对纵列间留三条过道。
+  const mid=z-.465,seed=rng(205)
+  const columns=[-3.52,-2.844,-1.488,-.812,.812,1.488,2.844,3.52]
+  for(let i=0;i<10;i++)for(const [j,dz] of columns.entries()){
+   const u=l+2.36+i*(w-4.6)/9
+   group.push([u-x,mid+dz-z,()=>schoolDesk(0,0,false,seed,i+j,-1)])
+   barrier(b,f,u+.158,mid+dz,.802,.652)
+  }
+  // 长教室的板面按普通教室约 5.7 米取宽。两端离门扇与北墙留空。
+  box(l+.139,y+1.794,mid,.087,1.58,5.71,'#99856a','wood')
+  for(let i=0;i<4;i++){
+   box(l+.191,y+1.794,mid+(i-1.5)*1.391,.038,1.46,1.374,chalk)
+   if(i<3)box(l+.212,y+1.794,mid+(i-1)*1.391,.044,1.47,.023,'#ae9b78','metal')
+  }
+  box(l+.243,y+1.041,mid,.157,.046,5.72,'#bebcb2','metal')
+  box(l+1.14,y+.461,mid,.657,.922,1.75,'#ad8c67','wood')
+  box(l+1.14,y+.952,mid,.731,.06,1.85,'#715d49','wood')
+  barrier(b,f,l+1.14,mid,.74,1.86)
  }else{
-  // 教室纵轴东西向，黑板暂取东墙。南侧门线和中央过道不放课桌。
+  // 其余实验室保留双人实验台和东墙黑板。
   const rows=Math.max(2,Math.floor((w-3.6)/1.62))
   for(let j=0;j<rows;j++)for(const k of [-1,1]){
    const u=l+2.31+(w-5.02)*j/(rows-1)

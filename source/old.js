@@ -97,8 +97,8 @@ export function oldSite(){
  street(diningRoad.slice(0,2),5.74,.121,true)
  street(diningRoad.slice(1),5.74,.121,true,true)
  strip([[-4,-54.586],[11,-53.976]],.1,.134,'#faf6e2','line')
- street([[-71.6,61.4],[-38,61.4],[-34,51],[41,51],[48,61.8],[123,44]],5.42,.082,true)
- street([[138.75,.4],[142,12],[142,39],[116,47]],5.08,.083)
+ street([[-71.6,61.4],[-38,61.4],[-34,51],[41,51],[48.5,63.5],[52.5,70.43],[58.8,69.57],[87.49,63.28],[116.9,58.33],[127.8,58.1],[136.1,54.8],[142,39]],5.42,.082,true)
+ street([[138.75,.4],[142,12],[142,39]],5.08,.083)
  // 楼后只留一条推车小路，沿两栋教学楼的后墙错开。
  const rearPath=[[-4,-21.53],[78.8,-21.53],[81,-20.28],[112.8,-20.28],[125,-20.28]]
  strip(rearPath,2.04,.118,'#b4b3ad','concrete')
@@ -230,7 +230,11 @@ export function oldSite(){
  campusWall(oldWalls.west.slice(0,3))
  campusWall(oldWalls.west.slice(2,split+1),'plaster')
  campusWall(trackWest,'track')
- campusWall(oldWalls.south.slice(eastReturn.length-1))
+ // 车棚背后是连续的墙。往东过蓝色棚头后，广场树带与街道间换成浅色压顶墙。
+ const southern=oldWalls.south.slice(eastReturn.length-1)
+ const shelterEnd=southern.findIndex(([x])=>x===58.8)
+ campusWall(southern.slice(0,shelterEnd+1),'plaster')
+ campusWall(southern.slice(shelterEnd))
  labGarden()
  avenueDetails()
  canopyGroups()

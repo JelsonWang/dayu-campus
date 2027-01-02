@@ -30,7 +30,7 @@ export const reviewShots=[
  {id:'compfront',name:'综合教学楼 · 正门',source:'综合教学楼和停车场全景',link:dayuPanorama,walk:[26.45,61.8,0,.331,61]},
  {id:'labentry',name:'第一实验楼 · 双门',source:'第一实验楼全景',link:dayuPanorama,walk:[82.21,36.08,0,.244,66]},
  {id:'readfront',name:'阅览室 · 门前',source:'阅览室入口全景',link:dayuPanorama,walk:[41.68,1.95,.063,.163,62]},
- {id:'southbars',name:'南墙 · 榕树下的健身器材',source:'校友卫星图标注 · 排列推演',walk:[97.2,55.3,-2.03,.02,79]},
+ {id:'southbars',name:'第一实验楼 · 广场健身区',source:'校友指认与航拍 · 排列推演',walk:[81.5,50.38,-1.756,-.073,79]},
  {id:'baywall',name:'东门 · 青瓦墙西端',source:'校友指认与东门全景',walk:[146.38,-2.84,-2.03,.125,77]},
  {id:'wcdoors',name:'萤竹楼 · 东端卫生间',source:'校友指认 · 一楼均为女厕，楼上女厕靠外侧，隔间布局推演',walk:[74.3,-9.16,.01,-.082,86],portrait:[71.82,-9.04,0,-.05,78]},
  {id:'liright',name:'丽泽楼 · 穿堂东梯',source:'校友指认',walk:[schoolAxis+5.18,-11.55,-2.16,.164,80]},

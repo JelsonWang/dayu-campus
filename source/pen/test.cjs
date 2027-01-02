@@ -13,7 +13,14 @@ const {outputFiles}=require('esbuild').buildSync({bundle:true,platform:'node',fo
   const w=use(campuses[site]);groundBase(campuses[site]);(site==='old'?oldSite:newSite)()
   const boards=w.writing.filter(b=>!b.water)
   assert.equal(w.writing.length-boards.length,site==='old'?6:0)
-  if(site==='old')assert.equal(boards.length,83)
+  if(site==='old'){
+   assert.equal(boards.length,83)
+   // 萤竹楼的推拉板打开后，旧笔迹仍跨两侧绿板和中央屏使用同一个坐标系。
+   const screen=boards.find(b=>b.key==='old/ying/403/front')
+   assert(screen&&screen.side===0&&screen.width===5.545&&screen.height===1.591)
+   assert.equal(screen.prints.length,2)
+   for(const {s,x} of screen.prints)assert((Math.abs(x*screen.width+s.w/2-screen.width/2)+s.w/2)<1.065)
+  }
   else{
    const rooms=w.buildings.flatMap(b=>b.levels.flatMap(l=>l.rooms.filter(r=>r.open&&r.kind==='C').map(r=>({b,l,r}))))
    assert.equal(rooms.length,6*5*3)
@@ -231,6 +238,17 @@ fs.mkdirSync('test-images',{recursive:true})
   assert(await a.desk.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   await a.close()
   await phone.close()
+  const classroom=await setup(),yp=await classroom.newPage(),yc=controls(yp)
+  const target='old/ying/4/3',surface='old/ying/403/front'
+  assert.equal(await visit(yp,target,'screen'),surface)
+  const before=await yc.signature()
+  await yc.tool('draw');await yc.line(.04,.55,.96,.55);await yc.stored()
+  const after=await yc.signature()
+  assert(after[1]>before[1]);await yc.close();await yc.snap('ying-screen')
+  assert.equal(await visit(yp,target,'screen2'),surface)
+  assert.deepEqual(await yc.signature(),after)
+  await classroom.close()
+  console.log('PASS 萤竹楼中央屏和两侧推拉绿板共用整面，重开保留跨屏笔迹')
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[])
   console.log('PASS 新设备导入和触屏粉笔，全程无网络写入')
  }finally{await browser.close()}

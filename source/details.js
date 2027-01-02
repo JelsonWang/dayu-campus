@@ -130,38 +130,37 @@ export function liDetails(b){
  box(x,3.581,b.N-.183,.182,.144,.317,white)
  box(x,3.579,b.N-.349,.137,.085,.029,iron)
 }
+// 0141、0142、0959：萤竹西山墙只有一列格窗，首层为蓝边宣传栏。
 function westWall(b){
- const x=b.left,z=b.F,N=b.N,F=b.front
- let alabaster='#f0efea',dark='#5e666a',glaze='#97b0b7',metal='#828c90'
- const h=b.y(b.n)-b.y(0)
- box(x-.13,b.y(0)+h/2,(N+F)/2,.049,h,F-N,alabaster,'cream')
- box(x-.165,.721,(N+F)/2,.061,1.097,F-N,'#696968')
- cyl(x-.266,h*.5,N+.135,.073,h+.297,'#bdbdb2','metal',.074,9)
- for(let f=0;f<b.n;f++){
-  let y=b.y(f)
-  for(let [p,wide,t,mid,n,k] of [[F-2.229,3.127,.55,2.453,4,1],[N+2.013,1.14,1.713,1.839,4,6]]){
-   at(x-.187,p,-PI/2,()=>{
-    box(0,y+mid,.034,wide+.149,t+.145,.073,dark)
-    box(0,y+mid,.082,wide,t,.033,k>1?'#abc3bf':glaze,k>1?'flat':'glass')
-    for(let i=0;i<=n;i++)box(-wide*.5+i*wide/n,y+mid,.105,.032,t,.036,k>1?'#dedfdb':metal)
-    for(let i=0;i<=k;i++)box(0,y+mid-t*.5+i*t/k,.104,wide,.034,.033,k>1?'#e5ebe8':metal)
-    box(0,y+mid-t/2-.104,.048,wide+.297,.087,.342,'#cfcec6','stone')
-   })
-  }
-  box(x-.161,y-.079,(N+F)/2,.067,.126,F-N,'#dbdcd5')
-  box(x-.151,y+.646,F-.058,.099,1.286,.192,'#b9b9b4')
-  if(!f)continue
-  box(x-.22,y-.097,b.hall,.721,.201,z-F+.461,alabaster,'cream')
-  box(x-.041,y+1.083,b.hall,.361,.091,z-F+.216,'#cbcbc5')
-  if(f===b.n-1){
-   for(let i=0;i<4;i++)box(x-.051,y+2.393,F+.34+.596*i,.464,2.761,.106,alabaster,'cream')
-  }
+ const x=b.left,N=b.N,F=b.F,mid=(N+F)/2,h=b.y(b.n)-b.y(0)
+ const paint='#e8e8e3',metal='#a5aaa8'
+ box(x-.146,b.y(0)+h/2,mid,.054,h,F-N,paint,'cream')
+ box(x-.181,.686,mid,.052,1.109,F-N,'#727573','stone')
+ cyl(x-.258,h*.5,N+.174,.067,h+.311,'#bcbdb6','metal',.069,9)
+ for(let f=1;f<b.n;f++){
+  const y=b.y(f)+1.84
+  at(x-.18,mid+.47,-PI/2,()=>{
+   box(0,y,.046,1.322,1.853,.082,'#92938f')
+   box(0,y,.098,1.187,1.73,.049,'#42494b','glass')
+   for(let j=-3;j<=3;j++)box(j*.19,y,.147,.027,1.716,.029,metal,'metal')
+   for(const d of [-.813,-.17,.475,.813])box(0,y+d,.15,1.182,.044,.038,metal,'metal')
+   box(0,y-.967,.069,1.45,.089,.357,'#c5c4bb','stone')
+  })
  }
- for(let v of [N,F,z]){
-  box(x,b.y(0)+h/2,v,.461,h,.397,alabaster,'cream')
-  box(x,.706,v,.493,1.12,.412,'#62645f')
- }
- box(x-.154,b.y(b.n)+.148,b.z,.478,.445,b.d+.426,'#f5f3eb','cream')
+ // 只按可辨认的版面复原边框、图块及分栏，不臆造板报标题或个人信息。
+ at(x-.2,mid,-PI/2,()=>{
+  box(0,2.137,.05,7.18,1.973,.148,'#675d54','metal')
+  box(0,2.137,.132,6.982,1.847,.033,'#32839c')
+  box(0,2.097,.155,6.866,1.614,.026,'#e1ece9')
+  for(let j=-2;j<=2;j++){
+   const u=j*1.345
+   box(u,2.596,.179,1.07,.083,.017,'#65969b')
+   for(let i=-1;i<=1;i++)box(u+i*.372,2.298,.177,.338,.319,.016,i===j?'#829b83':'#66838b')
+   for(let i=0;i<4;i++)box(u,1.986-.106*i,.175,i===3?.809:1.101,.038,.014,'#849393')
+  }
+  box(0,1.427,.181,6.625,.13,.018,'#809c83')
+ })
+ box(x-.113,b.y(b.n)+.148,mid,.478,.445,F-N+.426,'#f5f3eb','cream')
 }
 export function yingDetail(b){
  westWall(b)
