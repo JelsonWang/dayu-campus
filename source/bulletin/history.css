@@ -51,3 +51,23 @@ dialog.dyLightbox[open]{box-sizing:border-box;display:flex;flex-direction:column
  .dyPhotos .dyEnlarge img{max-height:70mm}
  .dyLightbox[open]{display:none!important}
 }
+
+/* 校门口的纪念册。文字和相纸跟随同一条阅读线，窄屏保留照片上的校名落款。 */
+.dyAlbum{clear:both;margin:18px auto 0;max-width:704px;padding-bottom:6px;--book:#13524a;--stamp-ink:#9a392a}
+.dyByline{display:flex;align-items:center;gap:12px;font:650 13px/1.6 system-ui,sans-serif;color:var(--stamp-ink);letter-spacing:.13em;text-align:center}
+.dyByline:before,.dyByline:after{content:"";flex:1;border-top:3px double #b5906e}
+.dyAlbum p,.nbRecords .dyAlbum p{color:#2e453e;line-height:1.9;margin:12px auto 0;max-width:38em;text-align:left}
+.dyAlbum .dyByline+p,.nbRecords .dyAlbum .dyByline+p{margin:13px auto 18px;color:var(--book);text-align:center;font:700 clamp(20px,2.1vw,26px)/1.55 STSong,"Songti SC",SimSun,serif;text-wrap:balance}
+.dyAlbum .dyPhotos{margin:16px auto 26px;justify-content:center}
+.dyAlbum .dyPhotos figure:only-child,.dyAlbum .dyTimes+.dyPhotos figure{max-width:min(100%,calc(460px * var(--ratio)));margin-inline:auto}
+.dyAlbum .dyEnlarge,.nbBody .dyAlbum .dyEnlarge{background:#fff;border-radius:2px;box-shadow:0 2px 4px #31261619,0 7px 14px #40301c0c,0 0 0 1px #52381914}
+.dyAlbum .dyEnlarge img,.nbBody .dyAlbum .dyEnlarge img{max-height:none}
+.dyAlbum .dyPhotos figcaption,.nbBody .dyAlbum .dyPhotos figcaption{font-size:14px;line-height:1.65;text-align:center;color:#70553b;padding:10px 4px 0;text-wrap:balance}
+.dyAlbum .dyTimes{display:flex;gap:5px;align-items:center;justify-content:center;margin:16px auto 0;color:#655336;font-size:14px}
+.dyTimes span{margin-right:7px}
+.dyTimes button,.nbBody .dyTimes button{font:600 15px/1.5 system-ui,sans-serif;cursor:pointer;background:transparent;color:var(--book);min-width:68px;min-height:40px;margin:0;border:1px solid #bfcac0;padding:6px 12px;box-shadow:none;border-radius:22px}
+.dyTimes button[aria-pressed=true]{background:var(--book);border-color:var(--book);color:white}
+.dyTimes button:focus-visible{outline:3px solid #b47742;outline-offset:2px}
+@media screen{.dyAlbum .dyPhotos .dyUnshown{display:none}}
+@media print{.dyAlbum .dyTimes{display:none}.dyAlbum .dyPhotos img{max-height:83mm}.dyByline{break-after:avoid}}
+@media(forced-colors:active){.dyTimes button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-4px}}

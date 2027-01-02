@@ -117,6 +117,7 @@ module.exports=async function({open,wait,visible,put,verify,press,code,shot,err,
   await a.click('#inkTap');await sheet(a).waitFor()
   await enter(b);await together(b);await sheet(b).waitFor()
   assert.equal(await sheet(b).getAttribute('data-surface'),'old/library/stone/3')
+  assert.equal(await sheet(b).locator('.writingTabs button').count(),6)
   const dry=await mark(b)
   async function wet(p,y){
    const r=await sheet(p).locator('.writingWork').boundingBox()
@@ -133,7 +134,7 @@ module.exports=async function({open,wait,visible,put,verify,press,code,shot,err,
   await press(b,'Quit');await b.waitForSelector('#inkShelf[open] [data-files=json]')
   const saved=b.waitForEvent('download');await b.click('[data-files=json]')
   assert.doesNotMatch(fs.readFileSync(await (await saved).path(),'utf8'),/library|water|stone/)
-  console.log('PASS six shared stones, wet marks and private archive without water')
+  console.log('PASS six west-wall stones, shared wet marks and private archive without water')
   console.log('PASS simultaneous drawing, own undo, two private notebooks, exit and merge, reload, consent to share')
  }else{
   await require('./test-pass.cjs')({open,wait,visible,put,press,code,shot,enter,join,a,b})

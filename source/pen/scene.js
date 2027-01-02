@@ -40,7 +40,8 @@ export function studioScene(w,viewer,book){
  const planes=w.writing.map(b=>({...b,s:Math.sin(b.a),c:Math.cos(b.a)}))
  const byKey=new Map(planes.map(p=>[p.key,p]))
  const drawn=new Map()
- const stone=planes.filter(p=>p.water)
+ // 每次只显示这一段长台的石板。转角接入北窗，西梯的两块另起一排。
+ const stone=planes.filter(p=>p.water).sort((a,b)=>a.number-b.number)
  // 楼里多达 360 个板面，走出这一小片区域时才重新筛选。
  let centerX=Infinity,centerZ=Infinity,near=[]
  function around({x,z}){
@@ -81,7 +82,10 @@ export function studioScene(w,viewer,book){
   return best
  }
  function siblings(b){
-  if(b.water)return stone
+  if(b.water){
+   const start=Math.floor((b.number-1)/6)*6
+   return stone.slice(start,start+6)
+  }
   if(!b.side)return []
   return ['left','right'].map(side=>byKey.get(b.key.replace(/[^/]+$/,side)))
  }

@@ -169,7 +169,11 @@ export function editor(book,leave,files){
   dialog.dataset.kind=board.water?'water':'chalk'
   dialog.dataset.surface=board.key
   $('#boardName').textContent=board.name
-  $('.writingTop small').textContent=board.water?'老校区　水写台　·　每块约 1.90 × 0.76 米':(board.key.startsWith('old/')?'老校区':'新校区')+'　讲台黑板'
+  const info=$('.writingTop small')
+  if(board.water){
+   const {section,span,depth}=board.slab
+   info.textContent='水写台 · '+section+'　约 '+span.toFixed(2)+' × '+depth.toFixed(2)+' 米'
+  }else info.textContent=(board.key.startsWith('old/')?'老校区':'新校区')+'　讲台黑板'
   for(const b of all('[data-tool]')){
    b.hidden=board.water&&b.dataset.tool!=='draw'||guest&&b.dataset.tool==='rub'
    if(b.dataset.tool==='draw')b.textContent=board.water?'毛笔蘸水':'粉笔'

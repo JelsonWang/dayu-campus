@@ -7,13 +7,33 @@ const {outputFiles}=require('esbuild').buildSync({bundle:true,platform:'node',fo
  import {campuses} from '../data.js';import {use} from '../world.js'
  import {groundBase} from '../landscape.js';import {oldSite} from '../old.js';import {newSite} from '../new.js'
  import {validPage,waterKey} from './store.js';import {wet} from './paint.js'
+ import {studioScene} from './scene.js'
+ import {PerspectiveCamera} from 'three'
  import assert from 'node:assert/strict'
  const keys=new Set()
  for(const site of ['old','new']){
   const w=use(campuses[site]);groundBase(campuses[site]);(site==='old'?oldSite:newSite)()
   const boards=w.writing.filter(b=>!b.water)
-  assert.equal(w.writing.length-boards.length,site==='old'?6:0)
-  if(site==='old')assert.equal(boards.length,83)
+  assert.equal(w.writing.length-boards.length,site==='old'?14:0)
+  for(const n of ['0','01','15','101'])assert(!validPage({key:'old/library/stone/'+n,ops:[]}))
+  if(site==='old'){
+   assert.equal(boards.length,83)
+   // 到每块石板正前方，比较快捷键与对准板心点按的结果，特别检查转角相邻的板。
+   const cam=new PerspectiveCamera(62,1,.1,12),scene=studioScene(w,{cam})
+   globalThis.innerWidth=globalThis.innerHeight=600
+   for(const {p,key,a,number} of w.writing.filter(s=>s.water)){
+    const x=p[0]+1.36*Math.sin(a),z=p[2]+1.36*Math.cos(a),foot={x,z,y:1.685,yaw:a}
+    cam.position.set(x,foot.y,z);cam.lookAt(...p);cam.updateMatrixWorld()
+    const board=scene.pick(foot)
+    assert.equal(board?.key,key)
+    assert.equal(board.slab.section,number<=6?'西墙':number===7?'西北角':number<=12?'北窗下':'西梯旁')
+    assert.equal(board.slab.span.toFixed(2),number<=6?'1.90':number===7?'1.99':number<=12?'1.90':'1.48')
+    assert.equal(scene.pick(foot,[300,300])?.key,key)
+    const tabs=scene.siblings(board)
+    assert.deepEqual(tabs.map(t=>t.number),number<=6?[1,2,3,4,5,6]:number<=12?[7,8,9,10,11,12]:[13,14])
+   }
+   console.log('PASS 水写台 14 块石板的快捷键、点按与分段切换')
+  }
   else{
    const rooms=w.buildings.flatMap(b=>b.levels.flatMap(l=>l.rooms.filter(r=>r.open&&r.kind==='C').map(r=>({b,l,r}))))
    assert.equal(rooms.length,6*5*3)
@@ -214,7 +234,7 @@ fs.mkdirSync('test-images',{recursive:true})
   assert.equal((await signature())[1],0)
   await close()
   assert(!await p.evaluate(()=>window.triedSending))
-  console.log('PASS 六块石板相互独立，每笔按落笔时间变浅并消失',levels)
+  console.log('PASS 西墙石板相互独立，每笔按落笔时间变浅并消失',levels)
   await ctx.close()
   const phone=await setup({viewport:{width:360,height:740},hasTouch:true,isMobile:true}),m=await phone.newPage(),a=controls(m)
   await visit(m,room,6)
@@ -229,6 +249,19 @@ fs.mkdirSync('test-images',{recursive:true})
   assert.notDeepEqual(await a.signature(),marked)
   await a.doIt('zoom');await a.snap('zoom-phone')
   assert(await a.desk.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  await a.close()
+  assert.equal(await visit(m,stone,7),'old/library/stone/3')
+  assert.match(await a.desk.locator('.writingTop small').textContent(),/西墙.*1\.90 × 0\.76 米/)
+  assert(await a.desk.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  const stoneBox=await a.board.boundingBox()
+  await m.touchscreen.tap(stoneBox.x+stoneBox.width*.47,stoneBox.y+stoneBox.height*.5)
+  const touched=await a.signature()
+  assert(touched[1]>0)
+  await a.tab(5)
+  assert.equal((await a.signature())[1],0)
+  await a.tab(2)
+  assert.deepEqual(await a.signature(),touched)
+  await a.snap('water-phone')
   await a.close()
   await phone.close()
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[])

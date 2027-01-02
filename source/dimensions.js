@@ -44,6 +44,8 @@ export const terrace={
 
 export const scienceII={x:-111.6,z:30.8,width:51,depth:14,H:4.025,floors:4}
 export const southCourt={x:schoolAxis,z:31.05,width:47,depth:15.4,H:3.83,floors:4}
+// 三拱门两边的梯间向北挑出，西梯旁多一段直墙。水写台与这段墙共用同一组转角。
+export const libraryStairs={axis:8.53,run:2.22,half:2.526,west:13.26,westRun:3.72}
 export const pavilion={x:-24.15,z:49.6,width:6.36,depth:6.36,height:5.31}
 // 校友在卫星图上圈出的体育场南侧屋顶，长宽和角度为估算值。
 export const brickHouse={x:-82.85,z:-142.55,width:10.4,depth:17.42,angle:-.115}

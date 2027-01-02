@@ -62,7 +62,17 @@
  #boardDesk .writingSize button{width:32px}
  #boardDesk small{display:none}
 }
-@media(max-height:490px) and (max-width:690px){#boardDesk .writingTabs{position:static}}
+@media(max-height:490px) and (max-width:690px){
+ #boardDesk .writingTabs{position:static}
+ #boardDesk[data-kind=water]{--water-tools:206px}
+}
+@media(max-width:440px){
+ #boardDesk[data-kind=water] .writingTabs{gap:3px;flex-wrap:nowrap}
+ #boardDesk[data-kind=water] .writingTabs button{flex:1 1 0;min-width:0;max-width:60px;padding-inline:1px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #boardDesk[data-kind=water]:not(.zoomBoard) .writingFrame{max-width:calc(var(--ratio)*max(120px,100dvh - var(--water-tools,162px)))}
+}
 
 #boardDesk .writingHands{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #boardDesk .writingHands span{position:absolute;max-width:44%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:hsl(var(--swatch),43%,30%);color:white;font:600 12px/1.6 system-ui;padding:1px 7px;transform:translate(var(--x),var(--y));border:1px solid #ffffffe3;box-shadow:0 1px 4px #15382b40;border-radius:10px}
