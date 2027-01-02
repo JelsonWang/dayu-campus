@@ -8,6 +8,20 @@ const inner=[[-79.2,-337.78],...oldWalls.river,...oldWalls.bank.slice(1,4),[114.
 const row=edgeOf(inner)
 export const riverDeck=inner.map((p,i)=>row(i,width/2))
 export const historicBank=[[140.38,-63.66],[147.37,-60.27],[156.42,-57.55],[165.55,-55.74],[183.67,-51.61],[198.84,-50.04],[205.5,-48.05],[215.34,-43.61],[225.82,-40.09],[247.87,-27.34],[263.26,-20.3],[270.72,-17.88],[282.34,-12.54],[290.47,-10.47],[291.13,-12.69]]
+// 0868、0878：球场侧是砖垛上方的绿色球网，河侧只有石垛。
+function fieldParapet(l,field){
+ const count=Math.ceil(l/1.59),pitch=l/count
+ for(let k=0;k<count;k++){
+  const x=pitch*(k+.5)-l/2
+  box(x,level+.81,0,pitch*.69,.57,.439,'#adaaa2','agedBrick')
+  box(x,level+1.109,0,pitch*.69+.056,.081,.49,'#c4beb0','stone')
+ }
+ if(!field)return
+ const col='#286454',bottom=level+1.14,top=bottom+1.96
+ face([[-l/2,bottom,0],[l/2,bottom,0],[l/2,top,0],[-l/2,top,0]],col,'cyclone',[[0,0],[2*l,0],[2*l,4],[0,4]])
+ for(const y of [bottom,top])box(0,y,0,l,.061,.068,col,'metal')
+ for(let j=0;j<count;j+=2)box(j*pitch-l/2,(bottom+top)/2,0,.082,top-bottom,.082,col,'metal')
+}
 export function riverWalls(){
  riversideWall()
  W.part='章水 · 沿河坝道与下坡口'
@@ -26,12 +40,13 @@ export function riverWalls(){
    const a=s?width-.24:.24
    band(s,s,-3.1,.1,masonry,'agedBrick')
    // 校侧贴老城墙，临水一边设连续压顶与石栏。坡道末端在车棚后方接地。
-   const top=s?.92:.19
+   const field=i>=2&&i<=4,top=field?.57:s?.92:.19
    band(s,s,.04,top,'#9f9b90','stone')
    band(a,a,.04,top,'#a6a398','stone')
    band(s,a,top,top,cap,'stone')
    seg(row(i-1,s),row(i,s),l=>{
-    block(0,0,l+.08,.35,level+top)
+    block(0,0,l+.08,.35,level+(field?(s?1.15:3.1):top))
+    if(field)return fieldParapet(l,!s)
     if(!s)return
     const n=Math.ceil(l/4.8)
     for(let j=0;j<n;j++){

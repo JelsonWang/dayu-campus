@@ -75,9 +75,15 @@ function windowBand(b,f,l,r,z,kind='rear'){
    face([[a,bottom,p],[a,top,p],[v,top,p],[v,bottom,p]],g?'#668991':'#79979d','veil')
    box((a+v)*.5,bottom-.059,z-.128,v-a+.132,.093,.135,'#c7c8c0')
    // 由食堂南窗看向萤竹楼。只沿教室后窗布置，楼梯和背门留空。
-   if(b.id==='ying'&&x<61){
+   if(b.id==='ying'||b.id==='mei'){
+    // 0129、0133 看向车棚：窗下外机分列，顶层稀疏，竖向落水管沿窗间墙布置。
+    if(i===0){
+     const u=x+inset*.54
+     cyl(u,y+h/2,z-.204,.052,h,'#aaada8','metal',.052,7)
+     cyl(u,y+.57,z-.204,.068,.08,'#838b89','metal',.068,7)
+    }
     box(x+inset*.45,y+h/2,z-.154,.238,h,.174,'#dbdad1','cream')
-    if(f>0&&!(i===1&&f%3===1))cooling((a+v)/2,y+.48,z-.325,PI)
+    if(f>0&&f<b.n-1&&i!==1)cooling((a+v)/2,y+.48,z-.325,PI)
     for(let j=1;j<12;j++)box(mix(a,v,j/12),y+(base+head)/2,z-.152,.025,head-base,.031,'#7b827f','metal')
     for(const dy of [.48,1.45])box((a+v)/2,bottom+dy,z-.152,v-a,.046,.048,'#767e78','metal')
    }
@@ -674,6 +680,18 @@ function cabinet(b,f){
  }
 }
 const ivoryText='#fff8e9'
+// 0224、0888 自北向南拍摄。检修间在楼顶偏东，金属顶上有数道锈纹。
+function serviceHatch(x,z,y){
+ at(x,z,0,()=>{
+  box(0,y+1.025,0,3.02,2.05,2.77,'#e6e4da','cream')
+  box(0,y+1.027,1.402,1.02,1.98,.065,'#72665a','metal')
+  for(const s of [-1,1]){
+   face([[-1.79,y+2.33,0],[1.79,y+2.33,0],[1.79,y+2.02,1.61*s],[-1.79,y+2.02,1.61*s]],'#bf805d','metal')
+   for(let j=-5;j<=5;j++)beam([j*.31,y+2.34,0],[j*.31,y+2.035,1.61*s],.046,j%3?'#dca986':'#e1d2b6','metal',5)
+   face([[s*1.51,y+2.05,-1.39],[s*1.51,y+2.33,0],[s*1.51,y+2.05,1.39]],'#ded9ce','cream')
+  }
+ })
+}
 function roof(b,f){
  const l=b.levels[f],left=l.left,right=l.right,z=b.z,H=b.y(f+1)
  const cover=(a,c,n,s,h,d,t,m)=>{
@@ -686,20 +704,27 @@ function roof(b,f){
  }
  cover(left-.458,right+.458,b.N-.542,b.F+.754,H,.299,b.modern?white:tile,'cream')
  cover(left+.121,right-.121,b.N+.083,b.F-.05,H+.036,.04,b.id==='guang'?'#707071':'#868782',b.modern?'stone':'tar')
+ if(b.id==='guang'||b.id==='mei'){
+  serviceHatch(right-(right-left)*.27,z,H)
+  for(let x=left+2.6;x<right-.25;x+=2.6)box(x,H+.055,z,.041,.031,b.d-.29,'#50504d','stone')
+ }
  for(let v of [b.N,b.F])box((left+right)/2,H+.156,v,right-left,.312,.172,edge)
  for(let u of [left,right])box(u,H+.156,z,.201,.314,b.d,edge)
  for(let s of b.stairs){
   if(s.x<left||s.x>right)continue
   if(b.id==='guang'){
-   // 俯拍中屋面较平，分隔带贴着屋面，没有高挑的楼梯塔。
+   // 梯间上方只有矮分隔带。
    box(s.x+s.w*.45,H+.181,z,.178,.355,b.d,'#5d615d','stone')
    for(let k of [-1,1])box(s.x+s.w*.45+k*.186,H+.091,z,.163,.073,b.d,'#555353','stone')
    continue
   }
   if(b.id==='li'){
-   box(s.x,H+.68,z+.3,s.w-.27,1.36,4.69,old,'cream')
-   box(s.x,H+1.348,z+.3,s.w+.19,.23,5.09,'#94584a')
-   box(s.x,H+1.486,z+.3,s.w+.357,.074,5.293,'#b25846')
+   // 0088：梯间从北墙延到南廊，暗色平顶外沿包有褪色红灰压顶。
+   const depth=b.d-1.15
+   box(s.x,H+.88,z+.34,s.w,1.76,depth,old,'cream')
+   box(s.x,H+1.788,z+.34,s.w+.19,.19,depth+.21,'#a78077','stone')
+   box(s.x,H+1.897,z+.34,s.w-.16,.046,depth-.21,'#666059','tar')
+   for(const side of [-1,1])box(s.x+side*s.w/2,H+1.986,z+.34,.163,.34,depth+.16,'#a18c83','stone')
    continue
   }
   if(b.id==='mei')continue

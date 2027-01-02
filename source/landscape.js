@@ -185,6 +185,20 @@ export function tree(x,z,h=8,style='regular',dy=0) {
   block(0,0,r*1.92,r*1.92,h*.55)
   shadow(0,0,c*3.1,c*2.8,.67,.16)
   shadow(0,0,r*7+1.2,r*7+1.2,.94,.17)
+  // 0864 院中樟树和 0930 南弯疏林只剩截短的主枝与零星新叶。
+  if(style==='pruned'){
+   for(let i=0;i<5;i++){
+    const a=i*TAU/5,dx=Math.cos(a)*h*.173,dz=Math.sin(a)*h*.173
+    const foot=[lean*.67,tr*.68,0],fork=[lean+dx*.76,tr+R(.04,.16)*h,dz*.76]
+    beam(foot,fork,r*.57,trunk,'bark',7,r*.39)
+    for(let j of [-1,1]){
+     const tip=[lean+dx-j*dz*.37,h*R(.73,.99),dz+j*dx*.37]
+     beam(fork,tip,r*.36,trunk,'bark',7,r*.18)
+     if(i%2===0||j>0)ell(...tip,h*.081,h*.062,h*.078,choose(['#759042','#618040']),'hedge','bush',a)
+    }
+   }
+   return
+  }
   let n=historic?12:broad?10:pop?5:7
   if(historic)for(let i=0;i<8;i++){
    let a=i*TAU/8

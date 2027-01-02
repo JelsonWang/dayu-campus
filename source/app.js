@@ -47,7 +47,7 @@ import {footballControls} from './football.js'
 import {paperControls} from './paperGame.js'
 import {canFly,flyBy,touchdown,flightCode} from './freeFlight.js'
 import {coverSearch} from './coverSearch.js'
-import {penaltyPose,stadiumField} from './penalty.js'
+import {penaltyPose,schoolField,stadiumField} from './penalty.js'
 import {letterDesk} from './community/desk.js'
 import {pickPrint} from './postcards/rack.js'
 import {mailboxes,approach as mailboxPose} from './community/letterboxes.js'
@@ -616,7 +616,7 @@ async function loadSite(id,opening=null,resume=null,ride=null){
    const code=block==='code'&&byCode(f)
    if(code&&code.building.site===id){tags=false;jump(arrive(w,code),false)}
    else if(block==='post')jump(mailboxPose(c.id,f),false)
-   else if(id==='old'&&opening==='track/penalty')jump({...points.get(block),...penaltyPose()},false)
+   else if(id==='old'&&block==='track'&&f==='penalty')jump({...points.get(block),...penaltyPose(schoolField,unit==='north'?-1:1)},false)
    else if(id==='new'&&block==='sports'&&f==='penalty')jump({...points.get(block),...penaltyPose(stadiumField,unit==='north'?-1:1)},false)
    else if(b?.lab&&f==='entry')jump({...points.get(block),vx:b.x+.57,vz:b.F+2.75,tx:b.x-.24,tz:b.T,pitch:-.042},false)
    else if(block==='view')positionShot(f,false)

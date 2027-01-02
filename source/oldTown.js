@@ -1,5 +1,6 @@
 import {W,at,box,cyl,ell,face,seg,strip,pad,shadow,arc} from './world.js'
-import {PI,rng} from './data.js'
+import {PI,rng,trackWest,bendPoint} from './data.js'
+import {edgeOf} from './historicWall.js'
 
 // 金球为配准点。道路转角、紧邻校墙的屋顶、城上路对面运动场按卫星图取近似位置。
 // 背街的进深、楼层和立面按航拍及校友照片估计，不标注具体住户或商铺。
@@ -118,8 +119,25 @@ export function cityBlocks(){
  W.part='球场西侧 · 老城街坊'
  lane([[-262,-210],[-227,-184],[-191,-181],[-141,-160]],4.4)
  lane([[-189,-181],[-207,-83],[-209,-42],[-194,-16],[-221,26]],3.53)
- lane([[-272,-208],[-187,-264],[-165,-244]],5.2)
- row([-169,-216],[-150,-179],12,true,2,4)
+ // 影像可见窄巷紧随校墙。贴墙的路缘、行车面、门前水泥地取同一折线的法向偏移。
+ const edge=edgeOf(trackWest)
+ const ribbon=(l,r,y,c,mat)=>{
+  for(let i=1;i<trackWest.length;i++){
+   const pts=[edge(i-1,l),edge(i,l),edge(i,r),edge(i-1,r)]
+   face(pts.map(([x,z])=>[x,y,z]),c,mat)
+  }
+ }
+ ribbon(0,.55,.068,'#bebcb3','stone')
+ ribbon(.55,4.42,.063,'#898a85','asphalt')
+ ribbon(4.42,7.04,.075,'#c5c2ba','stone')
+ lane([edge(trackWest.length-1,2.49),bendPoint(-55,-26)],5.2)
+ // 从舞台望向墙外，先是低铁皮顶，再到连续的临街住宅。
+ for(const [i,n,roof] of [[4,1,'#905d47'],[5,5,null],[6,4,null],[7,1,'#647f91']]){
+  seg(edge(i,12.1),edge(i+1,12.1),length=>{
+   const count=i===5?2:1
+   for(let j=0;j<count;j++)house(length*((j+.5)/count-.5),0,PI,length/count-.6,10.7,n-j,true,roof)
+  })
+ }
  row([-211,-202],[-168,-223],11)
  row([-233,-169],[-151,-150],12,true)
  row([-259,-152],[-154,-134],11,true)

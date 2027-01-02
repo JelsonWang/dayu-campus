@@ -4,7 +4,7 @@ import {trackSite,oldGoal,newTrack,newGoal,clamp} from './data.js'
 function pitch(track,goal,ends){
  return {track,goal,ends,cos:Math.cos(track.angle),sin:Math.sin(track.angle)}
 }
-export const schoolField=pitch(trackSite,oldGoal,[1]),stadiumField=pitch(newTrack,newGoal,[1,-1])
+export const schoolField=pitch(trackSite,oldGoal,[1,-1]),stadiumField=pitch(newTrack,newGoal,[1,-1])
 export const radius=.125, chargeTime=1.15
 export const spotPitch=-.322, maxLoft=Math.PI/3
 // 白点默认姿态保留原先约 7.5° 的低平球。抬高视角可挑传，向下看则能贴地推球。
@@ -27,8 +27,8 @@ export const powerFor=seconds=>clamp(seconds/chargeTime,0,1)
 export function turf(x,z,field=schoolField){
  const {track}=field
  if(field===stadiumField)return Math.abs(z)<=track.length/2&&Math.abs(x)<(track.width+.78)/2?.113:.07
- const d=z-track.L/2
- return d<0?.093:d<=4.01*(1-Math.abs(x)/track.r)?.115:.108
+ if(Math.abs(z)<=oldGoal.z&&Math.abs(x)<=29)return .104
+ return z>track.L/2+9.9+5.4*Math.abs(x)/24?.105:.093
 }
 export function kickoff(field=schoolField,end=1){
  const z=end*field.goal.spot
@@ -103,7 +103,7 @@ export function advanceBall(b,dt,p,prev=p,field=schoolField){
   if(p&&prev&&p.jump<.32)dribble(b,prev.x+(p.x-prev.x)*i/steps,prev.z+(p.z-prev.z)*i/steps,vx,vz)
   b.x+=b.vx*h;b.z+=b.vz*h
   b.vy-=9.81*h;b.y+=b.vy*h
-  const end=field===stadiumField&&b.z<0?-1:1
+  const end=b.z<0?-1:1
   frame(b,goal,end)
   const floor=turf(b.x,b.z,field)+radius
   b.onGround=b.y<=floor&&b.vy<=0

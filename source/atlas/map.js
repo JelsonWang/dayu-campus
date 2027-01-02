@@ -52,7 +52,7 @@ export function survey({world,data,reference},canvas,choose){
     note('篮球场',-118,-65)
     note('烽火台',reference.brickHouse.x,reference.brickHouse.z,11)
     note('乒乓球区',-119,-157,11)
-    note('看台舞台',-118,-191,11)
+    note('舞台',-120,-196,11)
     note('老城墙',-39,-128,11)
     note('南门',-42,74)
     note('东门',176,-10)

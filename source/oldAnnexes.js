@@ -1,5 +1,6 @@
 import {W,at,box,face,wall,pad,mark,seg,shadow,beam,strip,block} from './world.js'
-import {PI,rng,oldCourt,oldWalls} from './data.js'
+import {trackStage} from './trackStage.js'
+import {PI,rng,oldWalls} from './data.js'
 import {eastFrontage,eastBlock,southBlock} from './eastFrontage.js'
 import {labRemnant} from './wallRelics.js'
 import {riverCourt} from './riversideCourt.js'
@@ -7,14 +8,14 @@ import {car} from './landscape.js'
 import {pitched,glass} from './architecture.js'
 
 // 只还原校内可辨的低矮屋面。卫星图能约束占地和屋脊方向，不能确定层数与室内分隔。
-function wing(x,z,a,w,d,h,roof,front=1,highWindows=false){
+function wing(x,z,a,w,d,h,roof,front=1,highWindows=false,slope=false){
  at(x,z,a,()=>{
   const cream='#e1ddce',base='#a9a89e'
   wall(0,0,w,d,h,cream,'cream')
   box(0,.41,0,w+.09,.79,d+.09,base,'stone')
   mark(0,0,w,d,roof,4,.22)
   shadow(0,0,w+4,d+4,.62,.131)
-  if(roof==='#8d625a')pitched(w,d,h,.99,roof,.43)
+  if(slope)pitched(w,d,h,.99,roof,.24)
   else{
    box(0,h,0,w+.68,.23,d+.65,cream,'cream')
    box(0,h+.142,0,w+.37,.078,d+.34,roof,'slate')
@@ -66,8 +67,8 @@ function carRow(x,z,spaces,occupied,angle=0){
 // 借用西侧原长脊，碑东一排贴附房前沿。车位按常见车宽和全景估计。
 function coveredParking(x,z,angle,n,occupied){
  at(x,z,angle,()=>{
-  const w=2.51*n,iron='#596368',sheet='#92a7b4',r=2.68
-  mark(0,0,w,2*r,'#819cb2',3.26)
+  const w=2.51*n,iron='#596368',sheet='#b0a5a0',r=2.68
+  mark(0,0,w,2*r,'#ae8880',3.26)
   pad(0,0,w,2*r,.103,'#b3aca3','stone')
   shadow(0,0,w+.49,2*r+.47,.63,.136)
   carRow(-w/2,0,n,[])
@@ -100,10 +101,17 @@ function coveredParking(x,z,angle,n,occupied){
    }
    shadow(0,0,2.3,5.24,.88,.129)
   })
+  // 0916、0917：两坡镀锌板沿瓦楞渗出锈色，板缝顺排水方向。
+  const rand=rng(916+n)
   for(const s of [-1,1]){
-   face([[-w/2,3.185,0],[w/2,3.185,0],[w/2,2.831,s*r],[-w/2,2.831,s*r]],sheet,'metal')
-   box(0,2.818,s*r,w,.103,.086,'#6b94a8','metal')
-   for(let i=0;i<9;i++)box(0,3.175-.041*i,s*(i+.5)*r/9,w,.047,.046,'#a8b4b8','metal')
+   for(let j=0;j<n*5;j++){
+    const a=w*(j/(n*5)-.5),b=a+w/(n*5)
+    const c=rand()<.33?sheet:rand()<.56?'#995e56':'#b17d74'
+    face([[a,3.185,0],[b,3.185,0],[b,2.831,s*r],[a,2.831,s*r]],c,'metal')
+    beam([a,3.193,0],[a,2.839,s*r],.018,'#c8bcb6','metal',5)
+   }
+   box(0,2.818,s*r,w,.103,.086,'#9f8883','metal')
+   box(0,2.972,s*r/2,w,.059,.052,iron,'metal')
    for(let i=0;i<=n;i+=2){
     const u=2.51*i-w/2,v=s*(r-.136)
     wall(u,v,.084,.079,2.82,iron,'metal')
@@ -112,7 +120,7 @@ function coveredParking(x,z,angle,n,occupied){
     beam([u,2.772,v],[u,2.772,0],.031,iron,'metal')
    }
   }
-  for(const s of [-1,1])box(s*w/2,2.695,0,.076,.375,r*1.25,'#326b9c','metal')
+  for(const s of [-1,1])box(s*w/2,2.695,0,.076,.375,r*1.25,'#997b75','metal')
  })
 }
 export function annexes(){
@@ -137,7 +145,9 @@ export function annexes(){
  // 食堂东门到南侧横路是连续开敞的院子。
  pad(56.66,-74.6,17.63,16.2,.072,'#dbd0b8','paving')
  W.part='南门西侧 · 附房与院墙'
- wing(-70.32,74.55,0,21.36,9.53,3.8,'#8d625a',-1)
+ // 0815 西附房临校道的两片红色坡顶。
+ wing(-73.34,74.55,0,15.32,9.53,3.8,'#8d554a',-1,false,true)
+ wing(-62.52,74.55,0,5.76,9.53,3.66,'#bb4742',-1,false,true)
  wing(-71.96,84.1,0,16.88,4.5,3.09,'#73797e',-1)
  boundary([[-84.86,84.95],[-80.4,84.95]])
  boundary([[-81,69.46],[-63.8,69.46]])
@@ -160,46 +170,13 @@ export function annexes(){
  // 弯道从碑前经过，棚口铺灰色硬地，白边线外留出转身的余地。
  pad(-85.66,60.71,5.93,8.38,.097,'#b3afa6','stone')
  pad(-107.9,63.5,43.51,20.58,.086,'#b1aca2','block')
+ pad(-110.62,49.04,43.53,17.68,.093,'#98968e','stone')
+ for(let i=-4;i<=4;i++)pad(-110.62+i*4.74,49.04,.022,17.63,.101,'#b5b3aa','stone')
  strip([[-89,61],[-89,68],[-87.53,71]],3.34,.091,'#b1aca2','block')
  pad(-73.1,66.71,21.52,5.39,.092,'#bbb7ad','stone')
  coveredParking(-107.83,60.7,.04,14,[0,1,3,4,6,8,9,10,11,12])
  coveredParking(-72.74,66.785,0,8,[0,1,2,3,5,6])
  labRemnant()
- W.part='田径场西侧 · 舞台'
- // 体育场全景：挑檐下有完整白色背墙、两侧音箱和深色台口。沿用校友指认的位置。
- at(-118.24,-191.24,PI/2+.452,()=>{
-  const w=18.5,d=7.64,h=1.39,c='#e9e6da'
-  mark(0,0,19.3,11.44,'#949c9b',4,.22)
-  box(0,h/2,-1.69,w,h,d,'#a59b8f','stone')
-  pad(0,-1.69,w,d,h+.008,'#cdbca6','stone')
-  // 平台封边，跑道侧留整片平地。
-  block(0,-1.69,w,d,h)
-  box(0,h-.07,2.13,w,.14,.09,'#e4dbca','stone')
-  for(const s of [-1,1])wall(s*w/2,-1.69,.17,d,2.21,'#dddcd7')
-  wall(0,-5.42,w,.24,5.95,c)
-  box(0,.76,2.152,w,1.168,.099,'#524944','stone')
-  box(0,1.256,2.19,w,.086,.097,'#a16a52','stone')
-  box(0,4.625,-4.85,11.76,.494,.098,'#902f28')
-  for(const s of [-1,1]){
-   wall(s*8.67,-1.93,1.14,6.81,5.79,c)
-   box(s*7.87,2.68,.88,.499,.872,.377,'#343434','metal')
-   box(s*8.69,3.31,1.504,1.164,.126,.188,'#b1a79d','stone')
-  }
-  for(let i=-2;i<=2;i++){
-   const x=i*4.48
-   for(const z of [-5.14,1.52]){
-    if(z===1.52&&Math.abs(i)<2)continue
-    wall(x,z,.28,.3,5.71,c)
-    beam([x,4.72,z],[x,5.674,z+1.208],.074,'#767d7c','metal')
-   }
-   box(x,5.704,-.09,.18,.231,11.23,c,'metal')
-  }
-  for(let z of [-5.26,-2.24,1.56,4.93])box(0,5.807,z,w+.7,.252,.193,c,'metal')
-  box(0,6.025,-.13,w+1.04,.18,11.58,'#b4c1c5','metal')
-  box(0,5.85,5.638,w+1.1,.807,.126,'#d7d1c6','stone')
-  box(0,5.471,5.656,w+1.19,.104,.252,'#a49b90','stone')
-  for(let i=-23;i<=23;i++)box(i*.416,6.122,-.13,.043,.039,11.5,c,'metal')
-  shadow(0,0,22,14,.724,.128)
- },-oldCourt.drop)
+ trackStage()
  W.rand=saved
 }

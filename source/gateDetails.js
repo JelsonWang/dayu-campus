@@ -82,7 +82,7 @@ export function gateStreet(){
   pad(x,0,1.97,98,.084,'#a49f97','paving')
   for(let [z,len] of [[15.02,17.04],[-32,23],[36.87,12.92]])pad(x+(x<200?1.13:-1.13),z,.116,len,.097,'#f5f0dc','line')
  }
- for(let z=-45;z<49;z+=5.4)if(z<-23||z>7)pad(202.33,z,.115,2.49,.112,'#f8da74','line')
+ for(let z=-45;z<49;z+=5.4)if(z<-23||z>7&&Math.abs(z-27.05)>7)pad(202.33,z,.115,2.49,.112,'#f8da74','line')
  // 校门以南靠墙的斜列停车线终止于进车口北边。
  at(196.24,17.93,1.284,()=>{
   for(let j=-2;j<=2;j++)pad(j*2.48,0,.089,4.67,.119,'#efe9dc','line')
@@ -98,7 +98,7 @@ export function gateStreet(){
   const l=8.83-i*.86
   at(197.89+i*.9,-38.96+l/2,.127,()=>pad(0,0,.161,l,.119,'#e7e4d8','line'))
  }
- for(let z=-14.6;z< -1;z+=5.19)for(const x of [200.42,205.13])pad(x,z,.129,2.68,.124,'#ede8d6','line')
+ for(let z=-14.6;z< -1;z+=5.19)pad(205.13,z,.129,2.68,.124,'#ede8d6','line')
  // 城上路对面的树冠、白色圆顶与两块相邻浅色雨篷取自卫星图。树高及棚下构造为估算。
  const saved=W.rand
  W.rand=rng(1981)

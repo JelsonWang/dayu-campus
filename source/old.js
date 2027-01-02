@@ -1,5 +1,5 @@
 import {use,W,random as R,choose,loc,pos,at,mark,polyMark,lineMark,block,curb,item,box,ell,cyl,beam,face,sign,seg,strip,arc,rounded,pad,shadow,wall,zone,floorplan,stair} from './world.js'
-import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackRoad,flagCourt,flagTrees,ground,oldWalls,eastReturn,oldCourt,diningRoad} from './data.js'
+import {TAU,PI,D,clamp,mix,rng,inside,trackSite,trackWest,trackRoad,flagCourt,flagTrees,ground,oldWalls,eastReturn,oldCourt,diningRoad} from './data.js'
 import {tree,hedge,bench,flowerbed,lamp,flag,street} from './landscape.js'
 import {cycleYard,sideShelters} from './cycleShelters.js'
 import {eastGarden,shadeCourt,libraryGarden,sidelines,labGarden,trackCorner,avenueDetails,canopyGroups} from './oldGarden.js'
@@ -94,7 +94,9 @@ export function oldSite(){
  street([[-4,51],[-4,-57.2]],6.44,.077)
  // 南门雨篷下是进出平台，横路位于雨篷与车棚之间。
  pad(24.5,-60.864,45.7,2.938,.108,'#d0c8ba','stone')
- street(diningRoad,5.74,.121,true,true)
+ street(diningRoad.slice(0,2),5.74,.121,true)
+ street(diningRoad.slice(1),5.74,.121,true,true)
+ strip([[-4,-54.586],[11,-53.976]],.1,.134,'#faf6e2','line')
  street([[-71.6,61.4],[-38,61.4],[-34,51],[41,51],[48,61.8],[123,44]],5.42,.082,true)
  street([[138.75,.4],[142,12],[142,39],[116,47]],5.08,.083)
  // 楼后只留一条推车小路，沿两栋教学楼的后墙错开。
@@ -140,18 +142,22 @@ export function oldSite(){
  W.part='道路与绿化'
  gradedRoad(trackRoad,5.36,.083)
  riverWalls()
- campusWall(oldWalls.bend)
+ campusWall(oldWalls.bend,true)
  pad(55,-74,16,29,.064,'#d4cdb9','paving')
  const {z:cross,width:roadWidth}=dormStreet
  street([[-78.5,cross],[-16,cross],[-4,-57.2]],roadWidth,.121,true)
  // 院墙前横路贴墙延伸，院口白条位于门内。东西向黄线止于纵向柏油路。
  const edge=cross-roadWidth/2
- pad(-40,(edge+diningFront)/2,72,edge-diningFront,.115,'#797c7a','asphalt')
+ pad(-37,(edge+diningFront)/2,78,edge-diningFront,.115,'#797c7a','asphalt')
+ // 0809 门前白线沿蓝顶屋墙脚转出，绕过楼梯下的卷帘门。
+ const turn=[[-12.55,-61.74],[-7.32,-61.74],[-5.82,-61.54],[1.47,-59.94],[4.29,-59.57],[10.98,-59.18]]
+ face([[2,-62.1],[10.98,-59.18],[10.98,-58.94],[-4,-59.4],[-4,-62.1]].map(([x,z])=>[x,.124,z]),'#797c7a','asphalt')
+ strip(turn,.109,.143,'#f6f3e8','line')
  const east=oldHalls.dining.x-oldHalls.dining.width/2
  const north=oldHalls.dormN.z+oldHalls.dormN.depth/2
  pad((east-30)/2,(north+diningFront)/2,east+30,diningFront-north,.104,'#797c7a','asphalt')
  const entry=(gateHouse.west-20.29)/2
- for(let j=-2;j<=2;j++)pad(entry,diningFront-2.46+j*.854,4.75,.415,.128,'#f5f2e6','line')
+ for(let j=0;j<6;j++)pad(entry,diningFront-.76-j*.862,5.61,.384,.128,'#f5f2e6','line')
  street([[-10,-29],[-10,cross]],5.2,.079)
  // 门与两排教学建筑。
  eastGate();southGate();letterboxes('old');sculpture()
@@ -181,7 +187,7 @@ export function oldSite(){
    if(x<113&&x!==-58)bench(x+6,7.46,PI)
  }
  for(let j=0;j<4;j++)lamp(-83.34,-52.24-j*23.52,6)
- for(const [x,z] of [[-67,-36],[-16,-36],[.25,-31.5],[8.32,-30.9],[50.6,-31.12],[112,-30.5],[162,-29]])lamp(x,z,4.84,0)
+ for(const [x,z] of [[-67,-36],[-16,-36],[.25,-31.5],[8.32,-30.9],[110.99,-30.5],[162,-29]])lamp(x,z,4.84,0)
  for(let z of [55,67,81])for(let i of [-1,1])lamp(schoolAxis+i*(z===81?11.4:5.226),z,4.37,1)
  flowerbed(50,16.6,7,1.38)
  // 东北角花坛收回楼后绿地，留出树池与旗台之间整条支路。
@@ -217,7 +223,9 @@ export function oldSite(){
  })
  W.part='道路与绿化'
  for(let k=0;k<4;k++)bench(-62+k*14,-33,PI)
- campusWall(oldWalls.west)
+ const split=oldWalls.west.length-trackWest.length
+ campusWall(oldWalls.west.slice(0,split+1))
+ campusWall(trackWest,true)
  campusWall(oldWalls.south.slice(eastReturn.length-1))
  labGarden()
  avenueDetails()
@@ -255,14 +263,18 @@ function sculpture(){
   W.part='金球雕塑'
   zone('sculpt',0,0,15,15,9)
   shadow(0,0,21,21,.93,.109)
-  for(let [y,r,h,c,m] of [[.27,7.25,.439,'#bb8b66','brick'],[.51,7.29,.154,'#dfb395','stone'],[.58,6.64,.096,'#4cabb8','water']])cyl(0,y,0,r,h,c,m,r,68)
-  for(let i=0;i<7;i++)cyl(0,.714+i*.134,0,4.54-i*.349,.139,i===6?'#bb9e96':i%2?'#4b5558':'#656a6e','stone',4.498-i*.349,8)
+  // 0775 长焦、0935 俯拍：环池外白线、浅蓝池底和深灰八边形叠台。
+  const rim=arc(0,0,7.59,0,TAU,84)
+  strip(rim,.114,.157,'#eeeae2','line',false)
+  for(let [y,r,h,c,m] of [[.27,7.25,.439,'#bb8b66','brick'],[.51,7.29,.154,'#dfb395','stone'],[.58,6.64,.096,'#81b9c6','water']])cyl(0,y,0,r,h,c,m,r,68)
+  for(let i=0;i<7;i++)cyl(0,.714+i*.134,0,4.54-i*.349,.139,i===6?'#c87364':i%2?'#42484b':'#56595b','stone',4.498-i*.349,8)
+  // 池沿是连续的低绿篱，球体下方留出能看见的池面。
   for(let i=0;i<119;i++){
    let a=i*TAU/119
    const h=R(.33,.392),color=choose(['#789837','#94a839','#648239'])
-   ell(Math.sin(a)*7.018,.847,Math.cos(a)*7.018,.406,h,.319,color,'hedge','bush',a)
-   ell(Math.sin(a)*6.592,.971,Math.cos(a)*6.592,.418,h+.023,.348,i%3?'#773e36':'#914836','hedge','bush',a)
-   ell(Math.sin(a)*6.246,1.009,Math.cos(a)*6.246,.38,h+.062,.277,i%4?'#38582a':'#4a672e','hedge','bush',a)
+   ell(Math.sin(a)*7.018,.758,Math.cos(a)*7.018,.406,h*.84,.319,color,'hedge','bush',a)
+   ell(Math.sin(a)*6.743,.799,Math.cos(a)*6.743,.418,h*.87,.31,i%3?'#7a8b40':'#8d8542','hedge','bush',a)
+   if(i%3===0)ell(Math.sin(a)*6.491,.778,Math.cos(a)*6.491,.61,h*.78,.222,'#677c3d','hedge','bush',a)
   }
   const stops=[[1.527,0,0,.636,.15],[2.5,-.14,.06,.93,.02],[3.39,-1.239,.48,2.278,-.23],[4.09,-1.42,.636,2.368,-.57],[4.671,.93,1.19,1.268,-.54],[5.41,1.62,.41,.78,-.51],[5.91,.86,-.636,.829,-.73],[6.4,-.99,-.49,.71,-.71],[7.31,-.795,.12,.537,-.53],[8.72,.69,.18,.251,-.38],[10.416,3.479,.53,.016,0]]
   let rows=[]

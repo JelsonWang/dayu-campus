@@ -14,8 +14,8 @@ import {tallMagnolia} from './flowerBeds.js'
 import {homeRooms} from './rooms/homerooms.js'
 import {ceremonySeats,fieldZ} from './ceremonyPlan.js'
 import {use,envelopes} from './world.js'
-import {campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,sportsFlag,ground,trackSite,diningRoad,eastReturn,parkingGate,oldEdge,inside} from './data.js'
-import {brickHouse,oldHalls,labWalkEdge,labWalkWidth,diningWestZ,diningFront,gateHouse,dimensions} from './dimensions.js'
+import {trackWest,bendPoint,campuses,flagCourt,flagTrees,flagPoint,trackRoad,courtEast,oldCourt,sportsFlag,ground,trackSite,diningRoad,eastReturn,parkingGate,oldEdge,inside} from './data.js'
+import {brickHouse,oldHalls,labWalkEdge,labWalkWidth,diningWestZ,diningFront,gateHouse,yardLawn,dimensions} from './dimensions.js'
 import {labWallLine} from './wallRelics.js'
 import {fortLine,bankLine,parapet} from './historicWall.js'
 import {fortPoint,fortSurface,atSummit,flight,stairBase,summit} from './fortPlan.js'
@@ -177,6 +177,9 @@ function test(id){
  assert.equal(lab.y(0),.473)
  assert(Math.abs(lab.y(3)-11.993)<.001)
  assert(Math.abs(w.zones.find(o=>o.id==='lab1').p[1]-2*lab.H-.3)<.001)
+ assert(!w.walk(55.46,28.02,BODY),'一实场地框脚')
+ traverse([[56.9,27],[56.9,36]],'框内可穿行')
+ traverse([[77,31.78],[55.1,31.78]],'两排框之间留通道')
  assert(!w.walk(103.65,14.69,BODY),'花坛移到一实验楼后')
  const angle=Math.atan((labWalkEdge(40)-labWalkEdge(10))/30)
  assert(Math.abs((labWalkEdge(27,1)-labWalkEdge(27))*Math.cos(angle)-2.16)<.001)
@@ -305,7 +308,9 @@ function test(id){
   assert.equal(stepY(w,...fortPoint(x,back-.1,h),BODY),null)
   assert.equal(stepY(w,...fortPoint(x,knee+.1,h),BODY),null)
  }
- assert(w.trees.some(([x,z])=>Math.abs(x-b.x)<4&&Math.abs(z-b.z)<7))
+ // 0897、0900 的垂直视角把东侧树冠和台面分开。
+ assert(!w.trees.some(([x,z])=>Math.abs(x-b.x)<b.width/2&&Math.abs(z-b.z)<b.depth/2),'台面没有树干')
+ assert(w.trees.some(([x,z])=>x>b.x+6&&x<b.x+15&&z>b.z&&z<b.z+8),'院墙边的树在台东侧')
  assert.equal(w.signs.filter(s=>s.part.includes('练字台')).map(s=>s.t).join(''),'博学审问慎思明辨笃行')
  assert(!w.signs.some(s=>s.t.includes('慎 思')))
  for(let z=desk.z-5.6;z<=desk.z+5.6;z+=.1){
@@ -314,13 +319,44 @@ function test(id){
  }
 
  check(!w.steps.some(({p:[x,z]})=>x>b.x&&x<b.x+20&&Math.abs(z-b.z-4)<2.8),'no stair at bastion')
- check(!w.steps.some(({p:[x,z]})=>Math.hypot(x+118.24,z+191.24)<9),'stage without stairs')
+ // 西舞台只从两侧短梯上，正面是连续台沿。
+ const stagePoint=(u,v)=>{
+  const c=Math.cos(trackSite.angle),s=Math.sin(trackSite.angle)
+  return [trackSite.x+(v-47)*c-u*s,trackSite.z-(v-47)*s-u*c]
+ }
+ for(const side of [-1,1]){
+  traverse([stagePoint(side*10.4,3.75),stagePoint(side*6,3.75),stagePoint(0,0)],'舞台侧梯')
+  assert(!w.walk(...stagePoint(side*9.7,0),BODY),'舞台附房')
+  traverse([stagePoint(side*12.15,-4.28),stagePoint(side*6.7,-4.28),stagePoint(0,0)],'舞台后侧出口')
+  assert(!w.walk(...stagePoint(side*5,5.38),BODY),'舞台正面')
+ }
+ assert(Math.abs(w.height(...stagePoint(0,0))-.01)<.001)
+ assert(!w.signs.some(s=>s.part==='田径场西侧 · 舞台'))
+ assert(!w.walk(...stagePoint(0,-7),BODY),'台后低屋')
+ traverse([stagePoint(-12,-10),stagePoint(12,-10)],'台后水泥地')
+ for(const u of [-42,-20,0,20,42]){
+  assert(!w.walk(...bendPoint(u),BODY),'住宅后墙不能穿越')
+  assert(inside(oldEdge,...bendPoint(u,1))&&!inside(oldEdge,...bendPoint(u,-1)))
+ }
+ for(let i=1;i<trackWest.length;i++){
+  const a=trackWest[i-1],b=trackWest[i]
+  assert(!w.walk((a[0]+b[0])/2,(a[1]+b[1])/2,BODY),'西侧巷道与球场之间有墙')
+ }
+ const blueTables=w.plan.filter(p=>p.layer===3.3&&p.w===1.525)
+ assert.equal(blueTables.length,20)
+ for(const {x:[x,z]} of blueTables)assert(!w.walk(x,z,BODY))
+ traverse([[-124.9,-142],[-124.9,-169]],'乒乓台东西排之间')
+ traverse([[-128,-149],[-102,-149]],'乒乓台南北排之间')
  // v3.2.18 常设校史墙覆盖原终点。绕过北端，沿现有路面走到城上路。
  assert(!w.walk(192,-45,BODY),'校史墙北端不可穿行')
  traverse([...riverDeck.slice(1),[126,-60],[140,-56.7],[165,-51],[189,-49],[195,-49],[199,-48],[201,-42]],'river wall and ramp',.1)
  // 东门纪念墙常设，从临河的一端绕到墙前，旧终点落在墙体里面。
  assert(w.solid(192,-45,BODY),'纪念墙日常也有碰撞')
  traverse([...riverDeck.slice(1),[126,-60],[140,-56.7],[165,-51],[189,-48.2],[194,-48.2],[194,-45]],'river wall and ramp',.1)
+ for(const v of [65,70,75])for(const u of [30,34,39]){
+  const {x,z,angle}=trackSite,c=Math.cos(angle),s=Math.sin(angle)
+  assert.equal(ground(x+u*c+v*s,z-u*s+v*c,'old'),-1,'沙坑与东直道齐平')
+ }
  assert.equal(w.height(...riverDeck[3])-w.height(trackSite.x,trackSite.z),3)
  check(w.obs.some(o=>Math.abs(o.h-1.51)<.001&&Math.abs(o.x-historicBank[0][0])<5),'historic riverside wall')
  traverse([[-16,-57.32],[-16,-80]],'dorm gate')
@@ -339,7 +375,7 @@ function test(id){
  traverse([[-73,-57.32],[8,-57.32]],'outside dorm wall')
  const side=diningFront-gateHouse.depth/2
  traverse([[-16.64,-57.32],[-16.64,side+.76],[-10,side+.76],[-4,side]],'gate house side door')
- traverse([[-16.64,-63.6],[-13,-79],[-6,diningWestZ],[8.13,diningWestZ],[8.13,-86.62],[41.98,-86.62]],'courtyard to dining west door and north aisle')
+ traverse([[-16.64,-63.6],[-17.5,-68.45],[-6,-69.15],[-6,diningWestZ],[8.13,diningWestZ],[8.13,-86.62],[41.98,-86.62]],'courtyard to dining west door and north aisle')
  const eat=w.buildings.find(q=>q.dining),outdoor=stairFlight(eat,eat.stairs[0],0)
  const byYard=[[-2,-70.2],[5.39,-70.2],...outdoor]
  traverse(byYard,'从宿舍院直上食堂二楼')
@@ -354,8 +390,11 @@ function test(id){
  traverse([[-71,dormFront-1.22],[-30,dormFront-1.22]],'inside dorm wall')
  check(!w.walk(-33,dormFront,BODY)&&!w.walk(-52,dormFront,BODY),'solid dorm walls')
  check(!w.walk(-76,-90,BODY)&&!w.walk(-24,dormFront,BODY),'dorm perimeter')
- assert(w.trees.some(([x,z])=>Math.hypot(x+15,z+82.9)<.1),'宿舍圆池中心保留树干')
- assert(!w.walk(-14,-82.9,BODY),'树池不穿行')
+ assert(w.trees.some(([x,z])=>Math.hypot(x-yardLawn.x,z-yardLawn.z)<.1),'宿舍圆池中心保留树干')
+ assert(!w.walk(yardLawn.x+1,yardLawn.z,BODY),'树池不穿行')
+ for(let x=gateHouse.east-.25;x<6.49;x+=.1)
+  assert(!w.walk(x,diningFront,BODY),'小屋东端与卷帘门连续封闭')
+ traverse([[-12,-60.8],[.5,-60.8],[2.2,-60.25],[8,-60.25]],'展板和卷帘门前通行')
  for(const [x,z] of [[185,.22],[184.16,5.92],[175.8,5.49],[163.3,4.36],[159.4,3.91],[148.52,2.96]])
   assert(!w.walk(x,z,BODY),'东门折墙需连实 '+x)
  for(let z=3;z<5;z+=.08)assert(!w.walk(148.47,z,BODY),'青瓦墙接到楼角')
@@ -670,6 +709,10 @@ function test(id){
  const menus=['口口鲜','正宗兰州拉面','关东水煮','石磨肠粉','老台門']
  const stalls=w.signs.filter(s=>s.part==='食堂 · 一层'&&menus.includes(s.t)).sort((a,b)=>a.p[2]-b.p[2])
  assert.deepEqual(stalls.map(s=>s.t),menus)
+ assert(stalls.at(-1).p[2]>-65.4,'包子铺位于靠南墙的最右端')
+ for(const [x,z] of [[43.78,diningFront],[6.72,-65.2]])assert(!w.walk(x,z,BODY),'售卖窗下保留实墙')
+ traverse([[41,-60.8],[43.78,-60.8],[48,-60.8]],'从南门一侧到包子铺外窗')
+ traverse([[7.44,-67.55],[7.44,-63.4]],'原奶茶店内窗前留空')
  for(const s of stalls)check(s.p[0]>40&&Math.sin(s.a)<-.99,'east counter',s.t,s.p,s.a)
  // 正门直通餐厅中轴，西门对着宿舍，东门在两排侧窗的院子一端。南面两旁原来的门已复原为窗。
  pass(24.5,-54.1,-89.5,'main dining entrance')
@@ -708,9 +751,14 @@ function test(id){
  assert(!w.walk(129.47,-22.72,BODY)&&!w.walk(128.47,-16.16,BODY),'梅国楼端景石和花带')
  assert(w.trees.some(([x,z])=>x>125&&x<130&&z< -24&&z> -29),'景石后高树')
  traverse([[132.04,-24.5],[132.04,-20.62],[142,-20.34]],'景石前沿绕至食堂路口')
- assert.equal(yardRoofs.length,18)
+ assert.equal(yardRoofs.length,17)
  const roofs=w.plan.filter(p=>p.layer===3.25&&p.w)
- assert.equal(roofs.length,25)
+ assert.equal(roofs.length,yardRoofs.length+7)
+ assert(!yardRoofs.some(([x,,,width=4.9])=>x-width/2<57.4&&x+width/2>44),'露天车位不能盖棚')
+ traverse([[44.5,-54],[44.5,-21.53]],'方草坪西侧')
+ traverse([[56.9,-54],[56.9,-21.53]],'方草坪东侧')
+ traverse([[44.5,-36],[56.9,-36]],'露天车位')
+ assert(!w.walk(50.6,-49,BODY),'草坪树干')
   const cars=w.plan.filter(p=>p.layer===3.26&&p.w)
   assert.equal(cars.length,2)
   for(const {x:[x,z],w:width,d,r} of cars){

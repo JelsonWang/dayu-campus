@@ -6,15 +6,17 @@ import {tree} from './landscape.js'
 import {repeat} from './interior.js'
 const iron='#646e72'
 
-// Google 卫星图以金球、教学楼后墙和两侧道路配准。每项为屋脊 x、北檐 z、南檐 z。
+// 卫星图与 0809、0096、0965 航拍交叉定位。每项为屋脊 x、北檐 z、南檐 z。
 // 西端窄棚和中间受树遮挡的两处按可见屋面估算。照片只能读清三个号牌。
 // 高楼遮住南檐，按现场指认延伸至教学楼后墙外约两米。两处后门正对推车通道。
 export const yardRoofs=[
  [2.75,-53.2,-22.62,2.98],[11.75,-53.1,-22.62],[17.6,-53.1,-22.62,4.9,13],
  [23.45,-53.1,-22.62,4.9,12],[29.25,-53,-22.62,4.9,11],[35.05,-53,-22.62],
- [40.95,-53,-22.62],[46.95,-53,-22.62],[54.25,-53,-22.62],[60.15,-53.1,-22.62],
+ [40.95,-53,-22.62],
+ // 方草坪与露天白线区分开两片车棚，东段有十道屋脊，其中靠弯道一排为窄棚。
+ [60.15,-53.1,-22.62],
  [65.6,-53.15,-22.62],[71.05,-53.2,-22.62],[77.62,-52.35,-22.62],[84.1,-50.6,-21.28],
- [90.43,-49,-21.28],[96.55,-47,-21.28],[102.65,-44.75,-21.28],[108.45,-42.45,-21.28,4.65]
+ [90.43,-49,-21.28],[96.55,-47,-21.28],[102.65,-44.75,-21.28],[108.45,-42.45,-21.28,4.65],[112.6,-40.6,-21.28,2.7]
 ]
 // 课堂后排与编号棚相交。洞位单列，横梁、车列和顶板都要让开树干。
 export const shelterTrees=[
@@ -45,7 +47,7 @@ function shelter(x,z,angle,length,width,finish,number,seed){
  const hole=number===13?-end+1.12:null
  const plant=angle===0&&shelterTrees.find(v=>v.roof===x)
  const gap=plant&&{x:plant.x-x,v:plant.z-z,r:plant.half}
- const color=blue?'#739dc1':'#a5afb5',trim=blue?'#9fbfda':'#c8cfd3'
+ const color=blue?'#739dc1':angle===0?'#c4cdd1':'#a5afb5',trim=blue?'#9fbfda':'#dae1e2'
  at(x,z,angle,()=>{
   pad(0,0,width,length,.109,'#afafaa','block')
   mark(0,0,width,length,blue?'#739abe':'#acb8be',3.25,.12)
@@ -114,8 +116,8 @@ function shelter(x,z,angle,length,width,finish,number,seed){
     const v=(length-.36)*((i+.5)/n-.5)
     if(gap&&s*gap.x>0&&Math.abs(v-gap.v)<gap.r+1.79)continue
     if((seed+3*i+s+7)%6===0||hole!==null&&Math.abs(v-hole)<2.35)continue
-    // 萤竹楼西梯后门正对棚尾。最后一格空出供推车转向，保留原有棚柱和栏杆。
-    if(x===11.75&&s<0&&i===n-1)continue
+    // 萤竹楼两处梯间后门正对棚尾。最后一格空出供推车转向，保留原有棚柱和栏杆。
+    if(i===n-1&&(x===11.75&&s<0||x===65.6&&s>0))continue
     const count=(length-.36)/n>3.53?4:3
     // repeat 只平移，键中保留屋脊方位、左右侧和车数，防止跨棚共用错误朝向。
     repeat('棚内单车/'+angle+'/'+s+'/'+count,centre,.013,v,()=>{
@@ -132,6 +134,47 @@ function shelter(x,z,angle,length,width,finish,number,seed){
   }
  })
 }
+// 俯拍中白线成对，箭头相向。车位是标线，草地周边无高墙。
+function openBays(){
+ pad(50.6,-37.68,14.1,30.68,.107,'#85827c','asphalt')
+ pad(50.6,-46.99,13.72,12.12,.115,'#b7aea1','block')
+ pad(50.6,-47.04,10.38,9.16,.124,'#849658','grass')
+ mark(50.6,-47.04,10.38,9.16,'#92a768',3.2)
+ tree(50.6,-49,10,'camphor')
+ const white='#eee9de'
+ for(const x of [47.2,54]){
+  for(const dx of [-2,0,2])pad(x+dx,-31.94,.091,16.84,.132,white,'line')
+  for(const s of [-1,1]){
+   pad(x,-31.94+s*8.42,4.09,.099,.132,white,'line')
+   at(x+s,-31.94,-s*PI/2,()=>{
+    pad(0,-.15,.16,.66,.132,white,'line')
+    face([[-.36,.132,.18],[.36,.132,.18],[0,.132,.71]],white,'line')
+   })
+  }
+ }
+}
+
+// 0959 里窄棚外沿有七格宣传栏，面向西边的校道。只表示分栏和色带。
+function yardBoard(){
+ at(.94,-38.38,-PI/2,()=>{
+  for(let k=0;k<8;k++){
+   const u=(k-3.5)*3.66
+   wall(u,0,.092,.11,2.29,iron,'metal')
+   if(k===7)break
+   const x=u+1.83
+   box(x,1.42,0,3.59,1.5,.076,'#d6d8cf','metal')
+   box(x,1.98,.046,3.46,.197,.034,k===3||k===4?'#467a92':'#993e35')
+   for(let j=-1;j<=1;j++){
+    box(x+j*1.127,1.548,.055,.95,.397,.036,['#82a2ac','#8b9c88','#cdad88'][(j+k+1)%3])
+    for(let r=0;r<3;r++)box(x+j*1.127,1.22-r*.118,.056,r===2?.69:.94,.035,.035,'#86847a')
+   }
+  }
+  box(0,2.281,0,25.92,.061,.49,'#bcc2bf','metal')
+  block(0,0,25.62,.12,2.3)
+  mark(0,0,25.62,.23,'#878883',3.4)
+ })
+}
+
 export function cycleYard(){
  W.part='萤竹楼、梅国楼北 · 自行车场'
  pad(57,-37.03,114,33.04,.096,'#b8b9b6','block')
@@ -147,7 +190,9 @@ export function cycleYard(){
   block(0,0,1.88,1.88,.31)
  })
  // 两段屋面之间的缺口有树荫，将树池留在柱外。教学楼后门一侧留通路。
- for(const [x,z,h] of [[50.6,-50,10],[74.42,-48,10],[116,-37.1,13]]){
+ openBays()
+ yardBoard()
+ for(const [x,z,h] of [[74.42,-48,10],[116.4,-37.1,13]]){
   tree(x,z,h,'camphor')
   for(let k=0;k<4;k++)at(x,z,k*PI/2,()=>box(0,.222,.815,1.807,.276,.18,'#c5c2b9','stone'))
   pad(x,z,1.462,1.462,.131,'#807663','stone')

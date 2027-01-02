@@ -4,8 +4,16 @@ import {car,tree} from './landscape.js'
 import {pitched} from './architecture.js'
 
 // 沿老校区原边界砌实墙。保留校门、河堤、古城墙和场内运动围网各自的构造。
-export function campusWall(points){
+export function campusWall(points,track=false){
  for(let i=1;i<points.length;i++)seg(points[i-1],points[i],l=>{
+  if(track){
+   // 北弯与舞台后均为浅色实墙，墙脚延伸至低坪。
+   wall(0,0,l+.09,.31,2.54,'#d9d8cf','cream',-1)
+   box(0,1.56,0,l+.13,.09,.39,'#93958d','stone')
+   box(0,-.69,0,l+.12,.54,.34,'#919286','stone')
+   mark(0,0,l,.36,'#a7a69b',4)
+   return
+  }
   const h=2.48
   wall(0,0,l+.07,.342,h+1,'#bb7863','brick',-1)
   box(0,.065,0,l+.085,.519,.388,'#835c53','stone')

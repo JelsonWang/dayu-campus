@@ -28,15 +28,15 @@ function physics(){
    assert(marks.some(m=>Math.hypot(m.x[0]-p.x,m.x[1]-p.z)<.01),site+' 球场标记位置')
   }
  }
- for(const end of stadium.ends){
-  const pose=penaltyPose(stadium,end)
-  assert.equal(pose.tz,stadium.track.z+end*stadium.goal.z)
+ for(const field of [schoolField,stadium])for(const end of field.ends){
+  const pose=penaltyPose(field,end)
+  assert.equal(pose.tz,fieldPoint(0,end*field.goal.z,field).z)
   for(const aim of [0,.6]){
-   const b=kickoff(stadium,end)
-   assert.equal(b.z,end*stadium.goal.spot)
+   const b=kickoff(field,end)
+   assert.equal(b.z,end*field.goal.spot)
    kick(b,(end>0?Math.PI:0)+aim,.8)
    let scores=0
-   for(let i=0;i<160;i++)if(advanceBall(b,.04,null,null,stadium))scores++
+   for(let i=0;i<160;i++)if(advanceBall(b,.04,null,null,field))scores++
    assert.equal(scores,aim?0:1)
   }
  }
@@ -250,6 +250,11 @@ async function game(touch){
    await press('e')
    assert((await state()).z>g.spot+.1)
    await view(0,g.spot-1.55);await reset()
+   await view(0,-g.spot+1.55,trackSite.angle,spotPitch)
+   await show('shootBall')
+   await p.keyboard.down('f');await wait(750);await p.keyboard.up('f')
+   await goal();await press('e')
+   assert.equal((await state()).z,-g.spot)
    await p.keyboard.down('f');await show('shotCharge')
    await call('site','new');await p.keyboard.up('f');await ready()
    assert(!(await state()).charge)

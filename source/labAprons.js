@@ -31,9 +31,34 @@ const forecourt=[
 const southTiles=[
  [eastRim(25),eastRim(43),[118.14,43.66],[139.42,37.12],[139.42,25]]
 ]
+// 0269、0273：平台西端的褪色黄线和两排可见的白管框分开画。
+// 不给空框加顶布或围挡，框脚参与碰撞，中间留出步行空间。
+function courtFrames(){
+ const floor=labCourt.rise+pavement
+ W.part='第一实验楼 · 西侧场地'
+ for(const z of [32.98,42.67]){
+  const ink='#c6ac71'
+  for(const x of [60.72,65.29,69.86,74.43])pad(x,z,.056,8.41,floor+.012,ink,'line')
+  for(const v of [-4.2,-1.91,0,1.91,4.2])pad(67.575,z+v,13.76,.058,floor+.013,ink,'line')
+ }
+ const white='#e3e1da',span=2.89,top=floor+2.21
+ for(const [x,z,n] of [[55.46,28.02,7],[55.64,32.78,6]]){
+  for(let i=0;i<=n;i++){
+   const u=x+i*span
+   for(const v of [z,z+2.83]){
+    box(u,(floor+top)/2,v,.047,top-floor,.047,white,'metal')
+    block(u,v,.068,.068,top,floor-.1)
+   }
+   for(const y of [floor+.039,top])box(u,y,z+1.415,.041,.044,2.83,white,'metal')
+  }
+  for(const v of [z,z+2.83])for(const y of [floor+.042,top])
+   box(x+span*n/2,y,v,span*n,.044,.041,white,'metal')
+ }
+}
 export function labAprons(){
  W.part='第一实验楼南侧 · 灰白条砖'
  labPlatform()
+ courtFrames()
  footpath()
  for(const [sections,key,paint,y]of [
   [[labCourt.outline],'labStone','#d2cfc9',pavement+labCourt.rise],

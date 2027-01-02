@@ -3,6 +3,7 @@ import {PI} from './data.js'
 const tile='#f6f3e8',steel='#b9c1bd',rim='#dce0d8',iron='#596865'
 // 以朝西的售卖窗为原点，号牌沿北到南排列。原外墙仍是后厨的背墙。
 export const counterX=42.7, counterDepth=46.82-counterX
+export const bunEnd=14.756
 function frame(x,z,width,low,top,n,open=false){
  box(x,low,z,width,.06,.11,rim,'metal')
  box(x,top,z,width,.055,.099,rim,'metal')
@@ -28,7 +29,7 @@ function passageWall(side){
 }
 export function counterShell(){
  const z=-counterDepth
- for(const [l,r] of [[-15.49,-1.055],[1.055,14.756]]){
+ for(const [l,r] of [[-15.49,-1.055],[1.055,bunEnd]]){
   const x=(l+r)*.5,w=r-l
   wall(x,z,w,.34,4.35,tile)
  }
@@ -37,10 +38,8 @@ export function counterShell(){
  box(0,3.793,z*.5,2.13,.97,counterDepth,tile,'cream')
  box(0,3.28,z*.5,.268,.058,1.24,'#ebefe3','metal')
  box(0,3.242,z*.5,.22,.032,1.18,'#fff8db','light')
- for(const off of [0,1]){
-  const a=off?8.565:-10.555
-  wall(a,-counterDepth*.5,.145,counterDepth,4.28,tile)
- }
+ // 南端由临校道的包子铺外窗封口。
+ wall(-10.555,-counterDepth*.5,.145,counterDepth,4.28,tile)
 }
 function steamer(x,y,z,count){
  cyl(x,y+.084,z,.272,.168,steel,'metal',.245,16)

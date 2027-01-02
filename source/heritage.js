@@ -94,7 +94,9 @@ export function labII(){
    if(k>0)box(k*13.254,1.648,8.86,1.8,.986,.135,'#708584')
    cyl(k*12.321,7.38,8.744,.053,14.682,'#caccc5','metal',.053,8)
   }
-  box(0,3.842,7.313,14.379,.403,4.886,'#d8d7cc','cream')
+  box(0,3.842,7.313,14.379,.303,4.886,'#9caeb8','metal')
+  for(let i=-6;i<=6;i++)box(i*1.155,4.018,7.313,.065,.083,4.897,'#d9dedf','metal')
+  for(const s of [-1,1])box(s*7.114,3.855,7.313,.148,.332,4.902,'#d2d5d0','metal')
   box(0,4.109,9.617,14.498,.223,.407,'#e8e5db')
   box(0,8.007,7.058,10.81,1.421,.249,full)
   sign('第二实验楼',0,8.129,7.211,6.896,1.183,'#392b28')
@@ -480,8 +482,18 @@ export function comprehensive(){
   box(0,h+.05,0,w+.483,.376,d+.382,white)
   box(0,h+.251,0,w-.154,.133,d-.16,'#797672','stone')
   box(0,h+1.357,0,16.968,2.45,d-.638,white,'cream')
-  box(0,h+2.65,0,17.217,.218,d-.497,'#a2c2da','metal')
-  for(let i=0;i<30;i++)box(-8.264+.563*i,h+2.758,0,.042,.044,d-.445,'#6b9ebe')
+  // 0250 中段浅银色屋面有三道横梁，锈迹沿板缝断续分布。
+  box(0,h+2.65,0,17.217,.218,d-.497,'#c4c2bb','metal')
+  const patina=rng(250),bay=(d-.51)/4
+  for(let i=0;i<30;i++){
+   const u=-8.264+.563*i
+   box(u,h+2.777,0,.044,.05,d-.445,'#dedcd4','metal')
+   for(let j=0;j<4;j++){
+    const v=bay*(j-1.5)
+    if(patina()<.79)box(u+.081,h+2.769,v,.064+patina()*.106,.014,bay*(.22+.67*patina()),'#a97d60','metal')
+   }
+  }
+  for(let j=-2;j<=2;j++)box(0,h+2.85,j*bay,17.24,.198,.236,'#dadad5','metal')
   for(let k of [-1,1]){
    planter(13.883*k,13.49,12.663,5.231,.792)
    hedge(13.786*k,14.843,13.675,.837,.858)
@@ -491,7 +503,13 @@ export function comprehensive(){
 // 3567 的右端可见钢梯和带编号的平台。按南廊朝向推演为南排东端，仅还原外观。
 function dormFireEscape(H,n){
  const steel='#959fa3',tread='#666b6b',top=(n-1)*H+1.1
- block(1.43,-1.85,2.86,6.1,top)
+ // 0864：最上一跑和折返平台共用一道窄金属雨棚。
+ const cover=top+1.85
+ for(const x of [.12,2.74])for(const z of [-4.84,1.12])
+  box(x,(cover+top)/2,z,.082,cover-top,.082,steel,'metal')
+ box(1.43,cover,-1.85,3.09,.107,6.44,'#8498a7','metal')
+ for(let i=-6;i<=6;i++)box(1.43+i*.24,cover+.064,-1.85,.035,.034,6.45,'#adbbc0','metal')
+ block(1.43,-1.85,2.86,6.1,cover)
  for(const x of [.12,1.43,2.74])for(const z of [-4.84,1.12])
   box(x,top/2,z,.115,top,.115,steel,'metal')
  function rail(a,b){
@@ -539,7 +557,7 @@ function riversideRoof(w,d,h){
 // 南门、图书馆穿堂和丽泽楼北院通往末排宿舍。具体洞宽与墙距按校友描述估算。
 export const dormAxis=schoolAxis
 export const dormFront=diningFront-.245/2
-// 小屋西侧和临街面按校友圈注，院内一侧按宿舍楼 2 全景。
+// 0809、0810 临街面只有靠门柱一扇铁格窗，东边两格是瓦檐下的展板。
 function dormGateHouse(front){
  const {west,east,depth:d}=gateHouse,w=east-west
  at((west+east)/2,front-d/2,0,()=>{
@@ -578,7 +596,16 @@ function dormGateHouse(front){
    }
    solid(end,length/2)
   }
-  at(0,d/2-.1,0,()=>panel(w,[[-2.37,2.08],[2.64,1.98]]))
+  const split=-w/2+5.28,win=-w/2+3
+  at(0,d/2-.1,0,()=>{
+   panel(w,[[win,2.19]])
+   for(let k=-6;k<=6;k++)box(win+.166*k,1.7,.15,.027,1.31,.036,metal,'metal')
+   for(const y of [1.26,1.74,2.14])box(win,y,.156,2.19,.036,.035,metal,'metal')
+   for(const u of [split,(split+w/2)/2,w/2-.14])
+    box(u,1.48,.149,.293,2.82,.156,'#e2dfd5','cream')
+   // 两幅展板和院墙用同样的瓦檐，灰脚贴合房屋外墙。
+   at(0,.022,0,()=>noticeWall(split,w/2,0))
+  })
   at(-w/2+.1,0,-PI/2,()=>panel(d-.4,[[-.79,1.12],[.76,1.11,true]]))
   at(w/2-.1,0,PI/2,()=>panel(d-.4))
   at(0,-d/2+.1,PI,()=>{
@@ -589,15 +616,24 @@ function dormGateHouse(front){
    }
   })
   // 折边、压型板肋和屋脊沿同一对坡面收口。
-  const a=w/2+.205,b=d/2+.28,rise=.38
+  const a=w/2+.15,b=d/2+.26,rise=.24
   box(0,h-.052,0,w,.096,d,plaster,'cream')
   for(const s of [-1,1]){
    face([[s*w/2,h,-d/2],[s*w/2,h+rise,0],[s*w/2,h,d/2]],plaster)
-   face([[-a,h,b*s],[a,h,b*s],[a,h+rise,0],[-a,h+rise,0]],blue,'metal')
-   box(0,h-.056,b*s,2*a,.132,.062,'#306187','metal')
-   for(let k=0;k<=36;k++){
-    const x=a*(k/18-1)
-    beam([x,h+.012,b*s],[x,h+rise+.012,0],k%36?.019:.054,'#629dcc','metal',5)
+   box(0,h-.056,b*s,2*a,.132,.062,s>0?'#874838':blue,'metal')
+   // 临路坡面从门柱一端的蓝漆渐变到东端的旧镀锌板，保留局部锈痕。
+   for(let k=0;k<=54;k++){
+    const x=a*(k/27-1)
+    if(k<54){
+     const v=x+2*a/54
+     const c=k<14?'#5796bd':k<22?'#84aec2':'#b9c5c9'
+     face([[x,h+.012,b*s],[v,h+.012,b*s],[v,h+rise+.012,0],[x,h+rise+.012,0]],c,'metal')
+    }
+    beam([x,h+.032,b*s],[x,h+rise+.032,0],k%54?.022:.05,k<17?'#407da3':'#929da1','metal',5)
+    if(k%5===2||k===16||k===18){
+     const t=.22+(k*13%17)/26
+     beam([x,h+.035,b*s],[x,h+rise*t+.035,b*s*(1-t)],.03,'#925c43','metal',5)
+    }
    }
   }
   box(0,h+rise+.038,0,2*a+.05,.084,.176,'#76acd1','metal')
@@ -698,9 +734,12 @@ function dormCourt(){
   wall(x,front,.395,.46,2.44,'#514b4c','stone')
   box(x,2.439,front,.497,.132,.54,'#726c6c','stone')
   ell(x,2.669,front,.17,.17,.17,'#988e84','metal','globe')
-  const u=x-s*.815
-  for(let j=-4;j<=4;j++)box(u+j*.158,1.105,front-.301,.033,1.89,.034,'#828a8d','metal')
-  for(const y of [.212,.943,1.92])box(u,y,front-.301,1.37,.059,.048,'#888e91','metal')
+  // 0866 门扇沿柱侧斜收，避开小屋侧门。
+  at(x,front-.19,-s*.39,()=>{
+   const u=-s*1.04
+   for(let j=-7;j<=7;j++)box(u+j*.134,1.105,0,.032,1.89,.032,'#828a8d','metal')
+   for(const y of [.212,.943,1.06,1.92])box(u,y,0,1.94,.046,.052,'#888e91','metal')
+  })
  }
  // 垃圾桶集中在红瓦墙背面，避开门口和钢梯。
  for(const x of [-21.25,-22.19,-23.13,-25.62]){
@@ -742,7 +781,7 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
  if(name==='dormL')dormCourt()
  at(x,z,0,()=>{
   const riverside=name==='dormM',southern=name==='dormL'
-  const h=n*H,col=southern?'#e7e6df':'#e1dad6',rust=riverside?'#d7d5cc':'#974846'
+  const h=n*H,col=southern?'#e7e6df':'#e1dad6',parapet=riverside?'#d7d5cc':'#c9c8c3'
   W.part='宿舍 · '+({dormK:'中排',dormL:'南排',dormM:'沿河排',dormN:'中排东段'})[name]
   if(name==='dormK')zone('dorm',0,0,w,d,h)
   floorplan(w,d);footing(w,d)
@@ -819,11 +858,20 @@ export function dorm({x,z,width:w,depth:d,H,floors:n},name){
    }
   }
   box(0,h+.057,0,w+.491,.258,d+.468,white)
-  box(0,h+.258,0,w-.112,.147,d-.219,'#827b71','stone')
+  box(0,h+.258,0,w-.112,.147,d-.219,'#716d67','tar')
+  if(!riverside){
+   // 宿舍平顶的接缝、分隔矮墙和东段门前灰色小挑檐。
+   for(let u=3.6;u<w-.5;u+=3.6)box(u-w/2,h+.345,0,.049,.034,d-.28,'#57534e','stone')
+   if(aligned)box(axis,h+.572,0,.198,.49,d-.21,parapet,'stone')
+   else{
+    box(0,2.84,d/2+.65,5.19,.178,1.89,'#888882','stone')
+    for(const s of [-1,1])beam([s*2.18,2.78,d/2+1.43],[s*2.18,3.23,d/2-.1],.044,iron,'metal')
+   }
+  }
   for(let j of [-1,1]){
-   box(0,h+.641,j*d/2,w+.26,.785,.244,rust,'block')
-   box(j*w/2,h+.618,0,.286,.738,d,rust,'block')
-   box(0,h+.982,j*d/2,w+.241,.055,.278,riverside?'#aaa8a0':'#77463c')
+   box(0,h+.641,j*d/2,w+.26,.785,.244,parapet,'block')
+   box(j*w/2,h+.618,0,.286,.738,d,parapet,'block')
+   box(0,h+.982,j*d/2,w+.241,.055,.278,'#928e87')
   }
   if(riverside)riversideRoof(w,d,h)
  })

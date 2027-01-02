@@ -79,7 +79,9 @@ export function labWalkEdge(z,fraction=0){
 // 宿舍前墙与蓝顶屋的临街面齐平于食堂南面。门前横道和宿舍路口共用边线。
 export const diningFront=oldHalls.dining.z+oldHalls.dining.depth/2
 export const dormStreet={z:-57.32,width:4.42}
-export const gateHouse={west:-12.62,east:oldHalls.dining.x-oldHalls.dining.width/2-.22,depth:3.56}
+export const gateHouse={west:-12.62,east:oldHalls.dining.x-oldHalls.dining.width/2,depth:4.53}
+// 0808、0809 院中樟树外是齐地草坪和浅色砖环。树心与院门东柱大致相对。
+export const yardLawn={x:-13.45,z:-76.25,r:8.48}
 // 从宿舍楼 2 向东看，玻璃门位于两根圆柱之间。以西南梯、蓝顶屋和宿舍墙定位，门心暂取靠南一跨。
 export const diningWestBay=4.407
 export const diningWestZ=oldHalls.dining.z-7.85+2*diningWestBay

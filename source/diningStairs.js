@@ -9,7 +9,7 @@ const {west:L,east:R,start:B,knee:T,end,approach,shopWest,shopEast,shopFront,sho
 // 只给梯段和转台留洞。楼层横廊从梯口北边经过，不与上一层的折返梯相交。
 function slabs(b,f){
  const y=b.y(f),{left,right,N,F}=b
- for(const [l,r,u,v] of [[left,right,N,B],[R,right,B,F],[left,L,B,F],[L,R,end,F]]){
+ for(const [l,r,u,v] of [[left,right,N,B],[R,right,B,F],[left,L,B,F]]){
   box((l+r)*.5,y-.139,(u+v)*.5,r-l,.221,v-u,cream,'cream')
   box((l+r)*.5,y-.021,(u+v)*.5,r-l,.021,v-u,'#cbc8bd','floor')
  }
@@ -40,9 +40,22 @@ function flights(b,f){
   railAt(m+side*.082,y+.073,start,x-side*(width*.5-.033),y+count*dy+.019,start+side*(T-B),count*2)
  }
  beam([m-.082,half+.96,T],[m+.082,half+.96,T],.041,hand,'wood',8)
- // 灯贴在转台南墙上，避开半层净空。
- box(m,half+1.874,end+.226,1.339,.198,.101,steel,'metal')
- box(m,half+1.874,end+.16,1.254,.106,.033,'#fff3c7','light')
+ // 0866 西南角向南敞开。低矮的白色挡墙围着每一个半层转台，通高墙只在西侧。
+ const front=b.F+1.02,depth=front-end
+ box(m,half-.116,(front+end)/2,R-L,.232,depth,cream,'stone')
+ box(m,half+.481,front-.089,R-L+.05,1.13,.188,'#e7e6df','cream')
+ box(m,half+1.064,front-.087,R-L+.103,.058,.242,'#b1b1a9','stone')
+ for(const s of [-1,1]){
+  const u=m+s*((R-L)/2-.068)
+  box(u,half+.467,(front+end)/2,.166,1.14,depth,cream,'cream')
+  box(u,half+1.057,(front+end)/2,.202,.059,depth,'#b1b1a9','stone')
+  box(u,half+.029,(end+T)/2,.167,.051,end-T,'#9e6860','stone')
+ }
+ // 平台照明装在梯间内侧。
+ at(R-.121,T+.42,-PI/2,()=>{
+  box(0,half+1.874,0,.654,.19,.081,steel,'metal')
+  box(0,half+1.874,.049,.606,.107,.028,'#fff3c8','light')
+ })
 }
 function storeDoor(b,f){
  const y=b.y(f),h=b.y(f+1)-y,back=shopFront
@@ -85,7 +98,8 @@ export function diningInterior(b){
   if(f<n-1)flights(b,f)
   box(R+.078,y+h/2,(B+F)/2,.156,h,F-B,f?'#b5b9ae':cream,'cream')
   box(R-.013,y+.56,(B+end)/2,.045,1.128,end-B,shade,'cream')
-  box(x,y+h/2,F-.102,R-L,h,.205,cream,'cream')
+  // 走廊南端接西侧实墙，正面能看到折返梯及其深色扶手。
+  box(L-.082,y+h/2,(B+F)/2,.196,h,F-B,cream,'cream')
   // 北向入口最左一跑在底层没有下行台阶，顶层对称收口。
   if(!f||f===n-1){
    const s=f?1:-1
@@ -95,12 +109,7 @@ export function diningInterior(b){
   at(R-.026,(T+B)/2,-PI/2,()=>{
    sign((f+1)+' F',0,y+2.594,0,.618,.54,'#a23d2c','#fffcef',0,'sans')
   })
-  // 西门退到梯后，首层直接由院子进入。栏杆仅沿西侧临空边。
-  if(!f)railAt(L+.04,y+h,B,L+.04,y+h/2,T,14)
-  if(f){
-   box(left+.016,y+.922,(B+F)/2,.082,.054,F-B,steel,'metal')
-   for(let k=0;k<4;k++)box(left+.016,y+.8,B+k*1.76,.061,.261,.061,steel,'metal')
-  }
+  if(f<n-1)railAt(L+.04,y+h,B,L+.04,y+h/2,T,14)
   if(!f){
    block(R+.078,(B+F)/2,.156,F-B,h)
    block(x,F-.102,R-L,.205,h)

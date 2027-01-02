@@ -168,7 +168,7 @@ export function football(parent,modern=false){
   get charging(){return charge!=null},
   get celebrating(){return flash>=0},
   framing(foot){
-   const p=localPlayer(foot,field),d=Math.min(distance(nearest(p),p),Math.hypot(p.x,(modern?Math.abs(p.z):p.z)-goal.spot))
+   const p=localPlayer(foot,field),d=Math.min(distance(nearest(p),p),Math.hypot(p.x,Math.abs(p.z)-goal.spot))
    return T.MathUtils.smoothstep(5.8-d,0,4)
   },
   // 脚下的球也要看得见。第一人称取景短暂退到球后，第三人称保留原来的越肩镜头。
